@@ -10,6 +10,12 @@
 
 Aufträge wechseln zwischen Anfrage, fachlicher Klärung und Terminplanung. Der Prototyp verbindet diese Zustände mit einer nachvollziehbaren Übergabe.
 
+## Auftragswerk als eigenständige Demo
+
+Im eigenständigen Demo-Repo lässt sich ein fiktiver Malerauftrag vom Aufmaß bis zur Buchung durchspielen. Die Kalkulation nutzt den Rechenkern der lokalen Anwendung.
+
+[Live-Demo starten](https://callmeludii.github.io/auftragswerk-demo/#demo) · [Fallstudie und lokale Startanleitung](https://github.com/CallmeLudii/auftragswerk-demo)
+
 ## Öffentliche Funktionsprobe
 
 Die Originaloberfläche nutzt eigene Auftrags- und Termin-APIs. Die öffentliche Vorführung zeigt den Ablauf mit frei eingegebenen Testwerten.
