@@ -1,23 +1,28 @@
-[← Bergshop](../projekte/bergshop.md)
+[Bergshop-Fallstudie](../projekte/bergshop.md) · [Live-Demo zu diesem Schritt](https://callmeludii.github.io/automation-showcase/bergshop/freigabe.html#demo)
 
 # Freigabe und Auslieferung
 
-Die technische Fertigstellung und die redaktionelle Freigabe sind zwei getrennte Voraussetzungen für die Auslieferung.
+Eine fertige Seite wird erst nach redaktioneller Freigabe ausgeliefert.
 
-## Ablauf
+| Rolle im Prozess | Beschreibung |
+| --- | --- |
+| Eingang | Erstellter Produktseitenentwurf und der aktuelle Vorgangsstatus. |
+| Entscheidung | Eine vorzeitige Freigabe wird abgewiesen. Eine Rückgabe öffnet die Überarbeitung. Die Auslieferung setzt eine gültige Freigabe voraus. |
+| Ergebnis | Freigegebener Seitenstand und sichtbare Produktseite im Demo-Shop. |
 
-Der Seitenstand gibt an, ob ein vorzeigbarer Entwurf vorliegt. Die redaktionelle Entscheidung regelt, ob dieser Entwurf ausgeliefert werden darf.
+## Umsetzung im Abschlussprojekt
 
-Eine Freigabe für eine unfertige Seite wird zurückgewiesen. Ablehnung führt zur Überarbeitung. Der Wechsel zur Auslieferung setzt beide Voraussetzungen voraus.
+Der Prototyp prüft den Seitenstand und die redaktionelle Entscheidung, bevor die Seite ausgeliefert wird. In der Demo übernimmst du die Rolle der Redaktion.
 
-## Vorführung
+## Anleitung für die Live-Demo
 
-1. Eine fertige Seite mit erteilter Freigabe prüfen.
+1. Öffne diese Station vor der Entwurfserstellung und teste die vorzeitige Freigabe.
+2. Erzeuge den Entwurf. Gib ihn optional zur Überarbeitung zurück, erzeuge ihn erneut und veröffentliche ihn nach der Freigabe.
 
-2. Den abweichenden Fall prüfen: Freigabe ist gesetzt, die Seite befindet sich noch in Arbeit.
+Die Produktseite erscheint im Demo-Shop erst nach dem separaten Schritt „Im Demo-Shop veröffentlichen“.
 
-[Vorführseite]( freigabe.html)
+## Weiterentwicklung
 
-## Möglicher Ausbau
+Für den Betrieb wären Zuständigkeit, Freigabekriterien und die Zuordnung zum geprüften Seitenstand festzulegen.
 
-Für den Pilot Freigabeverantwortung, fachliche Kriterien und Nachvollziehbarkeit der Entscheidung festlegen.
+[Zurück zu Produktinhalte](content.md) · [Weiter zu Anna](anna.md)

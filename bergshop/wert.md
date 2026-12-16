@@ -1,23 +1,28 @@
-[← Bergshop](../projekte/bergshop.md)
+[Bergshop-Fallstudie](../projekte/bergshop.md) · [Live-Demo zu diesem Schritt](https://callmeludii.github.io/automation-showcase/bergshop/wert.html#demo)
 
 # Nutzen und Pilotannahmen
 
-Die technische Laufzeit beschreibt, wie lange eine Pipeline läuft. Der betriebliche Nutzen hängt zusätzlich von Prüfung, Korrekturen und dem heutigen manuellen Aufwand ab.
+Vergleiche den aktiven Aufwand und definiere, welche Ergebnisse ein Pilot liefern muss.
 
-## Ablauf
+| Rolle im Prozess | Beschreibung |
+| --- | --- |
+| Eingang | Monatliche Artikelmenge und angenommene aktive Minuten pro Artikel für den bisherigen Ablauf und den Pilot. |
+| Entscheidung | Prüfung und Nacharbeit gehören in beide Zeitannahmen. Technische Durchlaufzeit und aktive Arbeitszeit sind getrennte Größen. |
+| Ergebnis | Monatsaufwand je Variante und die Differenz in Minuten. |
 
-Für einen Pilot werden ein fester Produktbereich und die bisherigen Arbeitsschritte festgehalten. Danach werden Minuten pro Produkt, Nacharbeit und Freigabequote verglichen.
+## Umsetzung im Abschlussprojekt
 
-Die Beispielrechnung multipliziert Artikelmenge und angenommene Zeitdifferenz. Sie bildet keinen gemessenen ROI, keine Personalkosten und keine Betriebskosten ab.
+Die Projektmessung beschreibt technische Laufzeit und beobachtete Testergebnisse. Für einen betrieblichen Nutzenvergleich müssten Ist-Zeit, Nacharbeit und Kosten im Pilot erhoben werden.
 
-## Vorführung
+## Anleitung für die Live-Demo
 
-1. Die erfundenen Standardwerte vergleichen.
+1. Berechne den Standardfall mit 30 Artikeln und 18 gegenüber 11 Minuten je Artikel.
+2. Setze danach die Pilotzeit auf 22 Minuten und berechne erneut.
 
-2. Den abweichenden Fall laden. Wenn die neue Strecke länger dauert, muss der Zeitvergleich höheren Aufwand ausweisen.
+Der Standardfall ergibt 210 Minuten weniger Aufwand pro Monat. Beim zweiten Szenario zeigt der Rechner 120 Minuten Mehraufwand.
 
-[Vorführseite]( wert.html)
+## Weiterentwicklung
 
-## Möglicher Ausbau
+Für eine Pilotentscheidung Produktgruppe, Zeitraum, Qualitätskriterien, tatsächliche Bearbeitungszeit und Betriebskosten vorab festlegen.
 
-In einem Pilot Nettozeit, Modell- und Betriebskosten sowie Qualitätskriterien gesondert messen.
+[Zurück zu Tests und Fehler](tests.md) · [Weiter zu Übersicht](../projekte/bergshop.md)

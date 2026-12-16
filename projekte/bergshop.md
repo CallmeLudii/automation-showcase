@@ -1,4 +1,4 @@
-[Portfolio](../README.md)
+[Portfolio](../README.md) · [Bergshop online](https://callmeludii.github.io/automation-showcase/bergshop/) · [Live-Demo starten](https://callmeludii.github.io/automation-showcase/bergshop/eingang.html#demo)
 
 ![Bergshop](../assets/bergshop-banner.jpg)
 
@@ -6,36 +6,55 @@
 
 <p><img src="../assets/badges/n8n.png" alt="n8n" height="26"> <img src="../assets/badges/python.png" alt="Python" height="26"> <img src="../assets/badges/javascript.png" alt="JavaScript" height="26"> <img src="../assets/badges/remotion.png" alt="Remotion" height="26"> <img src="../assets/badges/rag.png" alt="RAG" height="26"></p>
 
-Wie aus einem Produktdatenblatt und einem Foto eine geprüfte Produktseite wird. Abschlussprojekt zum Digitalisierungsmanager KI bei Skill Sprinters.
+Vom Produktdatenblatt zur freigegebenen Shopseite und zum Produktservice. Abschlussprojekt zum Digitalisierungsmanager KI bei Skill Sprinters.
 
-Fiktiver Outdoor-Händler. Produktdaten und Fotos gehen in eine mehrstufige Content-Pipeline. Daraus entstehen Texte, Bildmaterial, ein Videoauftrag und eine Produktseite.
+## Ausgangslage und Umsetzung
 
-Eine redaktionelle Freigabe steuert die Auslieferung. Anna beantwortet Fragen mit Produktinformationen und übergibt offene Fälle an den Service.
+Bergshop ist ein fiktiver Outdoor-Händler. Produkttexte, Bildmaterial, ein Videoauftrag und die Shopseite sollen auf denselben geprüften Merkmalen beruhen. Der Prototyp bündelt den Ablauf, hält den Freigabestand fest und nutzt die Produktdaten auch für Kundenfragen.
 
-## Schritt für Schritt
+Drei n8n-Workflow-Stufen koordinieren den Produkteingang, die Content-Erstellung und die Auslieferung. Python bereitet Daten auf, HTML und JavaScript stellen die Produktseite dar, Remotion rendert das Kurzvideo. Anna bindet Katalogwissen ein und übergibt offene Fälle an den Service.
 
-| Schritt | Entscheidung oder Ergebnis | Vorführung |
+```mermaid
+flowchart LR
+    A["Datenblatt und Foto"] --> B["Auftrag prüfen"]
+    B --> C["Entwürfe und Produktseite erstellen"]
+    C --> D["Redaktionelle Prüfung"]
+    D -->|Überarbeiten| C
+    D -->|Freigeben| E["Produktseite ausliefern"]
+    E --> F["Anna bindet den Katalog ein"]
+    F --> G["Auskunft oder Service-Übergabe"]
+```
+
+## Live-Demo durchspielen
+
+1. Mit einem fiktiven Artikel im Produkteingang starten und die Unterlagen freigeben.
+2. Die Entwürfe erstellen und den Seitenstand vor der Auslieferung redaktionell prüfen.
+3. Die veröffentlichte Seite öffnen und Anna befragen. Den Vorgang anschließend im Ablaufprotokoll prüfen oder exportieren.
+
+Für einen Fehlerlauf kannst du das Foto weglassen, eine Störung bei der Erstellung auslösen oder eine Freigabe vor Fertigstellung versuchen.
+
+| Kapitel | Was du dort siehst | Direkt ausprobieren |
 | --- | --- | --- |
-| [Produktdaten übernehmen](../bergshop/eingang.md) | Datenblatt und Foto bilden den Eingang. Ein Vorgang wird erst weitergegeben, wenn die für den Beispielablauf benötigten Informationen vorliegen. | [Zum Demo-Schritt](https://callmeludii.github.io/automation-showcase/bergshop/eingang.html#demo) |
-| [Produktinhalte vorbereiten](../bergshop/content.md) | Aus denselben Produktdaten entstehen unterschiedliche Entwürfe. Der jeweilige Ausgabekanal bestimmt, welche Informationen das Team prüfen muss. | [Zum Demo-Schritt](https://callmeludii.github.io/automation-showcase/bergshop/content.html#demo) |
-| [Freigabe und Auslieferung](../bergshop/freigabe.md) | Die technische Fertigstellung und die redaktionelle Freigabe sind zwei getrennte Voraussetzungen für die Auslieferung. | [Zum Demo-Schritt](https://callmeludii.github.io/automation-showcase/bergshop/freigabe.html#demo) |
-| [Anna: Produktfrage und Übergabe](../bergshop/anna.md) | Bei Produktfragen zählt eine Antwort, die sich auf belegte Informationen aus dem Katalog stützt. Für offene Fälle braucht der Ablauf einen sichtbaren Übergang an den Service. | [Zum Demo-Schritt](https://callmeludii.github.io/automation-showcase/bergshop/anna.html#demo) |
-| [Tests und Fehlerwege](../bergshop/tests.md) | Ein Praxistest braucht erfolgreiche Durchläufe und kontrollierte Abweichungen. Die Projektmessung beschreibt, welche Fälle tatsächlich ausgeführt wurden. | [Zum Demo-Schritt](https://callmeludii.github.io/automation-showcase/bergshop/tests.html#demo) |
-| [Nutzen und Pilotannahmen](../bergshop/wert.md) | Die technische Laufzeit beschreibt, wie lange eine Pipeline läuft. Der betriebliche Nutzen hängt zusätzlich von Prüfung, Korrekturen und dem heutigen manuellen Aufwand ab. | [Zum Demo-Schritt](https://callmeludii.github.io/automation-showcase/bergshop/wert.html#demo) |
+| [Produktdaten übernehmen](../bergshop/eingang.md) | Geprüfter Auftrag mit Produktmerkmalen und dokumentiertem Status. | [Live-Demo](https://callmeludii.github.io/automation-showcase/bergshop/eingang.html#demo) |
+| [Produktinhalte vorbereiten](../bergshop/content.md) | Produkttext, Bildbriefing, Videoauftrag und Produktseitenentwurf. | [Live-Demo](https://callmeludii.github.io/automation-showcase/bergshop/content.html#demo) |
+| [Freigabe und Auslieferung](../bergshop/freigabe.md) | Freigegebener Seitenstand und sichtbare Produktseite im Demo-Shop. | [Live-Demo](https://callmeludii.github.io/automation-showcase/bergshop/freigabe.html#demo) |
+| [Anna und die Service-Übergabe](../bergshop/anna.md) | Katalogantwort mit Quellenkennung oder der Demo-Servicefall DEMO-01. | [Live-Demo](https://callmeludii.github.io/automation-showcase/bergshop/anna.html#demo) |
+| [Tests und Fehlerwege](../bergshop/tests.md) | Chronologisches Ablaufprotokoll und exportierbare JSON-Datei. | [Live-Demo](https://callmeludii.github.io/automation-showcase/bergshop/tests.html#demo) |
+| [Nutzen und Pilotannahmen](../bergshop/wert.md) | Monatsaufwand je Variante und die Differenz in Minuten. | [Live-Demo](https://callmeludii.github.io/automation-showcase/bergshop/wert.html#demo) |
 
 ## Dokumentierte Testergebnisse
 
-| Test | Ergebnis | Umfang |
+Die Werte stammen aus den Tests des Kursprototyps vom 8. Dezember 2026 mit fiktiven Daten. Die Stichproben belegen die beobachteten Testfälle. Für eine Aussage zum betrieblichen Nutzen wären eigene Pilotmessungen nötig.
+
+| Test | Ergebnis | Kontext |
 | --- | --- | --- |
-| Pipeline | 30 von 30 Testprodukte erfolgreich | Drei Workflow-Stufen, 92 Sekunden Median und 78–117 Sekunden Spanne. |
-| Vorzeitige Freigabe | 3 von 3 wie vorgesehen abgewiesen | Eigenständige Testfälle für Freigabe bei unfertiger Seite. |
+| Pipeline | 30 von 30 Testprodukte erfolgreich | Drei Workflow-Stufen. Median 92 Sekunden, Spanne 78–117 Sekunden. |
+| Vorzeitige Freigabe | 3 von 3 wie vorgesehen abgewiesen | Geprüft wurde die Freigabe bei einer noch unfertigen Seite. |
 | Anna v2 | 27 von 27 Frage-Läufe mit erwartetem Ergebnis | Normale Antworten dauerten im Mittel 3,8 Sekunden. |
-| Service-Übergabe | 6 von 6 Testanfragen angenommen | Der Umfang war durch das eingerichtete Stundenlimit begrenzt. |
+| Service-Übergabe | 6 von 6 Testanfragen angenommen | Das eingerichtete Stundenlimit begrenzte den Testumfang. |
 
-Messung vom 8. Dezember 2026. Sie bezieht sich auf den getesteten Kursprototyp mit fiktiven Daten.
+## Umfang und Pilot
 
-## Umsetzung und Entscheidungen
+Die Browser-Demo nutzt fiktive Daten und läuft lokal. Ihr Zustand bleibt in diesem Browser gespeichert. Die produktive n8n-Instanz, Zugänge, Originaldaten und vollständige Workflows gehören zur privaten Projektfassung. Es werden keine echten Shopseiten, Antworten oder Service-Tickets erzeugt. Die Webseite verwendet simulierte Regelpfade und ruft dabei weder n8n noch ein Sprachmodell auf.
 
-Drei Stufen koordinieren Produktdaten, Content und Auslieferung. Die redaktionelle Freigabe ist ein eigener Prozessschritt. Anna nutzt einen Produktkatalog und hat einen Übergabepfad für offene Fragen.
-
-[Übersicht im Browser](https://callmeludii.github.io/automation-showcase/bergshop/index.html) · [Test- und Fehlerwege](https://callmeludii.github.io/automation-showcase/bergshop/tests.html) · [Zeit-Szenario](https://callmeludii.github.io/automation-showcase/bergshop/wert.html)
+Für einen Pilot bieten sich eine feste Produktgruppe, Zeitmessung pro Artikel, Qualitätsprüfungen der Inhalte und ein Vergleich der Nacharbeit an. Der [Pilotrechner](https://callmeludii.github.io/automation-showcase/bergshop/wert.html#demo) macht die Auswirkungen frei wählbarer Zeitannahmen sichtbar.

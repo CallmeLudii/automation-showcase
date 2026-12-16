@@ -1,23 +1,28 @@
-[← Bergshop](../projekte/bergshop.md)
+[Bergshop-Fallstudie](../projekte/bergshop.md) · [Live-Demo zu diesem Schritt](https://callmeludii.github.io/automation-showcase/bergshop/anna.html#demo)
 
-# Anna: Produktfrage und Übergabe
+# Anna und die Service-Übergabe
 
-Bei Produktfragen zählt eine Antwort, die sich auf belegte Informationen aus dem Katalog stützt. Für offene Fälle braucht der Ablauf einen sichtbaren Übergang an den Service.
+Produktfragen führen zu einer belegbaren Auskunft oder einem Vorgang für den Service.
 
-## Ablauf
+| Rolle im Prozess | Beschreibung |
+| --- | --- |
+| Eingang | Veröffentlichter Demo-Katalogeintrag und eine ausgewählte Beispielanfrage. |
+| Entscheidung | Bei belegten Produktmerkmalen nennt Anna das Datenblatt. Bei fehlenden Angaben kann der Besucher einen fiktiven Servicefall erfassen. |
+| Ergebnis | Katalogantwort mit Quellenkennung oder der Demo-Servicefall DEMO-01. |
 
-Der Prototyp verwendet Produktinformationen zur Beantwortung von Fragen. Für Anna wurde zusätzlich eine RAG-Variante aufgebaut.
+## Umsetzung im Abschlussprojekt
 
-Diese Vorführung nutzt zwei erfundene Katalogeinträge. An einer Bestellfrage zeigt sie den Übergabepfad, weil es im Demo-Katalog keine Bestellungen gibt.
+Für Anna entstand zusätzlich eine Variante mit Retrieval-Augmented Generation (RAG). Sie bindet Kataloginformationen in die Antwort ein. Die öffentliche Vorführung verwendet drei feste Fragepfade und eine lokale Service-Vormerkung.
 
-## Vorführung
+## Anleitung für die Live-Demo
 
-1. Eine Frage zum Volumen oder zu Helligkeitsstufen stellen.
+1. Frage nach den Produktmerkmalen und prüfe die Quellenkennung.
+2. Frage anschließend nach der Lieferung oder der Materialprüfung. Erfasse den angebotenen Servicefall und öffne das Ablaufprotokoll.
 
-2. Eine Frage nach der eigenen Bestellung auswählen. Die Ausgabe sollte eine Übergabe vorschlagen.
+Die Merkmalsfrage nutzt den veröffentlichten Artikel. Bei einer offenen Frage zeigt die Demo die Übergabe an. Das Protokoll erfasst sie einmal pro Vorgang.
 
-[Vorführseite]( anna.html)
+## Weiterentwicklung
 
-## Möglicher Ausbau
+Ein Pilot sollte Katalogantworten, korrekt erkannte Wissenslücken und die tatsächlich bearbeiteten Servicefälle getrennt bewerten.
 
-Antworten mit einem festen Katalog-Fragensatz und dokumentierten Quellen testen.
+[Zurück zu Freigabe](freigabe.md) · [Weiter zu Tests und Fehler](tests.md)

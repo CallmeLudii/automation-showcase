@@ -19,7 +19,7 @@ Ich baue Prototypen für Dokumente, Produktinhalte, Fristen und Entscheidungsgru
 
 Die [Bergshop-Fallstudie](projekte/bergshop.md) zeigt eine Content-Strecke mit Freigabe und Produktchat. Im dokumentierten Test liefen **30 von 30 Produkten** erfolgreich durch die drei Pipeline-Workflows. Der Median betrug **92 Sekunden pro Produkt**.
 
-[Bergshop im Browser](https://callmeludii.github.io/automation-showcase/bergshop/index.html) · [n8n-Walk-through](https://callmeludii.github.io/automation-showcase/n8n/index.html) · [3D-Galerie](https://callmeludii.github.io/automation-showcase/galerie/index.html)
+[Bergshop im Browser](https://callmeludii.github.io/automation-showcase/bergshop/index.html) · [Bergshop-Live-Demo starten](https://callmeludii.github.io/automation-showcase/bergshop/eingang.html#demo) · [n8n-Walk-through](https://callmeludii.github.io/automation-showcase/n8n/index.html) · [3D-Galerie](https://callmeludii.github.io/automation-showcase/galerie/index.html)
 
 ## Projektübersicht
 

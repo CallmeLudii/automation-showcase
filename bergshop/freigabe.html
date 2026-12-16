@@ -3,16 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Eine fertige Seite wird erst nach redaktioneller Freigabe ausgeliefert.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Freigabe und Auslieferung · Erik Rusert-Beck</title>
 <link rel="stylesheet" href="../portfolio.css">
-<script src="../demos/workflows.js" defer></script><script src="../demos/chapters.js" defer></script><script src="../demos/app.js" defer></script>
+<link rel="stylesheet" href="bergshop.css">
+<script src="model.js" defer></script><script src="demo.js" defer></script>
 </head>
-<body data-demo="bergshop-freigabe">
-<nav class="top" aria-label="Portfolio"><a href="../index.html">Erik Rusert-Beck</a><a href="../index.html#projekte">Fallstudien</a><a href="../werkzeuge.html">Tool-Demos</a><a href="../galerie/index.html">3D-Galerie</a></nav>
-<header class="hero"><img src="../assets/bergshop-banner.jpg" alt=""><div class="hero-text"><h1>Freigabe und Auslieferung</h1><p>Die technische Fertigstellung und die redaktionelle Freigabe sind zwei getrennte Voraussetzungen für die Auslieferung.</p><a class="button" href="#demo">Direkt ausprobieren</a></div></header>
-<nav class="jump" aria-label="Projektstationen"><div class="wrap"><a href="index.html">Übersicht</a><a href="eingang.html">Produktdaten übernehmen</a><a href="content.html">Produktinhalte vorbereiten</a><a aria-current="page" href="freigabe.html">Freigabe und Auslieferung</a><a href="anna.html">Anna: Produktfrage und Übergabe</a><a href="tests.html">Tests und Fehlerwege</a><a href="wert.html">Nutzen und Pilotannahmen</a></div></nav>
-<main class="wrap"><div class="page-grid"><div><section><h2>Was in diesem Schritt passiert</h2><p>Der Seitenstand gibt an, ob ein vorzeigbarer Entwurf vorliegt. Die redaktionelle Entscheidung regelt, ob dieser Entwurf ausgeliefert werden darf.</p>
-<p>Eine Freigabe für eine unfertige Seite wird zurückgewiesen. Ablehnung führt zur Überarbeitung. Der Wechsel zur Auslieferung setzt beide Voraussetzungen voraus.</p></section><section id="demo"><h2>Interaktive Vorführung</h2><p>Fülle die Felder aus oder lade ein erfundenes Beispiel. Die Auswertung läuft lokal im Browser.</p><div id="view"><noscript>Aktiviere JavaScript für die Vorführung.</noscript></div></section></div><aside><h3>Teste zwei Varianten</h3><ol><li>Eine fertige Seite mit erteilter Freigabe prüfen.</li><li>Den abweichenden Fall prüfen: Freigabe ist gesetzt, die Seite befindet sich noch in Arbeit.</li></ol><h3>Weiterentwicklung</h3><p>Für den Pilot Freigabeverantwortung, fachliche Kriterien und Nachvollziehbarkeit der Entscheidung festlegen.</p></aside></div><nav class="pager" aria-label="Seitenfolge"><a href="content.html">Produktinhalte vorbereiten</a><a href="anna.html">Anna: Produktfrage und Übergabe</a></nav></main>
-<footer>Öffentliche Portfolio-Fassung. Die Vorführungen laufen lokal mit erfundenen Testwerten.</footer>
-</body></html>
+<body class="bergshop">
+<nav class="top" aria-label="Portfolio"><a href="../index.html">Erik Rusert-Beck</a><a href="../index.html#projekte">Projektübersicht</a><a href="https://github.com/CallmeLudii/automation-showcase/blob/main/bergshop/freigabe.md">Dokumentation auf GitHub</a></nav>
+<header class="hero"><img src="../assets/bergshop-banner.jpg" alt=""><div class="hero-text"><h1>Freigabe und Auslieferung</h1><p>Eine fertige Seite wird erst nach redaktioneller Freigabe ausgeliefert.</p><a class="button" href="#demo">Schritt ausprobieren</a></div></header>
+<nav class="jump" aria-label="Projektstationen"><div class="wrap"><a href="index.html">Übersicht</a><a href="eingang.html">Produkteingang</a><a href="content.html">Produktinhalte</a><a href="freigabe.html" aria-current="page">Freigabe</a><a href="anna.html">Anna</a><a href="tests.html">Tests und Fehler</a><a href="wert.html">Nutzen und Pilot</a></div></nav>
+<main class="wrap" id="inhalt">
+<div class="page-grid"><div>
+<section id="demo"><h2>Live-Demo</h2><div id="bergshop-demo" data-page="freigabe"><noscript>Aktiviere JavaScript, um den Demo-Vorgang zu bedienen.</noscript></div></section>
+<section><h2>Aufgabe dieses Schritts</h2><dl class="berg-facts"><div><dt>Eingang</dt><dd>Erstellter Produktseitenentwurf und der aktuelle Vorgangsstatus.</dd></div><div><dt>Entscheidung</dt><dd>Eine vorzeitige Freigabe wird abgewiesen. Eine Rückgabe öffnet die Überarbeitung. Die Auslieferung setzt eine gültige Freigabe voraus.</dd></div><div><dt>Ergebnis</dt><dd>Freigegebener Seitenstand und sichtbare Produktseite im Demo-Shop.</dd></div></dl><p>Der Prototyp prüft den Seitenstand und die redaktionelle Entscheidung, bevor die Seite ausgeliefert wird. In der Demo übernimmst du die Rolle der Redaktion.</p></section>
+
+</div><aside><h3>So spielst du den Schritt durch</h3><ol><li>Öffne diese Station vor der Entwurfserstellung und teste die vorzeitige Freigabe.</li><li>Erzeuge den Entwurf. Gib ihn optional zur Überarbeitung zurück, erzeuge ihn erneut und veröffentliche ihn nach der Freigabe.</li></ol>
+<h3>Erwartetes Ergebnis</h3><p>Die Produktseite erscheint im Demo-Shop erst nach dem separaten Schritt „Im Demo-Shop veröffentlichen“.</p><h3>Weiterentwicklung</h3><p>Für den Betrieb wären Zuständigkeit, Freigabekriterien und die Zuordnung zum geprüften Seitenstand festzulegen.</p></aside></div>
+<nav class="pager" aria-label="Seitenfolge"><a href="content.html">Produktinhalte</a><a href="anna.html">Anna</a></nav>
+</main>
+<footer>Öffentliche Fallstudie zum Abschlussprojekt · Erik Rusert-Beck</footer>
+</body>
+</html>

@@ -1,23 +1,28 @@
-[← Bergshop](../projekte/bergshop.md)
+[Bergshop-Fallstudie](../projekte/bergshop.md) · [Live-Demo zu diesem Schritt](https://callmeludii.github.io/automation-showcase/bergshop/content.html#demo)
 
 # Produktinhalte vorbereiten
 
-Aus denselben Produktdaten entstehen unterschiedliche Entwürfe. Der jeweilige Ausgabekanal bestimmt, welche Informationen das Team prüfen muss.
+Ein geprüfter Datensatz liefert die Grundlage für vier redaktionelle Artefakte.
 
-## Ablauf
+| Rolle im Prozess | Beschreibung |
+| --- | --- |
+| Eingang | Geprüfter Auftrag aus dem Produkteingang. |
+| Entscheidung | Produktmerkmale stammen aus der Quelle. Redaktionelle Vorschläge und Produktionsanweisungen bleiben als Entwürfe gekennzeichnet. |
+| Ergebnis | Produkttext, Bildbriefing, Videoauftrag und Produktseitenentwurf. |
 
-Die erste Stufe bereitet Texte und Bildmaterial auf. Die zweite plant das Video und baut die Produktseite. Die Oberfläche hier verwendet einen kleinen fiktiven Katalog.
+## Umsetzung im Abschlussprojekt
 
-Eine Produktseite braucht korrekte Merkmale. Ein Videoauftrag beschreibt zusätzlich Szenen und Reihenfolge. Die Demo veranschaulicht beides mit festen Textbausteinen.
+Im Prototyp verteilt n8n die Schritte auf die Produktionsstrecke. Python bereitet Daten auf, Sprachmodelle unterstützen die Inhaltserstellung, HTML und JavaScript bilden die Produktseite ab und Remotion rendert das Kurzvideo. Die öffentliche Demo erzeugt fest definierte Textentwürfe und Briefings.
 
-## Vorführung
+## Anleitung für die Live-Demo
 
-1. Produktseite für Nordpfad 28 erzeugen.
+1. Erzeuge Entwürfe und öffne alle vier Artefakte. Gleiche die Angaben mit dem Datenblatt ab.
+2. Für die Fehlerprobe löse vor dem Erzeugen einen Erstellungsfehler aus. Behebe die Störung und erzeuge die Entwürfe erneut.
 
-2. Das abweichende Beispiel mit dem Kurzvideo für Fjelllicht Mini vergleichen.
+Ein erfolgreicher Lauf erzeugt einen prüfbaren Entwurf. Nach dem Fehler bleibt die Auslieferung gesperrt, bis der Auftrag erneut verarbeitet wurde.
 
-[Vorführseite]( content.html)
+## Weiterentwicklung
 
-## Möglicher Ausbau
+Im Pilot wären Korrekturbedarf pro Ausgabekanal und Abweichungen von den geprüften Merkmalen zu messen.
 
-Ein Pilot sollte Korrekturquote und redaktionellen Nachaufwand pro Ausgabe messen.
+[Zurück zu Produkteingang](eingang.md) · [Weiter zu Freigabe](freigabe.md)

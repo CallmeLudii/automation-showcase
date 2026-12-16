@@ -3,16 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Ein geprüfter Datensatz liefert die Grundlage für vier redaktionelle Artefakte.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Produktinhalte vorbereiten · Erik Rusert-Beck</title>
 <link rel="stylesheet" href="../portfolio.css">
-<script src="../demos/workflows.js" defer></script><script src="../demos/chapters.js" defer></script><script src="../demos/app.js" defer></script>
+<link rel="stylesheet" href="bergshop.css">
+<script src="model.js" defer></script><script src="demo.js" defer></script>
 </head>
-<body data-demo="bergshop-content">
-<nav class="top" aria-label="Portfolio"><a href="../index.html">Erik Rusert-Beck</a><a href="../index.html#projekte">Fallstudien</a><a href="../werkzeuge.html">Tool-Demos</a><a href="../galerie/index.html">3D-Galerie</a></nav>
-<header class="hero"><img src="../assets/bergshop-banner.jpg" alt=""><div class="hero-text"><h1>Produktinhalte vorbereiten</h1><p>Aus denselben Produktdaten entstehen unterschiedliche Entwürfe. Der jeweilige Ausgabekanal bestimmt, welche Informationen das Team prüfen muss.</p><a class="button" href="#demo">Direkt ausprobieren</a></div></header>
-<nav class="jump" aria-label="Projektstationen"><div class="wrap"><a href="index.html">Übersicht</a><a href="eingang.html">Produktdaten übernehmen</a><a aria-current="page" href="content.html">Produktinhalte vorbereiten</a><a href="freigabe.html">Freigabe und Auslieferung</a><a href="anna.html">Anna: Produktfrage und Übergabe</a><a href="tests.html">Tests und Fehlerwege</a><a href="wert.html">Nutzen und Pilotannahmen</a></div></nav>
-<main class="wrap"><div class="page-grid"><div><section><h2>Was in diesem Schritt passiert</h2><p>Die erste Stufe bereitet Texte und Bildmaterial auf. Die zweite plant das Video und baut die Produktseite. Die Oberfläche hier verwendet einen kleinen fiktiven Katalog.</p>
-<p>Eine Produktseite braucht korrekte Merkmale. Ein Videoauftrag beschreibt zusätzlich Szenen und Reihenfolge. Die Demo veranschaulicht beides mit festen Textbausteinen.</p></section><section id="demo"><h2>Interaktive Vorführung</h2><p>Fülle die Felder aus oder lade ein erfundenes Beispiel. Die Auswertung läuft lokal im Browser.</p><div id="view"><noscript>Aktiviere JavaScript für die Vorführung.</noscript></div></section></div><aside><h3>Teste zwei Varianten</h3><ol><li>Produktseite für Nordpfad 28 erzeugen.</li><li>Das abweichende Beispiel mit dem Kurzvideo für Fjelllicht Mini vergleichen.</li></ol><h3>Weiterentwicklung</h3><p>Ein Pilot sollte Korrekturquote und redaktionellen Nachaufwand pro Ausgabe messen.</p></aside></div><nav class="pager" aria-label="Seitenfolge"><a href="eingang.html">Produktdaten übernehmen</a><a href="freigabe.html">Freigabe und Auslieferung</a></nav></main>
-<footer>Öffentliche Portfolio-Fassung. Die Vorführungen laufen lokal mit erfundenen Testwerten.</footer>
-</body></html>
+<body class="bergshop">
+<nav class="top" aria-label="Portfolio"><a href="../index.html">Erik Rusert-Beck</a><a href="../index.html#projekte">Projektübersicht</a><a href="https://github.com/CallmeLudii/automation-showcase/blob/main/bergshop/content.md">Dokumentation auf GitHub</a></nav>
+<header class="hero"><img src="../assets/bergshop-banner.jpg" alt=""><div class="hero-text"><h1>Produktinhalte vorbereiten</h1><p>Ein geprüfter Datensatz liefert die Grundlage für vier redaktionelle Artefakte.</p><a class="button" href="#demo">Schritt ausprobieren</a></div></header>
+<nav class="jump" aria-label="Projektstationen"><div class="wrap"><a href="index.html">Übersicht</a><a href="eingang.html">Produkteingang</a><a href="content.html" aria-current="page">Produktinhalte</a><a href="freigabe.html">Freigabe</a><a href="anna.html">Anna</a><a href="tests.html">Tests und Fehler</a><a href="wert.html">Nutzen und Pilot</a></div></nav>
+<main class="wrap" id="inhalt">
+<div class="page-grid"><div>
+<section id="demo"><h2>Live-Demo</h2><div id="bergshop-demo" data-page="content"><noscript>Aktiviere JavaScript, um den Demo-Vorgang zu bedienen.</noscript></div></section>
+<section><h2>Aufgabe dieses Schritts</h2><dl class="berg-facts"><div><dt>Eingang</dt><dd>Geprüfter Auftrag aus dem Produkteingang.</dd></div><div><dt>Entscheidung</dt><dd>Produktmerkmale stammen aus der Quelle. Redaktionelle Vorschläge und Produktionsanweisungen bleiben als Entwürfe gekennzeichnet.</dd></div><div><dt>Ergebnis</dt><dd>Produkttext, Bildbriefing, Videoauftrag und Produktseitenentwurf.</dd></div></dl><p>Im Prototyp verteilt n8n die Schritte auf die Produktionsstrecke. Python bereitet Daten auf, Sprachmodelle unterstützen die Inhaltserstellung, HTML und JavaScript bilden die Produktseite ab und Remotion rendert das Kurzvideo. Die öffentliche Demo erzeugt fest definierte Textentwürfe und Briefings.</p></section>
+
+</div><aside><h3>So spielst du den Schritt durch</h3><ol><li>Erzeuge Entwürfe und öffne alle vier Artefakte. Gleiche die Angaben mit dem Datenblatt ab.</li><li>Für die Fehlerprobe löse vor dem Erzeugen einen Erstellungsfehler aus. Behebe die Störung und erzeuge die Entwürfe erneut.</li></ol>
+<h3>Erwartetes Ergebnis</h3><p>Ein erfolgreicher Lauf erzeugt einen prüfbaren Entwurf. Nach dem Fehler bleibt die Auslieferung gesperrt, bis der Auftrag erneut verarbeitet wurde.</p><h3>Weiterentwicklung</h3><p>Im Pilot wären Korrekturbedarf pro Ausgabekanal und Abweichungen von den geprüften Merkmalen zu messen.</p></aside></div>
+<nav class="pager" aria-label="Seitenfolge"><a href="eingang.html">Produkteingang</a><a href="freigabe.html">Freigabe</a></nav>
+</main>
+<footer>Öffentliche Fallstudie zum Abschlussprojekt · Erik Rusert-Beck</footer>
+</body>
+</html>

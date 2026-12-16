@@ -1,23 +1,28 @@
-[← Bergshop](../projekte/bergshop.md)
+[Bergshop-Fallstudie](../projekte/bergshop.md) · [Live-Demo zu diesem Schritt](https://callmeludii.github.io/automation-showcase/bergshop/eingang.html#demo)
 
 # Produktdaten übernehmen
 
-Datenblatt und Foto bilden den Eingang. Ein Vorgang wird erst weitergegeben, wenn die für den Beispielablauf benötigten Informationen vorliegen.
+Datenblatt und Foto bilden den Auftrag für die Content-Produktion.
 
-## Ablauf
+| Rolle im Prozess | Beschreibung |
+| --- | --- |
+| Eingang | Produktkennung, Produktdatenblatt und eine zugeordnete Fotoreferenz. |
+| Entscheidung | Für den Beispielvorgang müssen beide Referenzen vorliegen. Fehlt das Foto, bleibt der Auftrag im Eingang. |
+| Ergebnis | Geprüfter Auftrag mit Produktmerkmalen und dokumentiertem Status. |
 
-Ein Produkt bekommt einen nachvollziehbaren Auftrag. Das Datenblatt liefert überprüfbare Fakten, das Foto dient als visuelle Referenz.
+## Umsetzung im Abschlussprojekt
 
-Fehlt eine der Quellen, wird der Fall zurückgestellt und die fehlende Unterlage benannt. Das vermeidet einen Entwurf auf unvollständiger Basis.
+Im Original koordiniert n8n den Eingang. Das Produktdatenblatt liefert die fachlichen Merkmale, das Originalfoto dient der visuellen Referenz. Die Demo zeigt diese Übergabe anhand von zwei festen Datensätzen.
 
-## Vorführung
+## Anleitung für die Live-Demo
 
-1. Vollständiges Paket wählen und Ergebnis berechnen.
+1. Wähle Nordpfad 28 und starte einen Vorgang mit vollständigen Unterlagen. Prüfe die Unterlagen.
+2. Starte danach einen zweiten Vorgang ohne Foto. Prüfe ihn, reiche die Fotoreferenz nach und prüfe erneut.
 
-2. Den abweichenden Fall laden. Ohne Produktfoto sollte ein Klärfall erscheinen.
+Mit vollständigen Unterlagen erscheint „Eingang geprüft“. Der andere Fall wird zuerst blockiert und nach der Korrektur weitergegeben.
 
-[Vorführseite]( eingang.html)
+## Weiterentwicklung
 
-## Möglicher Ausbau
+Im Pilot wären unvollständige Pflichtfelder und fehlende Referenzen nach Ursache und Bearbeitungszeit zu erfassen.
 
-Klärfälle im Pilot auf Ursache, Häufigkeit und Bearbeitungszeit auswerten.
+[Zurück zu Übersicht](../projekte/bergshop.md) · [Weiter zu Produktinhalte](content.md)
