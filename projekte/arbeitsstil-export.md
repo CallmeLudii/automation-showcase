@@ -10,6 +10,12 @@
 
 Wiederkehrende Arbeitsregeln sollen beim Wechsel einer KI-Umgebung nachvollziehbar bleiben.
 
+## Arbeitsstil-Export als eigenständiges Repo
+
+Das eigenständige Repo bietet einen Skill, eine Fallstudie und eine Browser-Demo. Im geführten Interview lassen sich Regeln prüfen und als Paket mit fünf Dateien exportieren.
+
+[Interview ausprobieren](https://callmeludii.github.io/arbeitsstil-export/#demo) · [Skill und Beispiel auf GitHub](https://github.com/CallmeLudii/arbeitsstil-export)
+
 ## Öffentliche Funktionsprobe
 
 Die öffentliche Vorführung bündelt Beispielregeln. Persönliche Verläufe und private Arbeitsunterlagen bleiben im internen Projektbestand.
