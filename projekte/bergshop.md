@@ -54,6 +54,15 @@ Für einen Fehlerlauf kannst du das Foto weglassen, eine Störung bei der Erstel
 | [Tests und Fehlerwege](../bergshop/tests.md) | Chronologisches Ablaufprotokoll und exportierbare JSON-Datei. | [Live-Demo](https://callmeludii.github.io/automation-showcase/bergshop/tests.html#demo) |
 | [Nutzen und Pilotannahmen](../bergshop/wert.md) | Monatsaufwand je Variante und die Differenz in Minuten. | [Live-Demo](https://callmeludii.github.io/automation-showcase/bergshop/wert.html#demo) |
 
+### Vier Fälle zum Nachspielen
+
+| Fall | Was du tust | Was du beobachten kannst |
+| --- | --- | --- |
+| Produkt veröffentlichen | Starte mit vollständigen Unterlagen, erzeuge die Entwürfe, gib den Seitenstand frei und liefere ihn aus. | Die fertige Seite zeigt dieselben Merkmale wie das Datenblatt. Die Auslieferung wird im [Protokoll](../bergshop/tests.md) festgehalten. |
+| Fehlendes Foto nachreichen | Wähle im [Produkteingang](../bergshop/eingang.md) den Vorgang ohne Foto und prüfe ihn. Reiche die Referenz nach und prüfe erneut. | Erst entsteht ein Klärfall. Nach der Korrektur startet die Inhaltserstellung aus demselben Vorgang. |
+| Vorzeitige Freigabe abweisen | Versuche eine [Freigabe](../bergshop/freigabe.md), bevor der Entwurf erstellt wurde. | Die Auslieferung bleibt gesperrt. Das Protokoll enthält den abgewiesenen Versuch. |
+| Anfrage an den Service übergeben | Frage [Anna](../bergshop/anna.md) nach der Veröffentlichung zuerst nach Produktmerkmalen und dann nach dem Lieferstatus. | Bei den Merkmalen erscheint die Quellenkennung. Für den Lieferstatus bietet die Demo einen fiktiven Servicefall an. |
+
 ## Dokumentierte Testergebnisse
 
 Die Werte stammen aus den Tests des Kursprototyps vom 8. Dezember 2026 mit fiktiven Daten. Die Stichproben belegen die beobachteten Testfälle. Für eine Aussage zum betrieblichen Nutzen wären eigene Pilotmessungen nötig.

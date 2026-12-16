@@ -8,28 +8,18 @@ Ich baue Prototypen für Dokumente, Produktinhalte, Fristen und Entscheidungsgru
 
 [GitHub-Profil von Erik Rusert-Beck](https://github.com/CallmeLudii)
 
-## Drei ausgewählte Projekte
+## Projekte zum Einstieg
 
-| Projekt | Was du hier siehst |
-| --- | --- |
-| [Bergshop](projekte/bergshop.md) | Abschlussprojekt mit n8n, menschlicher Freigabe und nachvollziehbaren Testergebnissen |
-| [Auftragswerk](https://github.com/CallmeLudii/auftragswerk-demo) | Malerauftrag von Aufmaß und Angebot bis zur Terminplanung |
-| [Arbeitsstil-Export](https://github.com/CallmeLudii/arbeitsstil-export) | Bestätigte KI-Arbeitsregeln mit exportierbarem Beispiel und Prüffällen |
+| Projekt | Was du hier prüfen kannst | Direkt ausprobieren |
+| --- | --- | --- |
+| [Bergshop](projekte/bergshop.md) | Abschlussprojekt mit n8n, menschlicher Freigabe und 30 dokumentierten Pipeline-Testläufen | [Vom Datenblatt bis zur Freigabe](https://callmeludii.github.io/automation-showcase/bergshop/eingang.html#demo) |
+| [Auftragswerk](https://github.com/CallmeLudii/auftragswerk-demo) | Angebotslogik, Freigabe und Einsatzplanung in einem Prototyp für das Malerhandwerk | [Malerauftrag durchspielen](https://callmeludii.github.io/auftragswerk-demo/#demo) |
+| [Arbeitsstil-Export](https://github.com/CallmeLudii/arbeitsstil-export) | Bestätigte KI-Arbeitsregeln als Projektanweisungen, Chat-Prompt und Prüffälle | [Interview und ZIP-Export](https://callmeludii.github.io/arbeitsstil-export/#demo) |
+| [Papercut Toolkit](https://github.com/CallmeLudii/papercut-toolkit) | Wiederverwendbare Vorlagen für Präsentation, Dashboard und Grafiken | [Beispiele öffnen](https://callmeludii.github.io/papercut-toolkit/#demos) |
 
-## Finde den passenden Einstieg
+## Weitere Demos
 
-| Bereich | Was du dort ansehen kannst |
-| --- | --- |
-| [Fallstudie Bergshop](https://callmeludii.github.io/automation-showcase/bergshop/) | Projekt, Testdaten und die Schritte von Produktdaten bis Freigabe. |
-| [Originale Tool-Demos](https://callmeludii.github.io/automation-showcase/werkzeuge.html#originale) | Geprüfte und bereinigte Oberflächen aus den eigenen Werkzeugen. |
-| [Weitere Funktionsproben](https://callmeludii.github.io/automation-showcase/werkzeuge.html#funktionsproben) | Einzelne Abläufe als vereinfachte Vorführung, getrennt von den Originalen. |
-| [3D-Galerie](https://callmeludii.github.io/automation-showcase/galerie/) | Öffentliche interaktive Studien. |
-
-## Einstieg über Bergshop
-
-Die [Bergshop-Fallstudie](projekte/bergshop.md) zeigt eine Content-Strecke mit Freigabe und Produktchat. Im dokumentierten Test liefen **30 von 30 Produkten** erfolgreich durch die drei Pipeline-Workflows. Der Median betrug **92 Sekunden pro Produkt**.
-
-[Bergshop im Browser](https://callmeludii.github.io/automation-showcase/bergshop/index.html) · [Bergshop-Live-Demo starten](https://callmeludii.github.io/automation-showcase/bergshop/eingang.html#demo) · [n8n-Walk-through](https://callmeludii.github.io/automation-showcase/n8n/index.html) · [3D-Galerie](https://callmeludii.github.io/automation-showcase/galerie/index.html)
+[Originale Prozesswerkzeuge](https://callmeludii.github.io/automation-showcase/werkzeuge.html#originale) · [Kleine Funktionsproben](https://callmeludii.github.io/automation-showcase/werkzeuge.html#funktionsproben) · [n8n-Fallbeispiele](https://callmeludii.github.io/automation-showcase/n8n/index.html) · [Interaktive 3D-Galerie](https://callmeludii.github.io/automation-showcase/galerie/)
 
 ## Projektübersicht
 

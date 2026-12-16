@@ -21,8 +21,17 @@ Die Projektmessung beschreibt technische Laufzeit und beobachtete Testergebnisse
 
 Der Standardfall ergibt 210 Minuten weniger Aufwand pro Monat. Beim zweiten Szenario zeigt der Rechner 120 Minuten Mehraufwand.
 
-## Weiterentwicklung
+## Was ein Pilot messen würde
 
-Für eine Pilotentscheidung Produktgruppe, Zeitraum, Qualitätskriterien, tatsächliche Bearbeitungszeit und Betriebskosten vorab festlegen.
+Vergleiche denselben Aufgabenumfang und ähnliche Artikelgruppen. Die Zeitmessung beginnt mit vollständigen Unterlagen und endet mit der redaktionellen Freigabe. Halte fehlende Unterlagen als eigene Klärfälle fest.
+
+| Messgröße | Was erfasst wird |
+| --- | --- |
+| Aktive Arbeitszeit | Minuten für Datenaufbereitung, Prüfung und Korrekturen pro Artikel |
+| Durchlaufzeit | Zeit vom vollständigen Eingang bis zur Freigabe einschließlich Wartezeiten |
+| Qualität | Korrekte Produktmerkmale, Anteil der Entwürfe ohne Nacharbeit und Gründe für Rückgaben |
+| Kosten | Modell- und Betriebskosten sowie der menschliche Prüfaufwand je Artikel |
+
+Die Entscheidung für einen größeren Pilot sollte auf vereinbarten Qualitätskriterien und gemessener Arbeitszeit beruhen. Die Werte im Rechner dienen als Szenarien.
 
 [Zurück zu Tests und Fehler](tests.md) · [Weiter zu Übersicht](../projekte/bergshop.md)
