@@ -65,3 +65,8 @@
   .bergshop .jump a { font-size: .9rem; }
   .bergshop .berg-panel form { display: grid; }
 }
+
+.berg-visuals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: .9rem; }
+.berg-visuals figure { margin: 0; border: 1px solid var(--line); background: var(--panel); }
+.berg-visuals img { display: block; width: 100%; height: auto; }
+.berg-visuals figcaption { padding: .5rem .75rem; }

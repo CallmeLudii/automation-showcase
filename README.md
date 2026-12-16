@@ -6,6 +6,16 @@
 
 Ich baue Prototypen für Dokumente, Produktinhalte, Fristen und Entscheidungsgrundlagen. Ich dokumentiere Eingaben, fachliche Entscheidungen, Ergebnisse und Grenzen der Tests.
 
+[GitHub-Profil von Erik Rusert-Beck](https://github.com/CallmeLudii)
+
+## Drei ausgewählte Projekte
+
+| Projekt | Was du hier siehst |
+| --- | --- |
+| [Bergshop](projekte/bergshop.md) | Abschlussprojekt mit n8n, menschlicher Freigabe und nachvollziehbaren Testergebnissen |
+| [Auftragswerk](https://github.com/CallmeLudii/auftragswerk-demo) | Malerauftrag von Aufmaß und Angebot bis zur Terminplanung |
+| [Arbeitsstil-Export](https://github.com/CallmeLudii/arbeitsstil-export) | Bestätigte KI-Arbeitsregeln mit exportierbarem Beispiel und Prüffällen |
+
 ## Finde den passenden Einstieg
 
 | Bereich | Was du dort ansehen kannst |

@@ -25,6 +25,18 @@ flowchart LR
     F --> G["Auskunft oder Service-Übergabe"]
 ```
 
+## Mein Beitrag
+
+Ich habe die Strecke für den fiktiven Outdoor-Händler konzipiert und als Abschlussprojekt umgesetzt. Dazu gehören die n8n-Stufen vom Produkteingang bis zur Auslieferung, die redaktionelle Freigabe und Annas Service-Übergabe. In der Testreihe habe ich erfolgreiche Durchläufe und definierte Fehlerfälle dokumentiert.
+
+## Einblick in die Live-Demo
+
+| Redaktionelle Freigabe | Ausgelieferte Demo-Produktseite |
+| --- | --- |
+| [![Redaktion prüft den Entwurf und entscheidet über Freigabe oder Rückgabe](../bergshop/bilder/bergshop-freigabe.jpg)](https://callmeludii.github.io/automation-showcase/bergshop/freigabe.html#demo) | [![Veröffentlichte Produktseite mit fiktiven Daten für den Nordpfad 28](../bergshop/bilder/bergshop-produktseite.jpg)](https://callmeludii.github.io/automation-showcase/bergshop/freigabe.html#demo) |
+
+Die Aufnahmen zeigen denselben fiktiven Artikel vor und nach der Freigabe. Die öffentliche Oberfläche simuliert die Arbeitsschritte im Browser.
+
 ## Live-Demo durchspielen
 
 1. Mit einem fiktiven Artikel im Produkteingang starten und die Unterlagen freigeben.
