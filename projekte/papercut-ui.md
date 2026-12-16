@@ -10,9 +10,13 @@
 
 Projektinformationen sollen für eine Vorführung konsistent strukturiert sein, ohne jede Folie einzeln zu gestalten.
 
-## Öffentliche Funktionsprobe
+## Papercut Toolkit
 
-Die ursprünglichen Beispiele enthalten eingebettete Medien. Öffentlich verfügbar ist eine kleine Präsentations-Funktionsprobe. Der separate Papercut-Generator ist als Original-Demo verfügbar.
+Das Papercut Toolkit enthält den Generator, die Vorlagen für Präsentation und Dashboard sowie den Agenten-Skill. Die Demos verwenden fiktive Inhalte.
+
+[Toolkit auf GitHub](https://github.com/CallmeLudii/papercut-toolkit) · [Präsentation öffnen](https://callmeludii.github.io/papercut-toolkit/beispiele/praesentation.html) · [Dashboard öffnen](https://callmeludii.github.io/papercut-toolkit/beispiele/dashboard.html)
+
+## Vereinfachte Funktionsprobe
 
 Erstelle eine Mini-Präsentation aus einer Überschrift, einem Ziel und einem Ergebnis.
 
@@ -24,7 +28,5 @@ Erstelle eine Mini-Präsentation aus einer Überschrift, einem Ziel und einem Er
 [Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/papercut-ui.html#demo)
 
 ## Rahmen und Ausbau
-
-Die öffentliche Vorführung zeigt einen abgegrenzten Ablauf. Sie arbeitet ohne Kopie der vollständigen Originalanwendung.
 
 Vorlagen für Entscheidungsberichte und barrierearme Präsentationen ergänzen.

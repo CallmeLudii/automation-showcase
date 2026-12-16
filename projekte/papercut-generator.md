@@ -10,6 +10,10 @@
 
 Bei generativen Grafiken ist ein wiederholbares Ergebnis wichtig, wenn mehrere Formate aus derselben Idee entstehen sollen.
 
+## Papercut Toolkit
+
+Im [eigenständigen Repository](https://github.com/CallmeLudii/papercut-toolkit) findest du den Generator mit Anleitung, Präsentations- und Dashboard-Vorlagen. [Generator im Toolkit ausprobieren](https://callmeludii.github.io/papercut-toolkit/papercut-generator/papercut-generator.html)
+
 ## Original-Demo
 
 Original-Generator mit Landschaftsmotiven, Formaten, Favoriten und Export. Fremdes Branding ist entfernt. Ein Preset auswählen und Ebenen oder Motiv verändern. Danach eine Vorschau exportieren. [Original im Browser öffnen](https://callmeludii.github.io/automation-showcase/originale/papercut-generator/index.html)
