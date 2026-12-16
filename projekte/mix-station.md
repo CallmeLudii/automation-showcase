@@ -10,7 +10,7 @@
 
 Ein Crossfader macht hörbar, wie zwei getrennte Spuren im Mix gewichtet werden.
 
-## Vorführung
+## Vereinfachte Funktionsprobe
 
 Mische zwei synthetische Signalfolgen anhand einer Crossfader-Position.
 
@@ -19,7 +19,7 @@ Mische zwei synthetische Signalfolgen anhand einer Crossfader-Position.
 
 **Erwartung.** Die Seiten wechseln hörbar zwischen Deck A, beiden Decks und Deck B. Die öffentliche Vorführung zeigt einen Ausschnitt der Browser-Audio-Logik.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/mix-station.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/mix-station.html#demo)
 
 ## Rahmen und Ausbau
 

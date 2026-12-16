@@ -10,7 +10,9 @@
 
 Aus einer Tabelle wird erst durch eine sauber eingegrenzte Abfrage eine verständliche Kennzahl.
 
-## Vorführung
+## Öffentliche Funktionsprobe
+
+Die Originalfassung enthält gebrandete Dateien und einen gesonderten Freigabevermerk. Öffentlich verfügbar ist eine nachvollziehbare SQL-Funktionsprobe.
 
 Berechne eine kleine SQL-artige Aggregation auf frei eingebbaren Mengen. Die Demo verbindet sich mit keiner Datenbank.
 
@@ -19,7 +21,7 @@ Berechne eine kleine SQL-artige Aggregation auf frei eingebbaren Mengen. Die Dem
 
 **Erwartung.** Die Summe für Offen ist sieben. COUNT zählt dagegen zwei Zeilen. Eine Zeile ohne Komma wird abgewiesen.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/sql-werkstatt.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/sql-werkstatt.html#demo)
 
 ## Rahmen und Ausbau
 

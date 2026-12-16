@@ -10,7 +10,11 @@
 
 Eine Kennzahl ist erst vergleichbar, wenn Zähler, Nenner, Quelle und Zielwert klar sind.
 
-## Vorführung
+## Original-Demo
+
+Original-Steckbriefe und Dashboard mit einer neuen fiktiven Kennzahlenliste. Eine Formel im Steckbrief ändern und die Darstellung im Dashboard vergleichen. [Original im Browser öffnen](https://callmeludii.github.io/automation-showcase/originale/kpi-steckbriefe/index.html)
+
+## Vereinfachte Funktionsprobe
 
 Definiere eine Kennzahl und vergleiche den erreichten Anteil mit dem Zielwert.
 
@@ -19,7 +23,7 @@ Definiere eine Kennzahl und vergleiche den erreichten Anteil mit dem Zielwert.
 
 **Erwartung.** Die Demo zeigt 84 Prozent und die Abweichung von sechs Prozentpunkten. Ein Zähler über dem Nenner erzeugt einen Hinweis.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/kpi-steckbriefe.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/kpi-steckbriefe.html#demo)
 
 ## Rahmen und Ausbau
 

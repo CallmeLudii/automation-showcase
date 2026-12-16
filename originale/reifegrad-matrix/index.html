@@ -1,0 +1,663 @@
+<!doctype html>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; media-src blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Reifegrad-Matrix</title>
+
+
+
+<style>
+  :root {
+    --accent: #F08C14;
+    --accent-ink: #B96C0A;
+    --accent-deep: #1E8CB4;
+    --accent-deep-soft: #E8F5F9;
+    --ink: #2D2D2D;
+    --ink-muted: #6B7076;
+    --ink-faint: #9AA0A6;
+    --surface: #FFFFFF;
+    --surface-alt: #F4F5F7;
+    --page-bg: #FAFBFC;
+    --border: #E1E4E8;
+    --border-strong: #C9CDD3;
+    --status-critical: #DC2626;
+    --status-critical-bg: #FCEBEA;
+    --status-warn: #B7791F;
+    --status-warn-bg: #FDF3DE;
+    --status-good: #15803D;
+    --status-good-bg: #E7F6EC;
+    --status-neutral: #C9CDD3;
+    --shadow: 0 1px 2px rgba(45,45,45,0.05), 0 4px 16px rgba(45,45,45,0.06);
+    --radius-s: 8px;
+    --radius-m: 12px;
+    --radius-l: 16px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --accent: #FFA640;
+      --accent-ink: #FFD9A8;
+      --accent-deep: #5FC4DC;
+      --accent-deep-soft: #123642;
+      --ink: #EDEEF0;
+      --ink-muted: #A7ACB3;
+      --ink-faint: #767B82;
+      --surface: #201F1D;
+      --surface-alt: #292825;
+      --page-bg: #171615;
+      --border: #383632;
+      --border-strong: #47453F;
+      --status-critical: #F87171;
+      --status-critical-bg: #3A1E1E;
+      --status-warn: #EAB84E;
+      --status-warn-bg: #3A2F14;
+      --status-good: #4ADE80;
+      --status-good-bg: #16321F;
+      --status-neutral: #47453F;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 4px 20px rgba(0,0,0,0.35);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --accent: #FFA640;
+    --accent-ink: #FFD9A8;
+    --accent-deep: #5FC4DC;
+    --accent-deep-soft: #123642;
+    --ink: #EDEEF0;
+    --ink-muted: #A7ACB3;
+    --ink-faint: #767B82;
+    --surface: #201F1D;
+    --surface-alt: #292825;
+    --page-bg: #171615;
+    --border: #383632;
+    --border-strong: #47453F;
+    --status-critical: #F87171;
+    --status-critical-bg: #3A1E1E;
+    --status-warn: #EAB84E;
+    --status-warn-bg: #3A2F14;
+    --status-good: #4ADE80;
+    --status-good-bg: #16321F;
+    --status-neutral: #47453F;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 4px 20px rgba(0,0,0,0.35);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--page-bg);
+    color: var(--ink);
+    font-family: "DM Sans", -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+    color: var(--ink);
+    margin: 0;
+    text-wrap: balance;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  button { font-family: inherit; }
+  :focus-visible { outline: 2px solid var(--accent-deep); outline-offset: 2px; }
+
+  .shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+  }
+
+  /* ---------- Header ---------- */
+  .page-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 32px;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-bottom: 22px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--border);
+  }
+  .page-head .eyebrow {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin: 0 0 6px;
+  }
+  .page-head h1 { font-size: clamp(26px, 3.4vw, 34px); font-weight: 800; }
+  .page-head p.sub { color: var(--ink-muted); font-size: 14.5px; margin: 8px 0 0; max-width: 52ch; }
+
+  .firm-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 240px;
+  }
+  .firm-field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .firm-field input {
+    font: 500 15px "DM Sans", sans-serif;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-s);
+    padding: 9px 12px;
+  }
+  .firm-field input:focus-visible { border-color: var(--accent-deep); }
+
+  /* ---------- Legend strip ---------- */
+  .legend {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .legend-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
+    padding: 12px 13px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .legend-chip:hover { border-color: var(--border-strong); box-shadow: var(--shadow); }
+  .legend-chip[aria-expanded="true"] { border-color: var(--accent-deep); }
+  .legend-chip .n { font-size: 12px; font-weight: 700; color: var(--ink-faint); }
+  .legend-chip .name { font-size: 14.5px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+  .legend-chip .body {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    margin-top: 7px;
+    display: none;
+    line-height: 1.45;
+  }
+  .legend-chip[aria-expanded="true"] .body { display: block; }
+
+  /* ---------- Layout grid ---------- */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 26px;
+    align-items: start;
+  }
+  @media (max-width: 880px) {
+    .layout { grid-template-columns: 1fr; }
+    .summary { position: static; order: -1; }
+  }
+
+  /* ---------- Dimension cards ---------- */
+  .dims { display: flex; flex-direction: column; gap: 14px; }
+  .dim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    padding: 18px 20px 20px;
+  }
+  .dim-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .dim-name { font-size: 17px; font-weight: 700; }
+  .dim-q { color: var(--ink-muted); font-size: 13.5px; margin-top: 3px; max-width: 56ch; }
+
+  .dim-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 5px 10px 5px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    background: var(--surface-alt);
+    color: var(--ink-faint);
+  }
+  .dim-status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--status-neutral); }
+  .dim-status.crit { background: var(--status-critical-bg); color: var(--status-critical); }
+  .dim-status.crit .dot { background: var(--status-critical); }
+  .dim-status.warn { background: var(--status-warn-bg); color: var(--status-warn); }
+  .dim-status.warn .dot { background: var(--status-warn); }
+  .dim-status.good { background: var(--status-good-bg); color: var(--status-good); }
+  .dim-status.good .dot { background: var(--status-good); }
+
+  .stufen-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .stufe-btn {
+    background: var(--surface-alt);
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-s);
+    padding: 9px 6px 8px;
+    cursor: pointer;
+    text-align: center;
+    transition: background .15s ease, border-color .15s ease, transform .1s ease;
+  }
+  .stufe-btn:hover { border-color: var(--border-strong); }
+  .stufe-btn .k { display: block; font-size: 15px; font-weight: 800; color: var(--ink); }
+  .stufe-btn .l { display: block; font-size: 10.5px; color: var(--ink-muted); margin-top: 1px; line-height: 1.2; }
+  .stufe-btn[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .stufe-btn[aria-pressed="true"] .k,
+  .stufe-btn[aria-pressed="true"] .l { color: #2A1B04; }
+  :root[data-theme="dark"] .stufe-btn[aria-pressed="true"] .k,
+  :root[data-theme="dark"] .stufe-btn[aria-pressed="true"] .l { color: #2A1B04; }
+
+  .dim-readout {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: var(--accent-deep-soft);
+    border-radius: var(--radius-s);
+    font-size: 13.5px;
+    color: var(--ink);
+    display: none;
+  }
+  .dim-readout.show { display: block; }
+  .dim-readout b { color: var(--accent-deep); }
+
+  /* ---------- Summary sidebar ---------- */
+  .summary {
+    position: sticky;
+    top: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .summary h2 { font-size: 16px; font-weight: 700; }
+  .summary .rated-count { font-size: 12.5px; color: var(--ink-muted); margin-top: 2px; }
+
+  .avg-block {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 14px 16px;
+    background: var(--surface-alt);
+    border-radius: var(--radius-m);
+  }
+  .avg-block .val { font-size: 32px; font-weight: 800; font-family: "Plus Jakarta Sans", sans-serif; }
+  .avg-block .of { font-size: 14px; color: var(--ink-muted); }
+
+  .bar-list { display: flex; flex-direction: column; gap: 9px; }
+  .bar-row { display: grid; grid-template-columns: 96px 1fr 20px; align-items: center; gap: 8px; }
+  .bar-row .lbl { font-size: 12px; color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-track { height: 8px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; width: 0%; transition: width .3s ease, background .2s ease; }
+  .bar-row .v { font-size: 12px; font-weight: 700; text-align: right; color: var(--ink-faint); }
+
+  .callouts { display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; }
+  .callout { padding: 9px 11px; border-radius: var(--radius-s); background: var(--surface-alt); color: var(--ink-muted); }
+  .callout b { color: var(--ink); }
+  .callout.good { background: var(--status-good-bg); color: var(--status-good); }
+  .callout.good b { color: var(--status-good); }
+  .callout.crit { background: var(--status-critical-bg); color: var(--status-critical); }
+  .callout.crit b { color: var(--status-critical); }
+
+  .summary-actions { display: flex; gap: 8px; }
+  .btn {
+    flex: 1;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 10px;
+    border-radius: var(--radius-s);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background .15s ease;
+  }
+  .btn:hover { background: var(--surface-alt); }
+  .btn.primary { background: var(--accent-deep); border-color: var(--accent-deep); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .copy-msg { font-size: 12px; color: var(--status-good); text-align: center; height: 14px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+
+<div class="shell">
+
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Modul 1 · Tag 3 · Auftrag A02</p>
+      <h1>Reifegrad-Matrix</h1>
+      <p class="sub">Bewertet eure Firma in allen sechs Dimensionen. Klickt eine Stufe an, um die
+        Beschreibung zu lesen — rechts baut sich euer Reifegrad-Profil live auf.</p>
+    </div>
+    <div class="firm-field">
+      <label for="firma">Firma</label>
+      <input id="firma" type="text" placeholder="z. B. Schreinerei Müller GmbH" autocomplete="off">
+    </div>
+  </header>
+
+  <section class="legend" id="legend" aria-label="Stufen-Skala"></section>
+
+  <div class="layout">
+    <main class="dims" id="dims"></main>
+
+    <aside class="summary" aria-label="Gesamtbild">
+      <div>
+        <h2>Gesamtbild</h2>
+        <p class="rated-count" id="ratedCount">0 von 6 Dimensionen bewertet</p>
+      </div>
+
+      <div class="avg-block">
+        <span class="val num" id="avgVal">–</span>
+        <span class="of">Ø von 5</span>
+      </div>
+
+      <div class="bar-list" id="barList"></div>
+
+      <div class="callouts" id="callouts"></div>
+
+      <div class="summary-actions">
+        <button class="btn" id="resetBtn" type="button">Zurücksetzen</button>
+        <button class="btn primary" id="copyBtn" type="button">Zusammenfassung kopieren</button>
+      </div>
+      <div class="copy-msg" id="copyMsg" aria-live="polite"></div>
+    </aside>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STUFEN = [
+    { n: 1, name: "Ad hoc",      bedeutung: "Kein Plan, kein System, alles passiert zufällig" },
+    { n: 2, name: "Bewusst",     bedeutung: "Problem ist erkannt, erste Versuche, aber unsystematisch" },
+    { n: 3, name: "Definiert",   bedeutung: "Es gibt Prozesse und Zuständigkeiten, wird aber nicht überall gelebt" },
+    { n: 4, name: "Gesteuert",   bedeutung: "Prozesse werden gemessen, regelmäßig verbessert, breit umgesetzt" },
+    { n: 5, name: "Optimierend", bedeutung: "Kontinuierliche Verbesserung, Innovation, Vorbild in der Branche" }
+  ];
+
+  var DIMENSIONEN = [
+    {
+      id: "strategie", name: "Strategie",
+      frage: "Hat die Firma eine Digital-Strategie? Wie konkret?",
+      stufen: [
+        "Keine Digitalstrategie. Chef sagt „Läuft doch.“",
+        "Digitalisierung wird als Thema erkannt, aber es gibt keinen Plan",
+        "Es gibt eine Strategie auf Papier, wird teilweise umgesetzt",
+        "Strategie mit Zielen, Budget und Verantwortlichen, regelmäßig überprüft",
+        "Digitalisierung ist Teil der Unternehmens-DNA, wird von allen gelebt"
+      ]
+    },
+    {
+      id: "prozesse", name: "Prozesse",
+      frage: "Wie viele Prozesse sind digital unterstützt, integriert, automatisiert?",
+      stufen: [
+        "Alles auf Papier, manuelle Abläufe, kein IT-System",
+        "Einzelne Tools (z. B. Excel), aber keine Verknüpfung",
+        "Kernprozesse sind digital, aber viele Medienbrüche",
+        "Durchgängig digitale Prozesse, erste Automatisierungen",
+        "Hochautomatisiert, Prozesse sind datengetrieben und optimiert"
+      ]
+    },
+    {
+      id: "technologie", name: "Technologie",
+      frage: "Welche Tools sind im Einsatz? Wie modern? Wie vernetzt?",
+      stufen: [
+        "Veraltete Computer, kein WLAN, keine Cloud",
+        "Grundlegende IT vorhanden, aber veraltet und Insellösungen",
+        "Aktuelle Hardware und Software, teilweise Cloud",
+        "Cloud-first, integrierte Systeme, mobile Zugänge",
+        "State-of-the-art, KI-Einsatz, IoT, datengetriebene Entscheidungen"
+      ]
+    },
+    {
+      id: "mitarbeiter", name: "Mitarbeiter",
+      frage: "Wie ist das Skill-Level? Wie offen für Veränderung?",
+      stufen: [
+        "Angst vor Veränderung, „Das haben wir schon immer so gemacht“",
+        "Einzelne Enthusiasten, aber kein breites Interesse",
+        "Bereitschaft da, aber fehlende Schulungen und Zeit",
+        "Regelmäßige Weiterbildung, offene Fehlerkultur, Digital Champions",
+        "Innovationskultur, Mitarbeiter treiben Digitalisierung selbst voran"
+      ]
+    },
+    {
+      id: "daten", name: "Daten und Reporting",
+      frage: "Wer kennt welche Zahlen? Werden Daten zur Steuerung genutzt?",
+      stufen: [
+        "Niemand hat einen Überblick. „Der Steuerberater sagt uns am Jahresende, wie's lief.“",
+        "Einzelne Zahlen werden gesammelt, aber nicht ausgewertet oder geteilt",
+        "Es gibt ein Reporting, aber unregelmäßig oder nur für einzelne Bereiche",
+        "Regelmäßiges Reporting mit festen Kennzahlen, Entscheidungen stützen sich darauf",
+        "Daten werden in Echtzeit genutzt, alle relevanten Rollen steuern aktiv damit"
+      ]
+    },
+    {
+      id: "kunden", name: "Kundenkanäle",
+      frage: "Wie digital ist die Kundenbeziehung (von Anfrage bis Service)?",
+      stufen: [
+        "Nur Telefon und Laufkundschaft, keine digitalen Kanäle",
+        "E-Mail wird genutzt, aber ohne System (alles landet in einem Postfach)",
+        "Website und ein digitaler Kanal vorhanden, aber isoliert vom restlichen Betrieb",
+        "Mehrere vernetzte Kanäle (Web, Mail, evtl. Chat/Buchung), einheitlicher Kundenüberblick",
+        "Kundenreise durchgängig digital und persönlich zugleich, Service proaktiv statt reaktiv"
+      ]
+    }
+  ];
+
+  var selections = {}; // id -> stufe (1-5)
+
+  function statusFor(stufe) {
+    if (stufe <= 2) return "crit";
+    if (stufe === 3) return "warn";
+    return "good";
+  }
+  function statusColor(status) {
+    return status === "crit" ? "var(--status-critical)"
+         : status === "warn" ? "var(--status-warn)"
+         : status === "good" ? "var(--status-good)"
+         : "var(--status-neutral)";
+  }
+  function statusLabel(status) {
+    return status === "crit" ? "Kritisch"
+         : status === "warn" ? "Ausbaufähig"
+         : status === "good" ? "Solide"
+         : "Noch offen";
+  }
+
+  // ---------- Legend ----------
+  var legendEl = document.getElementById("legend");
+  STUFEN.forEach(function (s) {
+    var chip = document.createElement("button");
+    chip.className = "legend-chip";
+    chip.type = "button";
+    chip.setAttribute("aria-expanded", "false");
+    chip.innerHTML =
+      '<span class="n">STUFE ' + s.n + '</span>' +
+      '<span class="name">' + s.name + '</span>' +
+      '<span class="body">' + s.bedeutung + '</span>';
+    chip.addEventListener("click", function () {
+      var open = chip.getAttribute("aria-expanded") === "true";
+      chip.setAttribute("aria-expanded", open ? "false" : "true");
+    });
+    legendEl.appendChild(chip);
+  });
+
+  // ---------- Dimension cards ----------
+  var dimsEl = document.getElementById("dims");
+
+  DIMENSIONEN.forEach(function (dim) {
+    var card = document.createElement("article");
+    card.className = "dim-card";
+    card.id = "card-" + dim.id;
+
+    var top = document.createElement("div");
+    top.className = "dim-top";
+    top.innerHTML =
+      '<div><div class="dim-name">' + dim.name + '</div>' +
+      '<div class="dim-q">' + dim.frage + '</div></div>' +
+      '<span class="dim-status" id="status-' + dim.id + '"><span class="dot"></span>Noch offen</span>';
+    card.appendChild(top);
+
+    var row = document.createElement("div");
+    row.className = "stufen-row";
+    row.setAttribute("role", "radiogroup");
+    row.setAttribute("aria-label", "Stufe für " + dim.name);
+
+    STUFEN.forEach(function (s) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "stufe-btn";
+      btn.setAttribute("role", "radio");
+      btn.setAttribute("aria-pressed", "false");
+      btn.innerHTML = '<span class="k num">' + s.n + '</span><span class="l">' + s.name + '</span>';
+      btn.addEventListener("click", function () {
+        selections[dim.id] = s.n;
+        renderDim(dim);
+        renderSummary();
+      });
+      row.appendChild(btn);
+    });
+    card.appendChild(row);
+
+    var readout = document.createElement("div");
+    readout.className = "dim-readout";
+    readout.id = "readout-" + dim.id;
+    card.appendChild(readout);
+
+    dimsEl.appendChild(card);
+  });
+
+  function renderDim(dim) {
+    var val = selections[dim.id];
+    var row = document.querySelector("#card-" + dim.id + " .stufen-row");
+    var buttons = row.querySelectorAll(".stufe-btn");
+    buttons.forEach(function (btn, i) {
+      var pressed = (i + 1) === val;
+      btn.setAttribute("aria-pressed", pressed ? "true" : "false");
+    });
+
+    var statusEl = document.getElementById("status-" + dim.id);
+    var readout = document.getElementById("readout-" + dim.id);
+    if (val) {
+      var st = statusFor(val);
+      statusEl.className = "dim-status " + st;
+      statusEl.innerHTML = '<span class="dot"></span>' + statusLabel(st);
+      readout.innerHTML = '<b>Stufe ' + val + ' — ' + STUFEN[val - 1].name + '.</b> ' + dim.stufen[val - 1];
+      readout.classList.add("show");
+    } else {
+      statusEl.className = "dim-status";
+      statusEl.innerHTML = '<span class="dot"></span>Noch offen';
+      readout.classList.remove("show");
+    }
+  }
+
+  // ---------- Summary ----------
+  var barListEl = document.getElementById("barList");
+  var calloutsEl = document.getElementById("callouts");
+  var avgValEl = document.getElementById("avgVal");
+  var ratedCountEl = document.getElementById("ratedCount");
+
+  DIMENSIONEN.forEach(function (dim) {
+    var row = document.createElement("div");
+    row.className = "bar-row";
+    row.innerHTML =
+      '<span class="lbl">' + dim.name + '</span>' +
+      '<span class="bar-track"><span class="bar-fill" id="fill-' + dim.id + '"></span></span>' +
+      '<span class="v num" id="val-' + dim.id + '">–</span>';
+    barListEl.appendChild(row);
+  });
+
+  function renderSummary() {
+    var ids = DIMENSIONEN.map(function (d) { return d.id; });
+    var rated = ids.filter(function (id) { return selections[id]; });
+
+    ratedCountEl.textContent = rated.length + " von " + DIMENSIONEN.length + " Dimensionen bewertet";
+
+    DIMENSIONEN.forEach(function (dim) {
+      var val = selections[dim.id];
+      var fill = document.getElementById("fill-" + dim.id);
+      var valEl = document.getElementById("val-" + dim.id);
+      if (val) {
+        var st = statusFor(val);
+        fill.style.width = (val / 5 * 100) + "%";
+        fill.style.background = statusColor(st);
+        valEl.textContent = val;
+      } else {
+        fill.style.width = "0%";
+        valEl.textContent = "–";
+      }
+    });
+
+    if (rated.length === 0) {
+      avgValEl.textContent = "–";
+      calloutsEl.innerHTML = '<div class="callout">Wählt oben eine Stufe je Dimension, um euer Profil zu sehen.</div>';
+      return;
+    }
+
+    var sum = rated.reduce(function (acc, id) { return acc + selections[id]; }, 0);
+    var avg = sum / rated.length;
+    avgValEl.textContent = avg.toFixed(1).replace(".", ",");
+
+    var strongest = rated.reduce(function (a, b) { return selections[b] > selections[a] ? b : a; });
+    var weakest = rated.reduce(function (a, b) { return selections[b] < selections[a] ? b : a; });
+    var strongestDim = DIMENSIONEN.find(function (d) { return d.id === strongest; });
+    var weakestDim = DIMENSIONEN.find(function (d) { return d.id === weakest; });
+
+    var html = "";
+    if (rated.length >= 2 && selections[strongest] !== selections[weakest]) {
+      html += '<div class="callout good">Stärkste Dimension: <b>' + strongestDim.name + '</b> (Stufe ' + selections[strongest] + ')</div>';
+      html += '<div class="callout crit">Größter Handlungsbedarf: <b>' + weakestDim.name + '</b> (Stufe ' + selections[weakest] + ')</div>';
+    } else if (rated.length === DIMENSIONEN.length) {
+      html += '<div class="callout">Alle Dimensionen liegen auf demselben Niveau — kein klarer Ausreißer.</div>';
+    }
+    calloutsEl.innerHTML = html;
+  }
+
+  renderSummary();
+
+  // ---------- Actions ----------
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    selections = {};
+    DIMENSIONEN.forEach(renderDim);
+    renderSummary();
+    document.getElementById("copyMsg").textContent = "";
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    var firma = document.getElementById("firma").value.trim() || "(Firma nicht angegeben)";
+    var lines = ["Reifegrad-Bewertung — " + firma, ""];
+    var rated = DIMENSIONEN.filter(function (d) { return selections[d.id]; });
+    DIMENSIONEN.forEach(function (dim) {
+      var val = selections[dim.id];
+      lines.push((val ? val : "–") + "/5  " + dim.name + (val ? "  (" + STUFEN[val - 1].name + ")" : ""));
+    });
+    if (rated.length) {
+      var avg = rated.reduce(function (a, d) { return a + selections[d.id]; }, 0) / rated.length;
+      lines.push("", "Durchschnitt: " + avg.toFixed(1).replace(".", ","));
+    }
+    var text = lines.join("\n");
+    var msg = document.getElementById("copyMsg");
+    navigator.clipboard.writeText(text).then(function () {
+      msg.textContent = "In Zwischenablage kopiert.";
+      setTimeout(function () { msg.textContent = ""; }, 2500);
+    }).catch(function () {
+      msg.textContent = "Kopieren nicht möglich in diesem Browser.";
+    });
+  });
+
+})();
+</script>

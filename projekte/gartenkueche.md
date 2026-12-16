@@ -10,7 +10,11 @@
 
 Eine Rezeptoberfläche soll schnell von einer Alltagssituation zu einer plausiblen Kochidee führen.
 
-## Vorführung
+## Original-Demo
+
+Original-Oberfläche mit Haushaltsauswahl, Rezeptvorschlägen, Favoriten und Planung. Der öffentliche Rezeptbestand ist neu und reduziert. Eine fiktive Person im Haushalt anlegen. Danach ein Rezept auswählen und merken. [Original im Browser öffnen](https://callmeludii.github.io/automation-showcase/originale/gartenkueche/index.html)
+
+## Vereinfachte Funktionsprobe
 
 Erhalte eine vegetarische Kochidee anhand von Kochzeit und Haushaltsgröße.
 
@@ -19,7 +23,7 @@ Erhalte eine vegetarische Kochidee anhand von Kochzeit und Haushaltsgröße.
 
 **Erwartung.** Die Entscheidung ändert sich anhand von Zeit und Temperaturwunsch. Die öffentliche Demo zeigt keine vollständigen Rezepttexte oder fremden Bilder.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/gartenkueche.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/gartenkueche.html#demo)
 
 ## Rahmen und Ausbau
 

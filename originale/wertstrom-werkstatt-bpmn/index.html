@@ -1,0 +1,2965 @@
+<!doctype html>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; media-src blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Wertstrom-Werkstatt</title>
+
+<style>
+:root{
+  --bg:#eef1f4;
+  --bg-grid:#dbe2e9;
+  --surface:#ffffff;
+  --surface-2:#f5f7f9;
+  --surface-3:#e9edf2;
+  --border:#cdd6e0;
+  --border-strong:#aab6c3;
+  --text:#1b2430;
+  --text-muted:#5c6b7a;
+  --text-faint:#8b97a6;
+  --accent:#d9531e;
+  --accent-hover:#c2461a;
+  --accent-soft:#fbe6dd;
+  --accent-ink:#ffffff;
+  --material:#1b2430;
+  --info:#2f6fb0;
+  --pull:#2f8f5b;
+  --kanban:#7c4dbd;
+  --danger:#c0392b;
+  --danger-hover:#a5301f;
+  --status-amber:#d99a1f;
+  --shadow:0 8px 24px rgba(27,36,48,.10), 0 2px 6px rgba(27,36,48,.08);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#10161d;
+    --bg-grid:#1b2530;
+    --surface:#171f28;
+    --surface-2:#1d2731;
+    --surface-3:#243040;
+    --border:#2b3644;
+    --border-strong:#3f4e5e;
+    --text:#e7ecf1;
+    --text-muted:#9aa8b7;
+    --text-faint:#6b7787;
+    --accent:#ff7a3d;
+    --accent-hover:#ff8f5c;
+    --accent-soft:#3a2418;
+    --accent-ink:#171004;
+    --material:#e7ecf1;
+    --info:#6fa8dc;
+    --pull:#63c68a;
+    --kanban:#b79bea;
+    --danger:#e6685a;
+    --danger-hover:#f18376;
+    --status-amber:#f0b429;
+    --shadow:0 8px 24px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.3);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10161d;
+  --bg-grid:#1b2530;
+  --surface:#171f28;
+  --surface-2:#1d2731;
+  --surface-3:#243040;
+  --border:#2b3644;
+  --border-strong:#3f4e5e;
+  --text:#e7ecf1;
+  --text-muted:#9aa8b7;
+  --text-faint:#6b7787;
+  --accent:#ff7a3d;
+  --accent-hover:#ff8f5c;
+  --accent-soft:#3a2418;
+  --accent-ink:#171004;
+  --material:#e7ecf1;
+  --info:#6fa8dc;
+  --pull:#63c68a;
+  --kanban:#b79bea;
+  --danger:#e6685a;
+  --danger-hover:#f18376;
+  --status-amber:#f0b429;
+  --shadow:0 8px 24px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.3);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:"IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  font-size:13.5px;
+  -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:"IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;}
+#app{height:calc(100vh - 62px); display:flex; flex-direction:column; overflow:hidden;}
+
+/* ---- topbar ---- */
+#topbar{
+  height:56px; flex:none; display:flex; align-items:center; gap:14px;
+  padding:0 14px; background:var(--surface); border-bottom:1px solid var(--border);
+  z-index:20;
+}
+.brand{display:flex; align-items:center; gap:9px; flex:none;}
+.brand-mark{
+  width:30px; height:30px; border-radius:8px; background:var(--accent); color:var(--accent-ink);
+  display:flex; align-items:center; justify-content:center; font-size:16px; flex:none;
+}
+.brand-name{font-weight:600; font-size:14.5px; letter-spacing:.1px; white-space:nowrap;}
+.brand-name small{display:block; font-weight:400; font-size:10.5px; color:var(--text-muted); letter-spacing:.3px;}
+#diagramNameInput{
+  font:inherit; font-size:14px; font-weight:500; color:var(--text); background:transparent;
+  border:1px solid transparent; border-radius:7px; padding:7px 10px; min-width:160px; max-width:340px;
+  flex:1 1 260px;
+}
+#diagramNameInput:hover{background:var(--surface-2); border-color:var(--border);}
+#diagramNameInput:focus{outline:none; background:var(--surface-2); border-color:var(--accent);}
+.topbar-actions{display:flex; align-items:center; gap:8px; margin-left:auto; flex:none;}
+.storage-badge{
+  font-size:10.5px; color:var(--text-faint); border:1px solid var(--border); border-radius:20px;
+  padding:4px 10px; white-space:nowrap; display:flex; align-items:center; gap:5px;
+}
+.storage-badge .dot{width:6px; height:6px; border-radius:50%; background:var(--pull); flex:none;}
+.storage-badge.local .dot{background:var(--text-faint);}
+.save-status{font-size:11px; color:var(--text-faint); min-width:96px; text-align:right; white-space:nowrap;}
+.save-status.saving{color:var(--info);}
+.save-status.error{color:var(--danger);}
+
+button{font:inherit; cursor:pointer;}
+.btn{
+  border:1px solid var(--border); background:var(--surface); color:var(--text);
+  border-radius:8px; padding:8px 13px; font-size:12.5px; font-weight:500;
+  display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
+  transition:background .12s, border-color .12s;
+}
+.btn:hover{background:var(--surface-2); border-color:var(--border-strong);}
+.btn:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
+.btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);}
+.btn.primary:hover{background:var(--accent-hover); border-color:var(--accent-hover);}
+.btn.danger{color:var(--danger); border-color:var(--border);}
+.btn.danger:hover{background:var(--danger); border-color:var(--danger); color:#fff;}
+.btn.ghost{border-color:transparent; background:transparent;}
+.btn.ghost:hover{background:var(--surface-2);}
+.btn.small{padding:5px 9px; font-size:11.5px; border-radius:6px;}
+.btn:disabled{opacity:.45; cursor:not-allowed;}
+.btn:disabled:hover{background:var(--surface); border-color:var(--border);}
+.btn.active{background:var(--accent-soft); border-color:var(--accent); color:var(--accent);}
+.btn.active:hover{background:var(--accent-soft); border-color:var(--accent);}
+.automation-group{display:flex; align-items:center; gap:4px; padding-right:6px; margin-right:2px; border-right:1px solid var(--border);}
+.menu{position:relative; display:inline-flex; flex:none;}
+.menu-panel{
+  position:absolute; top:calc(100% + 6px); right:0; z-index:30; min-width:230px;
+  background:var(--surface); border:1px solid var(--border); border-radius:10px;
+  box-shadow:var(--shadow); padding:8px; display:flex; flex-direction:column; gap:3px;
+}
+.menu-panel[hidden]{display:none;}
+.menu-panel .btn{width:100%; justify-content:flex-start; border-color:transparent;}
+.menu-divider{height:1px; background:var(--border); margin:5px 2px;}
+.menu-panel{max-height:75vh; overflow-y:auto;}
+.menu-panel .menu-note{font-size:11px; color:var(--text-faint); padding:2px 6px 4px; line-height:1.4;}
+
+/* ---- help chat widget ---- */
+#helpFab{
+  position:absolute; right:16px; bottom:154px; z-index:15; width:42px; height:42px; border-radius:50%;
+  background:var(--accent); color:var(--accent-ink); border:none; font-size:17px; font-weight:700;
+  display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow); cursor:pointer;
+}
+#helpFab:hover{background:var(--accent-hover);}
+#helpPanel{
+  position:absolute; right:16px; bottom:204px; z-index:15; width:300px; max-height:min(60vh,420px);
+  background:var(--surface); border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow);
+  display:flex; flex-direction:column; overflow:hidden;
+}
+#helpPanel[hidden]{display:none;}
+.help-head{display:flex; align-items:center; justify-content:space-between; padding:11px 12px; border-bottom:1px solid var(--border); font-size:13px;}
+.help-body{padding:10px 11px 11px; overflow-y:auto; flex:1; min-height:0;}
+#helpInput{width:100%; font:inherit; font-size:12.5px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2); color:var(--text); margin-bottom:8px;}
+#helpInput:focus{outline:none; border-color:var(--accent); background:var(--surface);}
+.help-item{padding:9px 10px; border-radius:8px; margin-bottom:6px; background:var(--surface-2);}
+.help-item b{display:block; font-size:12px; margin-bottom:3px; color:var(--text);}
+.help-item span{font-size:11.5px; color:var(--text-muted); line-height:1.5;}
+.help-empty{font-size:12px; color:var(--text-faint); padding:8px 4px; line-height:1.5;}
+
+/* ---- diagram-check results (reuses the diagrams modal shell) ---- */
+.check-row{display:flex; gap:9px; align-items:flex-start; padding:9px 8px; border-radius:9px; cursor:default;}
+.check-row.clickable{cursor:pointer;}
+.check-row.clickable:hover{background:var(--surface-2);}
+.check-icon{flex:none; font-size:14px; line-height:1.4;}
+.check-text{font-size:12.5px; line-height:1.5; color:var(--text);}
+
+/* ---- body layout ---- */
+#body{flex:1; display:flex; min-height:0;}
+
+#toolbox{
+  width:228px; flex:none; background:var(--surface); border-right:1px solid var(--border);
+  display:flex; flex-direction:column; min-height:0;
+}
+#toolboxTabs{display:flex; flex:none; gap:4px; padding:9px 9px 0; border-bottom:1px solid var(--border);}
+.tb-tab{
+  flex:1; background:transparent; border:none; border-bottom:2px solid transparent;
+  border-radius:6px 6px 0 0; padding:8px 3px; font-size:10.8px; font-weight:600;
+  color:var(--text-muted); white-space:nowrap;
+}
+.tb-tab:hover{background:var(--surface-2);}
+.tb-tab.active{color:var(--accent); border-bottom-color:var(--accent); background:var(--surface-2);}
+#toolboxGroups{overflow-y:auto; padding:14px 12px 24px; flex:1; min-height:0;}
+.tb-group{margin-bottom:18px;}
+.tb-group h3{
+  font-size:10.5px; text-transform:uppercase; letter-spacing:.6px; color:var(--text-faint);
+  margin:0 4px 8px; font-weight:600;
+}
+.tb-grid{display:grid; grid-template-columns:1fr 1fr; gap:7px;}
+.palette-item{
+  display:flex; flex-direction:column; align-items:center; gap:5px;
+  background:var(--surface-2); border:1px solid var(--border); border-radius:9px;
+  padding:8px 4px 7px; touch-action:none; user-select:none;
+}
+.palette-item:hover{border-color:var(--border-strong); background:var(--surface-3);}
+.palette-item:active{cursor:grabbing;}
+.palette-item svg{width:44px; height:36px; overflow:visible;}
+.palette-item span{font-size:10px; font-weight:500; text-align:center; line-height:1.2; color:var(--text-muted);}
+.palette-hint{font-size:11px; color:var(--text-faint); line-height:1.5; margin:2px 4px 0;}
+
+#canvasWrap{flex:1; position:relative; min-width:0; overflow:hidden; background:var(--bg);}
+#canvasSvg{width:100%; height:100%; display:block; touch-action:none; cursor:default;}
+#canvasSvg.panning{cursor:grabbing;}
+
+.grid-dot{fill:var(--bg-grid);}
+
+.element{cursor:grab;}
+.element:active{cursor:grabbing;}
+.selection-outline{fill:none; stroke:var(--accent); stroke-width:1.6; stroke-dasharray:5 4; pointer-events:none;}
+.hit-area{fill:transparent;}
+.port{fill:var(--surface); stroke:var(--accent); stroke-width:1.6; opacity:0; pointer-events:none; transition:opacity .1s;}
+.port-hit{fill:transparent; stroke:none; pointer-events:none; cursor:crosshair;}
+.element:hover .port{opacity:1; pointer-events:all;}
+.element.selected .port{opacity:1; pointer-events:all;}
+.element:hover .port-hit{pointer-events:all;}
+.element.selected .port-hit{pointer-events:all;}
+.port:hover, .port-hit:hover + .port{fill:var(--accent);}
+.resize-handle{fill:var(--surface); stroke:var(--accent); stroke-width:1.6; cursor:nwse-resize;}
+
+/* Compound (tag+class) selectors here so an element combining both
+   "shape-fill shape-stroke" always keeps its opaque fill: a plain class
+   selector would tie on specificity with .shape-stroke's fill:none below
+   and lose on source order. Elements that use .shape-stroke alone (bare
+   outline paths/rects with no fill) are unaffected and stay transparent. */
+rect.shape-fill, path.shape-fill, circle.shape-fill, polygon.shape-fill, ellipse.shape-fill{fill:var(--surface);}
+.shape-stroke{stroke:var(--text); fill:none;}
+.shape-title{fill:var(--text); font-size:12.5px; font-weight:600;}
+.shape-sub{fill:var(--text-muted); font-size:10.5px;}
+.shape-mono{fill:var(--text); font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:11px;}
+.shape-muted-mono{fill:var(--text-muted); font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:10px;}
+.shape-databox-head{fill:var(--surface-3);}
+.shape-control-head{fill:var(--accent-soft);}
+.shape-control-head-text{fill:var(--accent); font-size:9.5px; font-weight:700; letter-spacing:.5px;}
+.shape-kaizen-fill{fill:var(--accent-soft); stroke:var(--accent);}
+.shape-dashed{stroke:var(--border-strong); fill:none; stroke-dasharray:5 4;}
+.shape-note-fill{fill:var(--surface-2);}
+.shape-frame-fill{fill:var(--surface-2); opacity:.55;}
+.shape-frame-stroke{stroke:var(--border-strong); stroke-dasharray:7 5;}
+.status-green{fill:var(--pull);}
+.status-amber{fill:var(--status-amber);}
+.status-red{fill:var(--danger);}
+.status-grey{fill:var(--border-strong);}
+
+/* The visible stroke paints on top of the wide invisible .conn-hit corridor
+ * (later in DOM = later in paint order), so a click landing exactly on the
+ * visible line would otherwise hit-test to .conn — which has no
+ * data-role="connection" — instead of .conn-hit right below it. pointer-events:
+ * none makes clicks/dblclicks always fall through to .conn-hit. */
+.conn{fill:none; pointer-events:none;}
+.conn-hit{fill:none; stroke:transparent; stroke-width:16; cursor:pointer;}
+.conn-halo{fill:none; stroke:var(--accent); stroke-width:9; opacity:.28; pointer-events:none;}
+.conn-material{stroke:var(--material); stroke-width:2.75;}
+.conn-push{stroke:var(--accent); stroke-width:7; stroke-dasharray:12 7;}
+.conn-pull{stroke:var(--pull); stroke-width:2.5; stroke-dasharray:1 7; stroke-linecap:round;}
+.conn-fifo{stroke:var(--text); stroke-width:2; stroke-dasharray:15 4 2 4;}
+.conn-info_manual{stroke:var(--info); stroke-width:1.5;}
+.conn-info_electronic{stroke:var(--info); stroke-width:1.5; stroke-dasharray:7 5;}
+.conn-kanban_signal{stroke:var(--kanban); stroke-width:2.25; stroke-dasharray:1 6; stroke-linecap:round;}
+.conn-bpmn_sequence{stroke:var(--material); stroke-width:2.25;}
+.conn-bpmn_message{stroke:var(--text-muted); stroke-width:1.5; stroke-dasharray:4 4;}
+.conn-relation{stroke:var(--text-muted); stroke-width:2; stroke-dasharray:8 4;}
+.conn-temp{fill:none; stroke:var(--accent); stroke-width:2; stroke-dasharray:5 4;}
+.snap-guide{stroke:var(--accent); stroke-width:1; stroke-dasharray:4 4; opacity:.65; pointer-events:none;}
+.waypoint-handle{fill:var(--surface); stroke:var(--accent); stroke-width:1.6; cursor:grab;}
+.waypoint-handle:hover{fill:var(--accent-soft);}
+.waypoint-handle:active{cursor:grabbing;}
+.marquee-rect{fill:var(--accent); fill-opacity:.10; stroke:var(--accent); stroke-width:1; stroke-dasharray:4 3; pointer-events:none;}
+.conn-label-bg{fill:var(--bg); opacity:.92;}
+.conn-label{fill:var(--text-muted); font-size:10px; font-weight:500;}
+
+.marker-material{fill:var(--material);}
+.marker-push{fill:var(--accent);}
+.marker-fifo{fill:var(--text);}
+.marker-info{fill:var(--info);}
+.marker-kanban{fill:var(--kanban);}
+.marker-pull{stroke:var(--pull); fill:var(--bg);}
+.marker-relation{fill:var(--text-muted);}
+.marker-message-start{fill:var(--surface); stroke:var(--text-muted); stroke-width:1.4;}
+
+#zoomControls{
+  position:absolute; right:16px; bottom:16px; display:flex; flex-direction:column;
+  background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--shadow);
+  overflow:hidden; z-index:10;
+}
+#zoomControls button{
+  width:34px; height:32px; border:none; background:transparent; color:var(--text); font-size:15px;
+  border-bottom:1px solid var(--border);
+}
+#zoomControls button:last-child{border-bottom:none;}
+#zoomControls button:hover{background:var(--surface-2);}
+#zoomPct{font-size:9.5px; text-align:center; padding:3px 0; color:var(--text-faint); border-bottom:1px solid var(--border);}
+
+#hint{
+  position:absolute; left:16px; bottom:16px; z-index:10; font-size:11px; color:var(--text-faint);
+  background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:6px 10px;
+  max-width:340px; line-height:1.5; box-shadow:var(--shadow);
+}
+#hint b{color:var(--text-muted);}
+
+#inspector{
+  width:266px; flex:none; background:var(--surface); border-left:1px solid var(--border);
+  overflow-y:auto; padding:16px 14px 24px;
+}
+#inspector h2{font-size:13px; margin:0 0 3px; font-weight:600;}
+#inspector .kind-label{font-size:10.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.5px; margin-bottom:14px;}
+.field{display:flex; flex-direction:column; gap:5px; margin-bottom:11px;}
+.field span{font-size:11px; color:var(--text-muted); font-weight:500;}
+.field input[type="text"],.field input[type="number"],.field select,.field textarea{
+  font:inherit; font-size:12.5px; padding:7px 9px; border:1px solid var(--border); border-radius:7px;
+  background:var(--surface-2); color:var(--text); width:100%;
+}
+.field textarea{resize:vertical; min-height:56px; line-height:1.4;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none; border-color:var(--accent); background:var(--surface);}
+.field-row{display:grid; grid-template-columns:1fr 1fr; gap:9px;}
+.field-sep{height:1px; background:var(--border); margin:14px 0;}
+.legend-row{display:flex; align-items:center; gap:9px; margin-bottom:9px;}
+.legend-swatch{width:30px; height:0; flex:none; border-top-width:3px; border-top-style:solid;}
+.legend-text{font-size:11.5px; color:var(--text-muted); line-height:1.3;}
+.legend-text b{color:var(--text); font-weight:600;}
+.inspector-empty p{font-size:12px; color:var(--text-muted); line-height:1.6; margin:0 0 16px;}
+.action-row{display:flex; gap:8px; margin-top:6px;}
+.action-row .btn{flex:1; justify-content:center;}
+.stat-row{display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-muted); padding:4px 0;}
+.stat-row b{color:var(--text); font-weight:600;}
+
+/* ---- modal ---- */
+#modalOverlay{
+  position:fixed; inset:0; background:rgba(16,22,29,.45); display:flex; align-items:center; justify-content:center;
+  z-index:100; padding:20px;
+}
+#modalOverlay[hidden]{display:none;}
+#diagramModal{
+  width:100%; max-width:480px; max-height:80vh; background:var(--surface); border-radius:14px;
+  box-shadow:var(--shadow); display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--border);
+}
+.modal-head{display:flex; align-items:center; justify-content:space-between; padding:16px 18px 12px; border-bottom:1px solid var(--border);}
+.modal-head h2{font-size:15px; margin:0;}
+.modal-body{overflow-y:auto; padding:8px 10px; flex:1;}
+.diagram-row{
+  display:flex; align-items:center; gap:8px; padding:9px 8px; border-radius:9px;
+}
+.diagram-row:hover{background:var(--surface-2);}
+.diagram-row input{
+  flex:1; font:inherit; font-size:12.5px; font-weight:500; border:1px solid transparent; background:transparent;
+  border-radius:6px; padding:5px 7px; color:var(--text); min-width:0;
+}
+.diagram-row input:hover{background:var(--surface-3); border-color:var(--border);}
+.diagram-row input:focus{outline:none; background:var(--surface); border-color:var(--accent);}
+.diagram-row .meta{font-size:10px; color:var(--text-faint); flex:none; white-space:nowrap;}
+.diagram-row .row-actions{display:flex; gap:4px; flex:none;}
+.modal-foot{padding:12px 18px; border-top:1px solid var(--border); display:flex; justify-content:flex-end;}
+.empty-note{font-size:12px; color:var(--text-faint); padding:20px 10px; text-align:center;}
+
+.palette-ghost{
+  position:fixed; z-index:200; pointer-events:none; opacity:.85; transform:translate(-50%,-50%);
+  background:var(--surface); border:1px solid var(--accent); border-radius:9px; padding:6px;
+  box-shadow:var(--shadow);
+}
+.palette-ghost svg{width:52px; height:42px; display:block;}
+
+::-webkit-scrollbar{width:10px; height:10px;}
+::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+@media (prefers-reduced-motion:reduce){*{transition:none !important;}}
+.r3-intro-overlay{position:fixed;inset:0;z-index:99999;background:#0b0d10;display:flex;align-items:center;justify-content:center;transition:opacity .4s ease;cursor:pointer;}
+.r3-intro-overlay.r3-intro-hide{opacity:0;pointer-events:none;}
+.r3-intro-video{max-width:100%;max-height:100%;width:auto;height:auto;display:block;}
+.r3-intro-skip{position:absolute;bottom:26px;right:26px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);padding:9px 18px;border-radius:999px;font:500 13px system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;backdrop-filter:blur(4px);}
+.r3-intro-skip:hover{background:rgba(255,255,255,.22);}
+.r3-brand-bar{padding:11px 14px;border-bottom:1px solid var(--border);background:var(--bg);}
+.r3-brand-bar img{height:38px;width:auto;display:block;opacity:.92;}
+</style>
+
+
+
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <div class="brand-mark">🏭</div>
+      <div class="brand-name">Wertstrom-Werkstatt<small>Wertstrom · BPMN · Firmenübersicht</small></div>
+    </div>
+    <input id="diagramNameInput" type="text" spellcheck="false" value="Wertstrom">
+    <div class="topbar-actions">
+      <span id="storageBadge" class="storage-badge local"><span class="dot"></span><span class="storage-text">Lade…</span></span>
+      <span id="saveStatus" class="save-status"></span>
+      <span class="automation-group">
+        <button class="btn ghost small" id="btnUndo" title="Rückgängig (Strg+Z)" disabled>↶</button>
+        <button class="btn ghost small" id="btnRedo" title="Wiederholen (Strg+Y)" disabled>↷</button>
+      </span>
+      <div class="menu" id="menuAutomation">
+        <button class="btn ghost small" id="menuAutomationBtn">⚙ Automatik ▾</button>
+        <div class="menu-panel" id="menuAutomationPanel" hidden>
+          <button class="btn ghost" id="btnToggleSnap" title="Ausrichten/Einrasten beim Verschieben – an/aus">🧲 Ausrichten/Einrasten</button>
+          <button class="btn ghost" id="btnToggleAutoConnect" title="Neu platzierte Symbole automatisch verbinden – an/aus">🔗 Auto-Verbinden</button>
+          <button class="btn ghost" id="btnToggleCurved" title="Verbindungen als Kurven statt gerader Linien zeichnen – an/aus">〰️ Kurvige Pfeile</button>
+          <div class="menu-divider"></div>
+          <button class="btn ghost" id="btnAutoLayout" title="Ausgewählte (oder alle) Symbole automatisch anordnen">⇥ Aufräumen</button>
+          <button class="btn ghost" id="btnCheckDiagram" title="Diagramm auf unverbundene Symbole & Co. prüfen">🔍 Diagramm prüfen</button>
+        </div>
+      </div>
+      <div class="menu" id="menuTemplates">
+        <button class="btn ghost small" id="menuTemplatesBtn">🧩 Vorlagen ▾</button>
+        <div class="menu-panel" id="menuTemplatesPanel" hidden></div>
+      </div>
+      <div class="menu" id="menuFile">
+        <button class="btn ghost small" id="menuFileBtn">Datei ▾</button>
+        <div class="menu-panel" id="menuFilePanel" hidden>
+          <button class="btn ghost" id="btnDiagrams">Diagramme</button>
+          <button class="btn ghost" id="btnNew">Neu</button>
+          <div class="menu-divider"></div>
+          <button class="btn ghost" id="btnBpmnImport" title="BPMN-Datei (.bpmn/.xml) in dieses Diagramm importieren">BPMN-Import</button>
+          <button class="btn ghost" id="btnBpmnExport" title="BPMN-Elemente dieses Diagramms als .bpmn-Datei exportieren">BPMN-Export</button>
+          <button class="btn ghost" id="btnExport">Export SVG</button>
+          <button class="btn ghost" id="btnPrint" title="Druckansicht öffnen – im Druckdialog als PDF speichern">Drucken / PDF</button>
+        </div>
+      </div>
+      <input type="file" id="bpmnFileInput" accept=".bpmn,.xml,.txt" hidden>
+    </div>
+  </header>
+
+  <div id="body">
+    <aside id="toolbox">
+      <div id="toolboxTabs"></div>
+      <div id="toolboxGroups"></div>
+    </aside>
+
+    <main id="canvasWrap">
+      <svg id="canvasSvg" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="dotgrid" width="28" height="28" patternUnits="userSpaceOnUse">
+            <circle cx="1.5" cy="1.5" r="1.5" class="grid-dot"></circle>
+          </pattern>
+          <marker id="arrow-material" markerWidth="11" markerHeight="11" refX="8.5" refY="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" class="marker-material"></path></marker>
+          <marker id="arrow-push" markerWidth="13" markerHeight="13" refX="9.5" refY="6" orient="auto-start-reverse"><path d="M0,0 L12,6 L0,12 Z" class="marker-push"></path></marker>
+          <marker id="arrow-fifo" markerWidth="11" markerHeight="11" refX="8.5" refY="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" class="marker-fifo"></path></marker>
+          <marker id="arrow-info" markerWidth="10" markerHeight="10" refX="8" refY="4.5" orient="auto-start-reverse"><path d="M0,0 L9,4.5 L0,9 Z" class="marker-info"></path></marker>
+          <marker id="arrow-kanban" markerWidth="11" markerHeight="11" refX="8.5" refY="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" class="marker-kanban"></path></marker>
+          <marker id="pull-end" markerWidth="14" markerHeight="14" refX="7" refY="7" orient="auto-start-reverse"><circle cx="7" cy="7" r="4.5" class="marker-pull" stroke-width="1.6"></circle></marker>
+          <marker id="arrow-relation" markerWidth="10" markerHeight="10" refX="8" refY="4.5" orient="auto-start-reverse"><path d="M0,0 L9,4.5 L0,9 Z" class="marker-relation"></path></marker>
+          <marker id="msg-start" markerWidth="12" markerHeight="12" refX="6" refY="6"><circle cx="6" cy="6" r="4" class="marker-message-start"></circle></marker>
+        </defs>
+        <g id="viewport">
+          <rect x="-20000" y="-20000" width="40000" height="40000" fill="url(#dotgrid)"></rect>
+          <g id="backgroundLayer"></g>
+          <g id="connectionsLayer"></g>
+          <g id="elementsLayer"></g>
+          <g id="overlayLayer"></g>
+        </g>
+      </svg>
+      <div id="zoomControls">
+        <button id="zoomIn" title="Vergrößern">+</button>
+        <div id="zoomPct">100%</div>
+        <button id="zoomOut" title="Verkleinern">–</button>
+        <button id="zoomFit" title="Alles einpassen">⤢</button>
+      </div>
+      <div id="hint"><b>Tipp:</b> Symbol anklicken/ziehen zum Platzieren · vom Punkt (●) am Rand zu einem anderen Symbol ziehen, um zu verbinden · Leerfläche ziehen zum Verschieben der Ansicht, Umschalt+Ziehen für Rahmen-Auswahl · Strg+Z/Strg+Y für Rückgängig/Wiederholen · 🧲/🔗/〰️ oben schalten Ausrichten/Auto-Verbinden/Kurvige Pfeile ein oder aus.</div>
+      <button id="helpFab" title="Hilfe / Fragen">❓</button>
+      <div id="helpPanel" hidden>
+        <div class="help-head">
+          <strong>Hilfe</strong>
+          <button class="btn ghost small" id="helpClose">✕</button>
+        </div>
+        <div class="help-body">
+          <input id="helpInput" type="text" placeholder="Frage eingeben, z. B. „Verbindung löschen“…" autocomplete="off">
+          <div id="helpResults"></div>
+        </div>
+      </div>
+    </main>
+
+    <aside id="inspector"></aside>
+  </div>
+
+  <div id="modalOverlay" hidden>
+    <div id="diagramModal">
+      <div class="modal-head">
+        <h2 id="modalTitle">Diagramme</h2>
+        <button class="btn ghost small" id="modalClose">Schließen</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot">
+        <button class="btn primary small" id="modalNewDiagram">+ Neues Diagramm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================== helpers ============================== */
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
+function uid(prefix){ return prefix+'_'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4); }
+function starPath(cx,cy,rOuter,rInner,points){
+  var d='', step=Math.PI/points;
+  for(var i=0;i<points*2;i++){
+    var r = i%2===0?rOuter:rInner;
+    var a = i*step - Math.PI/2;
+    var x = cx+r*Math.cos(a), y=cy+r*Math.sin(a);
+    d += (i===0?'M':'L')+x.toFixed(1)+','+y.toFixed(1)+' ';
+  }
+  return d+'Z';
+}
+function wrapText(str, w, fontSize, maxLines){
+  str = String(str==null?'':str);
+  if(!str) return [];
+  maxLines = maxLines||4;
+  var charW = fontSize*0.56;
+  var perLine = Math.max(4, Math.floor(w/charW));
+  var paragraphs = str.split(/\r\n|\r|\n/);
+  var lines = [];
+  var truncated = false;
+  for(var p=0;p<paragraphs.length;p++){
+    if(lines.length>=maxLines){ truncated = true; break; }
+    var para = paragraphs[p];
+    if(para===''){ lines.push(''); continue; }
+    var words = para.split(/\s+/).filter(Boolean);
+    var cur = '';
+    for(var i=0;i<words.length;i++){
+      if(lines.length>=maxLines){ truncated = true; break; }
+      var next = cur? cur+' '+words[i] : words[i];
+      if(next.length>perLine && cur){ lines.push(cur); cur=words[i]; }
+      else cur=next;
+    }
+    if(lines.length>=maxLines){ truncated = true; break; }
+    if(cur) lines.push(cur);
+  }
+  if(truncated && lines.length){
+    var last=lines[lines.length-1];
+    lines[lines.length-1] = last.length>perLine-1 ? last.slice(0,perLine-1)+'…' : last+'…';
+  }
+  return lines;
+}
+function tspans(lines, x, startDy, lineH){
+  return lines.map(function(l,i){
+    return '<tspan x="'+x+'" dy="'+(i===0?startDy:lineH)+'">'+esc(l)+'</tspan>';
+  }).join('');
+}
+function rectBorderPoint(cx,cy,w,h,tx,ty){
+  var dx = tx-cx, dy = ty-cy;
+  if(dx===0 && dy===0) return {x:cx,y:cy};
+  var hw=w/2, hh=h/2;
+  var sx = dx!==0 ? hw/Math.abs(dx) : Infinity;
+  var sy = dy!==0 ? hh/Math.abs(dy) : Infinity;
+  var s = Math.min(sx,sy);
+  return {x:cx+dx*s, y:cy+dy*s};
+}
+
+/* ---- shared shape helpers ---- */
+function renderBoxWithDetail(w,h,d,radius){
+  radius = radius||6;
+  var rect = '<rect x="0" y="0" width="'+w+'" height="'+h+'" rx="'+radius+'" class="shape-fill shape-stroke" stroke-width="2"></rect>';
+  var hasDetail = !!(d.detail && String(d.detail).trim());
+  if(!hasDetail){
+    var lines = wrapText(d.title||'Prozess', w-20, 13, 3);
+    return rect+'<text x="'+(w/2)+'" y="'+(h/2 - (lines.length-1)*8)+'" text-anchor="middle" class="shape-title">'+tspans(lines, w/2, '0', '16')+'</text>';
+  }
+  var pad = 10;
+  var titleLines = wrapText(d.title||'Prozess', w-2*pad, 12.5, 2);
+  var y = pad+10;
+  var out = rect+'<text x="'+pad+'" y="'+y+'" class="shape-title" style="font-size:12.5px">'+tspans(titleLines, pad, '0', '15')+'</text>';
+  y += (titleLines.length-1)*15 + 9;
+  out += '<path d="M'+pad+','+y+' H'+(w-pad)+'" class="shape-stroke" stroke-width="1" opacity="0.45"></path>';
+  y += 14;
+  var detailLines = wrapText(d.detail, w-2*pad, 10.5, 8);
+  out += '<text x="'+pad+'" y="'+y+'" class="shape-sub" style="font-size:10.5px">'+tspans(detailLines, pad, '0', '13.5')+'</text>';
+  return out;
+}
+function eventCircle(w,h,d,strokeWidth,double){
+  var cx=w/2, r=w/2-5, cy=r+5;
+  var svg = '';
+  if(double){
+    svg += '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" class="shape-fill shape-stroke" stroke-width="1.6"></circle>';
+    svg += '<circle cx="'+cx+'" cy="'+cy+'" r="'+(r-4)+'" class="shape-stroke" stroke-width="1.6" fill="none"></circle>';
+  } else {
+    svg += '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" class="shape-fill shape-stroke" stroke-width="'+strokeWidth+'"></circle>';
+  }
+  var lines = wrapText(d.label!=null?d.label:'', w+10, 10, 2);
+  if(lines.length) svg += '<text x="'+cx+'" y="'+(cy+r+16)+'" text-anchor="middle" class="shape-sub" style="font-size:10px">'+tspans(lines,cx,'0','12')+'</text>';
+  return svg;
+}
+function gatewayDiamond(w,h,symbolFn,label){
+  // The diamond itself always stays a square footed at the top of the box
+  // (min(w,h)) so a taller box (made room for a label) doesn't stretch it.
+  var size = Math.min(w,h);
+  var cx=w/2, cy=size/2;
+  var pts = cx+',2 '+(w-(w-size)/2-2)+','+cy+' '+cx+','+(size-2)+' '+((w-size)/2+2)+','+cy;
+  var svg = '<polygon points="'+pts+'" class="shape-fill shape-stroke" stroke-width="2"></polygon>'+symbolFn(cx,cy);
+  var lines = label? wrapText(label, w+16, 10, 2) : [];
+  if(lines.length) svg += '<text x="'+cx+'" y="'+(size+12)+'" text-anchor="middle" class="shape-sub" style="font-size:10px">'+tspans(lines,cx,'0','12')+'</text>';
+  return svg;
+}
+
+/* ============================== shape defs ============================== */
+var SHAPES = {
+  process:{
+    label:'Prozess', w:160, h:90, category:'Prozessfluss',
+    defaultData:{title:'Neuer Prozess', detail:''},
+    icon:function(){ return '<rect x="4" y="6" width="92" height="60" rx="5" class="shape-fill shape-stroke"></rect><text x="50" y="40" text-anchor="middle" class="shape-title" style="font-size:11px">Prozess</text>'; },
+    render:function(w,h,d){ return renderBoxWithDetail(w,h,d,6); }
+  },
+  databox:{
+    label:'Datenkasten', w:172, h:130, category:'Prozessfluss',
+    defaultData:{title:'Prozess', ct:'30', co:'0', verf:'95', schichten:'1', ausschuss:'0'},
+    icon:function(){ return '<rect x="4" y="8" width="92" height="52" rx="4" class="shape-fill shape-stroke"></rect><rect x="4" y="8" width="92" height="14" class="shape-databox-head"></rect><text x="50" y="38" text-anchor="middle" class="shape-mono" style="font-size:9px">C/T · C/O</text>'; },
+    render:function(w,h,d){
+      var rows = [
+        ['C/T', (d.ct||'0')+' s'],
+        ['C/O', (d.co||'0')+' s'],
+        ['Verf.', (d.verf||'0')+' %'],
+        ['Schichten', d.schichten||'1'],
+        ['Ausschuss', (d.ausschuss||'0')+' %']
+      ];
+      var headH=22, rowH=(h-headH)/rows.length;
+      var body = '<rect x="0" y="0" width="'+w+'" height="'+h+'" rx="6" class="shape-fill shape-stroke" stroke-width="2"></rect>';
+      body += '<path d="M0,'+headH+' H'+w+'" class="shape-stroke" stroke-width="1.4"></path>';
+      body += '<rect x="0" y="0" width="'+w+'" height="'+headH+'" rx="6" class="shape-databox-head"></rect><rect x="0" y="'+(headH/2)+'" width="'+w+'" height="'+(headH/2)+'" class="shape-databox-head"></rect>';
+      var titleLines = wrapText(d.title||'Prozess', w-16, 11.5, 1);
+      body += '<text x="'+(w/2)+'" y="'+(headH/2+4)+'" text-anchor="middle" class="shape-title" style="font-size:11.5px">'+esc(titleLines[0]||'Prozess')+'</text>';
+      rows.forEach(function(r,i){
+        var cy = headH + rowH*i;
+        if(i>0) body += '<path d="M0,'+cy+' H'+w+'" class="shape-stroke" stroke-width="1" opacity="0.5"></path>';
+        body += '<text x="10" y="'+(cy+rowH/2+4)+'" class="shape-sub">'+esc(r[0])+'</text>';
+        body += '<text x="'+(w-10)+'" y="'+(cy+rowH/2+4)+'" text-anchor="end" class="shape-mono">'+esc(r[1])+'</text>';
+      });
+      return body;
+    }
+  },
+  customer_supplier:{
+    label:'Kunde / Lieferant', w:124, h:104, category:'Prozessfluss',
+    defaultData:{role:'Kunde', name:'Kunde', bedarf:''},
+    icon:function(){ return '<path d="M8,34 L50,10 L92,34 V60 H8 Z" class="shape-fill shape-stroke"></path><text x="50" y="50" text-anchor="middle" class="shape-title" style="font-size:10px">Kunde</text>'; },
+    render:function(w,h,d){
+      var roofH = h*0.32, bodyH = h*0.46, textH = h - roofH - bodyH;
+      var roof = '<path d="M'+(w*0.03)+','+roofH+' L'+(w*0.5)+',0 L'+(w*0.97)+','+roofH+' Z" class="shape-fill shape-stroke" stroke-width="2" stroke-linejoin="round"></path>';
+      var body = '<rect x="'+(w*0.06)+'" y="'+roofH+'" width="'+(w*0.88)+'" height="'+bodyH+'" class="shape-fill shape-stroke" stroke-width="2"></rect>';
+      var door = '<rect x="'+(w*0.42)+'" y="'+(roofH+bodyH*0.35)+'" width="'+(w*0.16)+'" height="'+(bodyH*0.65)+'" class="shape-stroke" stroke-width="1.6"></rect>';
+      var roleLines = wrapText(d.role||'Kunde', w-10, 10, 1);
+      var role = '<text x="'+(w/2)+'" y="'+(roofH*0.66)+'" text-anchor="middle" style="fill:var(--accent-ink); font-size:9.5px; font-weight:700;">'+esc(roleLines[0]||'')+'</text>';
+      var nameLines = wrapText(d.name||'', w-8, 11, 2);
+      var name = '<text x="'+(w/2)+'" y="'+(roofH+bodyH+14)+'" text-anchor="middle" class="shape-title" style="font-size:11px">'+tspans(nameLines, w/2, '0', '13')+'</text>';
+      var bedarfLines = d.bedarf? wrapText(d.bedarf, w-6, 9.5, 2) : [];
+      var bedarf = bedarfLines.length? '<text x="'+(w/2)+'" y="'+(h-3-(bedarfLines.length-1)*11)+'" text-anchor="middle" class="shape-muted-mono" style="font-size:9.5px">'+tspans(bedarfLines, w/2, '0', '11')+'</text>' : '';
+      return roof+body+door+role+name+bedarf;
+    }
+  },
+  inventory:{
+    label:'Bestand (I)', w:104, h:104, category:'Material & Lager',
+    defaultData:{label:'Bestand', menge:''},
+    icon:function(){ return '<path d="M50,10 L90,58 H10 Z" class="shape-fill shape-stroke" stroke-width="2.4" stroke-linejoin="round"></path><text x="50" y="72" text-anchor="middle" class="shape-sub" style="font-size:9px">Bestand</text>'; },
+    render:function(w,h,d){
+      var triH = h*0.62;
+      var tri = '<path d="M'+(w/2)+',2 L'+(w-4)+','+(triH)+' L4,'+triH+' Z" class="shape-fill shape-stroke" stroke-width="2.4" stroke-linejoin="round"></path>';
+      tri += '<text x="'+(w/2)+'" y="'+(triH*0.66)+'" text-anchor="middle" class="shape-title" style="font-size:20px">!</text>';
+      var lab = wrapText(d.label||'Bestand', w-4, 10.5, 1);
+      var lines = '<text x="'+(w/2)+'" y="'+(triH+14)+'" text-anchor="middle" class="shape-sub">'+esc(lab[0]||'Bestand')+'</text>';
+      if(d.menge) lines += '<text x="'+(w/2)+'" y="'+(h-3)+'" text-anchor="middle" class="shape-muted-mono">'+esc(d.menge)+'</text>';
+      return tri+lines;
+    }
+  },
+  supermarket:{
+    label:'Supermarkt', w:150, h:96, category:'Material & Lager',
+    defaultData:{label:'Supermarkt'},
+    icon:function(){ return '<rect x="4" y="14" width="92" height="42" class="shape-fill shape-stroke" stroke-width="2"></rect><path d="M35,14 V56 M65,14 V56" class="shape-stroke" stroke-width="1.6"></path><text x="50" y="70" text-anchor="middle" class="shape-sub" style="font-size:9px">Supermarkt</text>'; },
+    render:function(w,h,d){
+      var boxH = h*0.68;
+      var box = '<rect x="0" y="0" width="'+w+'" height="'+boxH+'" class="shape-fill shape-stroke" stroke-width="2"></rect>';
+      for(var i=1;i<4;i++) box += '<path d="M'+(w*i/4)+',0 V'+boxH+'" class="shape-stroke" stroke-width="1.4"></path>';
+      var lab = wrapText(d.label||'Supermarkt', w-6, 11, 1);
+      box += '<text x="'+(w/2)+'" y="'+(h-4)+'" text-anchor="middle" class="shape-sub">'+esc(lab[0]||'Supermarkt')+'</text>';
+      return box;
+    }
+  },
+  truck:{
+    label:'Transport', w:136, h:86, category:'Material & Lager',
+    defaultData:{label:'LKW', frequenz:'täglich'},
+    icon:function(){ return '<rect x="6" y="24" width="52" height="26" class="shape-fill shape-stroke" stroke-width="2"></rect><path d="M58,30 H82 L92,44 V50 H58 Z" class="shape-fill shape-stroke" stroke-width="2"></path><circle cx="24" cy="52" r="6" class="shape-fill shape-stroke"></circle><circle cx="76" cy="52" r="6" class="shape-fill shape-stroke"></circle>'; },
+    render:function(w,h,d){
+      var baseY = h*0.32, bodyH = h*0.36, wheelR = h*0.1;
+      var wheelY = baseY+bodyH+wheelR*0.6;
+      var trailerW = w*0.56;
+      var cabW = w*0.30, cabH=bodyH*0.86;
+      var svg = '<rect x="0" y="'+baseY+'" width="'+trailerW+'" height="'+bodyH+'" class="shape-fill shape-stroke" stroke-width="2"></rect>';
+      svg += '<path d="M'+trailerW+','+(baseY+bodyH*0.14)+' H'+(trailerW+cabW)+' L'+(trailerW+cabW+w*0.1)+','+(baseY+bodyH*0.5)+' V'+(baseY+bodyH)+' H'+trailerW+' Z" class="shape-fill shape-stroke" stroke-width="2"></path>';
+      svg += '<circle cx="'+(w*0.2)+'" cy="'+wheelY+'" r="'+wheelR+'" class="shape-fill shape-stroke" stroke-width="2"></circle>';
+      svg += '<circle cx="'+(w*0.78)+'" cy="'+wheelY+'" r="'+wheelR+'" class="shape-fill shape-stroke" stroke-width="2"></circle>';
+      var lab = wrapText(d.label||'LKW', w-6, 11, 1);
+      svg += '<text x="'+(w/2)+'" y="'+(baseY-6)+'" text-anchor="middle" class="shape-title" style="font-size:11px">'+esc(lab[0]||'LKW')+'</text>';
+      if(d.frequenz) svg += '<text x="'+(w/2)+'" y="'+(h-2)+'" text-anchor="middle" class="shape-muted-mono">'+esc(d.frequenz)+'</text>';
+      return svg;
+    }
+  },
+  operator:{
+    label:'Bediener', w:82, h:92, category:'Sonstiges',
+    defaultData:{anzahl:'1', label:'Bediener'},
+    icon:function(){ return '<circle cx="50" cy="26" r="14" class="shape-fill shape-stroke" stroke-width="2.2"></circle><path d="M28,60 Q50,38 72,60 V64 H28 Z" class="shape-fill shape-stroke" stroke-width="2.2"></path>'; },
+    render:function(w,h,d){
+      var r=Math.min(w,h)*0.22, cx=w/2, cy=h*0.28;
+      var svg = '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" class="shape-fill shape-stroke" stroke-width="2.2"></circle>';
+      svg += '<path d="M'+(cx-r*1.55)+','+(h*0.66)+' Q'+cx+','+(h*0.32)+' '+(cx+r*1.55)+','+(h*0.66)+' V'+(h*0.7)+' H'+(cx-r*1.55)+' Z" class="shape-fill shape-stroke" stroke-width="2.2"></path>';
+      svg += '<text x="'+cx+'" y="'+(cy+r*0.35)+'" text-anchor="middle" class="shape-title" style="font-size:11px">'+esc(d.anzahl||'1')+'</text>';
+      var lab = wrapText(d.label||'Bediener', w-2, 10, 1);
+      svg += '<text x="'+cx+'" y="'+(h-2)+'" text-anchor="middle" class="shape-sub" style="font-size:9.5px">'+esc(lab[0]||'Bediener')+'</text>';
+      return svg;
+    }
+  },
+  production_control:{
+    label:'Steuerung', w:196, h:92, category:'Prozessfluss',
+    defaultData:{name:'Produktionssteuerung'},
+    icon:function(){ return '<rect x="4" y="14" width="92" height="44" rx="4" class="shape-fill shape-stroke" stroke-width="2"></rect><rect x="4" y="14" width="92" height="14" rx="4" class="shape-control-head"></rect><text x="50" y="46" text-anchor="middle" class="shape-sub" style="font-size:9px">Steuerung</text>'; },
+    render:function(w,h,d){
+      var headH=20;
+      var svg = '<rect x="0" y="0" width="'+w+'" height="'+h+'" rx="6" class="shape-fill shape-stroke" stroke-width="2"></rect>';
+      svg += '<rect x="0" y="0" width="'+w+'" height="'+headH+'" rx="6" class="shape-control-head"></rect><rect x="0" y="'+(headH/2)+'" width="'+w+'" height="'+(headH/2)+'" class="shape-control-head"></rect>';
+      svg += '<text x="'+(w/2)+'" y="'+(headH/2+3.5)+'" text-anchor="middle" class="shape-control-head-text">STEUERUNG</text>';
+      var lines = wrapText(d.name||'Produktionssteuerung', w-20, 12.5, 3);
+      var startY = headH + (h-headH)/2 - (lines.length-1)*8;
+      svg += '<text x="'+(w/2)+'" y="'+startY+'" text-anchor="middle" class="shape-title">'+tspans(lines, w/2, '0', '16')+'</text>';
+      return svg;
+    }
+  },
+  kaizen:{
+    label:'Kaizen-Blitz', w:150, h:140, category:'Sonstiges',
+    defaultData:{text:'Kaizen'},
+    icon:function(){ return '<path d="'+starPath(50,36,30,13,7)+'" class="shape-kaizen-fill" stroke-width="2"></path><text x="50" y="40" text-anchor="middle" style="fill:var(--accent); font-size:9px; font-weight:700;">KAIZEN</text>'; },
+    render:function(w,h,d){
+      var cx=w/2, cy=h/2, rOuter=Math.min(w,h)/2-3, rInner=rOuter*0.42;
+      var svg = '<path d="'+starPath(cx,cy,rOuter,rInner,7)+'" class="shape-kaizen-fill" stroke-width="2" stroke-linejoin="round"></path>';
+      var fontSize = 10.5, lineH = 12.5;
+      var lines = wrapText(d.text||'Kaizen', w*0.66, fontSize, 9);
+      if(lines.length*lineH > h*0.72){
+        fontSize = 9; lineH = 11;
+        lines = wrapText(d.text||'Kaizen', w*0.66, fontSize, 11);
+      }
+      var startY = cy - (lines.length-1)*(lineH/2);
+      svg += '<text x="'+cx+'" y="'+startY+'" text-anchor="middle" style="fill:var(--accent-ink); font-size:'+fontSize+'px; font-weight:700;">'+tspans(lines,cx,'0',lineH)+'</text>';
+      return svg;
+    }
+  },
+  kanban_post:{
+    label:'Kanban-Post', w:104, h:76, category:'Material & Lager',
+    defaultData:{label:'Kanban'},
+    icon:function(){ return '<path d="M8,16 H70 L92,32 L70,48 H8 Z" class="shape-fill shape-stroke" stroke-width="2" stroke-linejoin="round"></path><text x="45" y="36" text-anchor="middle" class="shape-sub" style="font-size:9px">Kanban</text>'; },
+    render:function(w,h,d){
+      var cy=h/2, tip=w*0.22;
+      var svg = '<path d="M0,'+(cy-h*0.32)+' H'+(w-tip)+' L'+w+','+cy+' L'+(w-tip)+','+(cy+h*0.32)+' H0 Z" class="shape-fill shape-stroke" stroke-width="2" stroke-linejoin="round"></path>';
+      var lab = wrapText(d.label||'Kanban', (w-tip)-10, 11, 1);
+      svg += '<text x="'+((w-tip)/2)+'" y="'+(cy+4)+'" text-anchor="middle" class="shape-title" style="font-size:11px">'+esc(lab[0]||'Kanban')+'</text>';
+      return svg;
+    }
+  },
+  text:{
+    label:'Textfeld', w:190, h:74, category:'Sonstiges',
+    defaultData:{text:'Notiz…', style:'Notiz'},
+    icon:function(){ return '<rect x="4" y="12" width="92" height="48" rx="5" class="shape-note-fill shape-dashed"></rect><text x="50" y="40" text-anchor="middle" class="shape-sub" style="font-size:9px">Notiz</text>'; },
+    render:function(w,h,d){
+      if(d.style==='Titel'){
+        var lines2 = String(d.text||'').split(/\r\n|\r|\n/);
+        var head = wrapText(lines2[0]||'', w, 18, 2);
+        var restRaw = lines2.slice(1).join('\n');
+        var rest = restRaw? wrapText(restRaw, w, 12, 4) : [];
+        var out = '<text x="0" y="20" class="shape-title" style="font-size:18px; font-weight:700;">'+tspans(head,0,'0','21')+'</text>';
+        if(rest.length){
+          var ry = 20 + (head.length-1)*21 + 22;
+          out += '<text x="0" y="'+ry+'" class="shape-sub" style="font-size:12px;">'+tspans(rest,0,'0','16')+'</text>';
+        }
+        return out;
+      }
+      var svg = '<rect x="0" y="0" width="'+w+'" height="'+h+'" rx="7" class="shape-note-fill shape-dashed" stroke-width="1.4"></rect>';
+      var lines = wrapText(d.text||'', w-18, 12, 9);
+      var startY = h/2 - (lines.length-1)*8;
+      if(lines.length) svg += '<text x="'+(w/2)+'" y="'+startY+'" text-anchor="middle" class="shape-title" style="font-weight:500;">'+tspans(lines,w/2,'0','15')+'</text>';
+      return svg;
+    }
+  },
+  timeline:{
+    label:'Zeitleiste', w:760, h:150, category:'Sonstiges',
+    defaultData:{segments:'60,8\n240,12\n30,6\n120,18\n360,14', label1:'Wartezeit', label2:'Bearbeitungszeit', unit:'min'},
+    icon:function(){ return '<path d="M4,50 V20 H24 V50 H44 V20 H64 V50 H84 V20 H96" class="shape-stroke" stroke-width="2.4" fill="none"></path><text x="50" y="66" text-anchor="middle" class="shape-sub" style="font-size:9px">Zeitleiste</text>'; },
+    render:function(w,h,d){
+      var pairs = String(d.segments||'').split(/\r\n|\r|\n/).map(function(line){
+        var parts = line.split(',');
+        return {wait: (parts[0]||'').trim(), proc:(parts[1]||'').trim()};
+      }).filter(function(p){ return p.wait || p.proc; });
+      if(!pairs.length) pairs = [{wait:'0',proc:'0'}];
+      var unit = d.unit!=null? d.unit : 'min';
+      var leftW = 108;
+      var n = pairs.length;
+      var chartW = Math.max(40, w-leftW-10);
+      var segW = chartW/n, waitW = segW*0.6, procW = segW*0.4;
+      var highY = h*0.32, lowY = h*0.78;
+      var x = leftW;
+      var d1 = 'M'+x.toFixed(1)+','+lowY.toFixed(1);
+      var labels = '';
+      for(var i=0;i<n;i++){
+        d1 += ' L'+x.toFixed(1)+','+highY.toFixed(1);
+        var xMidHigh = x+waitW/2;
+        d1 += ' L'+(x+waitW).toFixed(1)+','+highY.toFixed(1);
+        var waitTxt = pairs[i].wait!==''? pairs[i].wait+(unit?(' '+unit):'') : '';
+        if(waitTxt) labels += '<text x="'+xMidHigh+'" y="'+(highY-8)+'" text-anchor="middle" class="shape-mono" style="font-size:10.5px">'+esc(waitTxt)+'</text>';
+        x += waitW;
+        d1 += ' L'+x.toFixed(1)+','+lowY.toFixed(1);
+        var xMidLow = x+procW/2;
+        d1 += ' L'+(x+procW).toFixed(1)+','+lowY.toFixed(1);
+        var procTxt = pairs[i].proc!==''? pairs[i].proc+(unit?(' '+unit):'') : '';
+        if(procTxt) labels += '<text x="'+xMidLow+'" y="'+(lowY+17)+'" text-anchor="middle" class="shape-mono" style="font-size:10.5px">'+esc(procTxt)+'</text>';
+        x += procW;
+      }
+      var svg = '<path d="'+d1+'" class="shape-stroke" stroke-width="2.4" stroke-linejoin="round" fill="none"></path>';
+      svg += labels;
+      svg += '<text x="0" y="'+(highY+4)+'" class="shape-sub" style="font-size:11px; font-weight:500;">'+esc(d.label1!=null?d.label1:'Wartezeit')+'</text>';
+      svg += '<text x="0" y="'+(lowY+4)+'" class="shape-sub" style="font-size:11px; font-weight:500;">'+esc(d.label2!=null?d.label2:'Bearbeitungszeit')+'</text>';
+      return svg;
+    }
+  },
+
+  /* ---- BPMN ---- */
+  bpmn_start:{
+    label:'Start-Ereignis', w:76, h:96, category:'Ereignisse', tab:'bpmn',
+    defaultData:{label:'Start'},
+    icon:function(){ return '<circle cx="50" cy="36" r="26" class="shape-fill shape-stroke" stroke-width="2.2"></circle><text x="50" y="76" text-anchor="middle" class="shape-sub" style="font-size:9px">Start</text>'; },
+    render:function(w,h,d){ return eventCircle(w,h,d,2); }
+  },
+  bpmn_intermediate:{
+    label:'Zwischen-Ereignis', w:76, h:96, category:'Ereignisse', tab:'bpmn',
+    defaultData:{label:'Ereignis'},
+    icon:function(){ return '<circle cx="50" cy="36" r="26" class="shape-fill shape-stroke" stroke-width="1.6"></circle><circle cx="50" cy="36" r="20" class="shape-stroke" stroke-width="1.6" fill="none"></circle><text x="50" y="76" text-anchor="middle" class="shape-sub" style="font-size:9px">Ereignis</text>'; },
+    render:function(w,h,d){ return eventCircle(w,h,d,1.6,true); }
+  },
+  bpmn_end:{
+    label:'End-Ereignis', w:76, h:96, category:'Ereignisse', tab:'bpmn',
+    defaultData:{label:'Ende'},
+    icon:function(){ return '<circle cx="50" cy="36" r="26" class="shape-fill shape-stroke" stroke-width="4"></circle><text x="50" y="76" text-anchor="middle" class="shape-sub" style="font-size:9px">Ende</text>'; },
+    render:function(w,h,d){ return eventCircle(w,h,d,4); }
+  },
+  bpmn_task:{
+    label:'Aufgabe', w:170, h:96, category:'Aktivitäten & Gateways', tab:'bpmn',
+    defaultData:{title:'Aufgabe', detail:''},
+    icon:function(){ return '<rect x="4" y="16" width="92" height="52" rx="10" class="shape-fill shape-stroke" stroke-width="2"></rect><text x="50" y="46" text-anchor="middle" class="shape-title" style="font-size:11px">Aufgabe</text>'; },
+    render:function(w,h,d){ return renderBoxWithDetail(w,h,d,12); }
+  },
+  bpmn_subprocess:{
+    label:'Teilprozess', w:190, h:110, category:'Aktivitäten & Gateways', tab:'bpmn',
+    defaultData:{title:'Teilprozess', detail:''},
+    icon:function(){ return '<rect x="4" y="12" width="92" height="52" rx="10" class="shape-fill shape-stroke" stroke-width="2"></rect><rect x="42" y="56" width="16" height="12" rx="2" class="shape-fill shape-stroke" stroke-width="1.3"></rect><path d="M50,59 V65 M45,62 H55" class="shape-stroke" stroke-width="1.3"></path><text x="50" y="36" text-anchor="middle" class="shape-title" style="font-size:10px">Teilprozess</text>'; },
+    render:function(w,h,d){
+      var svg = renderBoxWithDetail(w,h,d,12);
+      var mW=18, mH=13, mx=w/2-mW/2, my=h-mH-7;
+      svg += '<rect x="'+mx+'" y="'+my+'" width="'+mW+'" height="'+mH+'" rx="2.5" class="shape-fill shape-stroke" stroke-width="1.3"></rect>';
+      svg += '<path d="M'+(mx+mW/2)+','+(my+3)+' V'+(my+mH-3)+' M'+(mx+3)+','+(my+mH/2)+' H'+(mx+mW-3)+'" class="shape-stroke" stroke-width="1.3"></path>';
+      return svg;
+    }
+  },
+  bpmn_gateway_exclusive:{
+    label:'Gateway (exklusiv)', w:90, h:106, category:'Aktivitäten & Gateways', tab:'bpmn',
+    defaultData:{label:''},
+    icon:function(){ return '<polygon points="50,10 90,42 50,74 10,42" class="shape-fill shape-stroke" stroke-width="2"></polygon><path d="M40,32 L60,52 M60,32 L40,52" class="shape-stroke" stroke-width="2.4"></path>'; },
+    render:function(w,h,d){ return gatewayDiamond(w,h,function(cx,cy){ return '<path d="M'+(cx-9)+','+(cy-9)+' L'+(cx+9)+','+(cy+9)+' M'+(cx+9)+','+(cy-9)+' L'+(cx-9)+','+(cy+9)+'" class="shape-stroke" stroke-width="2.4"></path>'; }, d.label); }
+  },
+  bpmn_gateway_parallel:{
+    label:'Gateway (parallel)', w:90, h:106, category:'Aktivitäten & Gateways', tab:'bpmn',
+    defaultData:{label:''},
+    icon:function(){ return '<polygon points="50,10 90,42 50,74 10,42" class="shape-fill shape-stroke" stroke-width="2"></polygon><path d="M50,28 V56 M36,42 H64" class="shape-stroke" stroke-width="2.4"></path>'; },
+    render:function(w,h,d){ return gatewayDiamond(w,h,function(cx,cy){ return '<path d="M'+cx+','+(cy-10)+' V'+(cy+10)+' M'+(cx-10)+','+cy+' H'+(cx+10)+'" class="shape-stroke" stroke-width="2.4"></path>'; }, d.label); }
+  },
+  bpmn_gateway_inclusive:{
+    label:'Gateway (inklusiv)', w:90, h:106, category:'Aktivitäten & Gateways', tab:'bpmn',
+    defaultData:{label:''},
+    icon:function(){ return '<polygon points="50,10 90,42 50,74 10,42" class="shape-fill shape-stroke" stroke-width="2"></polygon><circle cx="50" cy="42" r="13" class="shape-stroke" stroke-width="2.4" fill="none"></circle>'; },
+    render:function(w,h,d){ return gatewayDiamond(w,h,function(cx,cy){ return '<circle cx="'+cx+'" cy="'+cy+'" r="9" class="shape-stroke" stroke-width="2.4" fill="none"></circle>'; }, d.label); }
+  },
+  bpmn_pool:{
+    label:'Pool / Abteilung', w:560, h:220, category:'Container & Daten', tab:'bpmn',
+    defaultData:{label:'Pool / Abteilung'},
+    icon:function(){ return '<rect x="4" y="10" width="92" height="56" class="shape-fill shape-stroke" stroke-width="2"></rect><rect x="4" y="10" width="18" height="56" class="shape-databox-head"></rect><text x="50" y="42" text-anchor="middle" class="shape-sub" style="font-size:8px">Pool</text>'; },
+    render:function(w,h,d){
+      var bandW = 26;
+      var svg = '<rect x="0" y="0" width="'+w+'" height="'+h+'" class="shape-fill shape-stroke" stroke-width="2"></rect>';
+      svg += '<rect x="0" y="0" width="'+bandW+'" height="'+h+'" class="shape-databox-head"></rect>';
+      svg += '<path d="M'+bandW+',0 V'+h+'" class="shape-stroke" stroke-width="1.6"></path>';
+      var lab = wrapText(d.label||'Pool', h-16, 11, 3);
+      var startDy = lab.length>1 ? -((lab.length-1)*7) : 0;
+      svg += '<text x="'+(bandW/2)+'" y="'+(h/2)+'" text-anchor="middle" class="shape-title" style="font-size:11px" transform="rotate(-90 '+(bandW/2)+' '+(h/2)+')">'+tspans(lab, bandW/2, startDy, '14')+'</text>';
+      return svg;
+    }
+  },
+  bpmn_data_object:{
+    label:'Datenobjekt', w:60, h:96, category:'Container & Daten', tab:'bpmn',
+    defaultData:{label:'Datenobjekt'},
+    icon:function(){ return '<path d="M18,10 H70 L82,22 V78 H18 Z" class="shape-fill shape-stroke" stroke-width="1.8" stroke-linejoin="round"></path><path d="M70,10 V22 H82" class="shape-stroke" stroke-width="1.4"></path>'; },
+    render:function(w,h,d){
+      var fold=Math.min(16,w*0.32), rectH=h-24;
+      var svg = '<path d="M0,0 H'+(w-fold)+' L'+w+','+fold+' V'+rectH+' H0 Z" class="shape-fill shape-stroke" stroke-width="1.8" stroke-linejoin="round"></path>';
+      svg += '<path d="M'+(w-fold)+',0 V'+fold+' H'+w+'" class="shape-stroke" stroke-width="1.3"></path>';
+      var lab = wrapText(d.label||'Datenobjekt', w+26, 10, 2);
+      svg += '<text x="'+(w/2)+'" y="'+(rectH+16)+'" text-anchor="middle" class="shape-sub" style="font-size:10px">'+tspans(lab,w/2,'0','12')+'</text>';
+      return svg;
+    }
+  },
+  bpmn_data_store:{
+    label:'Datenspeicher', w:74, h:98, category:'Container & Daten', tab:'bpmn',
+    defaultData:{label:'Datenspeicher'},
+    icon:function(){ return '<path d="M14,22 A36,9 0 0 1 86,22 V58 A36,9 0 0 1 14,58 Z" class="shape-fill shape-stroke" stroke-width="1.8"></path><path d="M14,22 A36,9 0 0 0 86,22" class="shape-stroke" stroke-width="1.4" fill="none"></path>'; },
+    render:function(w,h,d){
+      var rectH=h-24, rx=w/2, ry=Math.min(13, rectH*0.2);
+      var svg = '<path d="M0,'+ry+' A'+rx+','+ry+' 0 0 1 '+w+','+ry+' V'+(rectH-ry)+' A'+rx+','+ry+' 0 0 1 0,'+(rectH-ry)+' Z" class="shape-fill shape-stroke" stroke-width="1.8"></path>';
+      svg += '<path d="M0,'+ry+' A'+rx+','+ry+' 0 0 0 '+w+','+ry+'" class="shape-stroke" stroke-width="1.3" fill="none"></path>';
+      var lab = wrapText(d.label||'Datenspeicher', w+26, 10, 2);
+      svg += '<text x="'+(w/2)+'" y="'+(rectH+16)+'" text-anchor="middle" class="shape-sub" style="font-size:10px">'+tspans(lab,w/2,'0','12')+'</text>';
+      return svg;
+    }
+  },
+
+  /* ---- Firmenübersicht ---- */
+  overview_tile:{
+    label:'Prozess-Kachel', w:220, h:120, category:'Übersicht-Bausteine', tab:'overview',
+    defaultData:{title:'Prozess', subtitle:'', status:'Neutral', linkedDiagramId:''},
+    icon:function(){ return '<rect x="4" y="14" width="92" height="52" rx="6" class="shape-fill shape-stroke" stroke-width="2"></rect><rect x="4" y="14" width="6" height="52" class="status-green"></rect><text x="52" y="42" text-anchor="middle" class="shape-title" style="font-size:10px">Prozess</text>'; },
+    render:function(w,h,d){
+      var statusClass = {'Grün':'status-green','Gelb':'status-amber','Rot':'status-red'}[d.status] || 'status-grey';
+      var svg = '<rect x="0" y="0" width="'+w+'" height="'+h+'" rx="8" class="shape-fill shape-stroke" stroke-width="1.6"></rect>';
+      svg += '<rect x="0" y="0" width="6" height="'+h+'" rx="3" class="'+statusClass+'"></rect>';
+      var titleLines = wrapText(d.title||'Prozess', w-32, 13, 2);
+      svg += '<text x="18" y="27" class="shape-title" style="font-size:13px">'+tspans(titleLines,18,'0','16')+'</text>';
+      var subLines = d.subtitle? wrapText(d.subtitle, w-32, 10.5, 2) : [];
+      if(subLines.length){
+        var subY = 27+(titleLines.length-1)*16+18;
+        svg += '<text x="18" y="'+subY+'" class="shape-sub" style="font-size:10.5px">'+tspans(subLines,18,'0','13')+'</text>';
+      }
+      if(d.linkedDiagramId) svg += '<text x="'+(w-14)+'" y="22" text-anchor="end" style="fill:var(--info); font-size:14px; font-weight:700;">↗</text>';
+      return svg;
+    }
+  },
+  frame:{
+    label:'Rahmen / Bereich', w:600, h:360, category:'Übersicht-Bausteine', tabs:['bpmn','overview'],
+    defaultData:{label:'Bereich'},
+    icon:function(){ return '<rect x="4" y="10" width="92" height="60" rx="6" class="shape-frame-fill shape-frame-stroke" stroke-width="1.6"></rect><text x="14" y="26" class="shape-sub" style="font-size:9px; font-weight:600;">Bereich</text>'; },
+    render:function(w,h,d){
+      var svg = '<rect x="0" y="0" width="'+w+'" height="'+h+'" rx="10" class="shape-frame-fill shape-frame-stroke" stroke-width="1.6"></rect>';
+      var lab = wrapText(d.label||'Bereich', w-24, 12.5, 2);
+      svg += '<text x="14" y="24" class="shape-sub" style="font-size:12.5px; font-weight:600;">'+tspans(lab,14,'0','15')+'</text>';
+      return svg;
+    }
+  }
+};
+var SHAPE_ORDER = [
+  'process','databox','customer_supplier','production_control','inventory','supermarket','truck','kanban_post','operator','kaizen','text','timeline',
+  'bpmn_start','bpmn_intermediate','bpmn_end','bpmn_task','bpmn_subprocess','bpmn_gateway_exclusive','bpmn_gateway_parallel','bpmn_gateway_inclusive','bpmn_pool','bpmn_data_object','bpmn_data_store',
+  'overview_tile','frame'
+];
+var BACKGROUND_TYPES = {frame:true, bpmn_pool:true};
+function shapeTabs(s){ return s.tabs || [s.tab || 'vsm']; }
+
+var CONN_TYPES = [
+  {key:'material', label:'Material', desc:'Physischer Materialfluss'},
+  {key:'push', label:'Push (Schub)', desc:'Schub-Produktion in Losen'},
+  {key:'pull', label:'Pull (Supermarkt)', desc:'Entnahme aus Supermarkt'},
+  {key:'fifo', label:'FIFO-Bahn', desc:'Begrenzte Reihenfolgebahn'},
+  {key:'info_manual', label:'Info manuell', desc:'Manueller Informationsfluss'},
+  {key:'info_electronic', label:'Info elektronisch', desc:'Elektronischer Informationsfluss'},
+  {key:'kanban_signal', label:'Kanban-Signal', desc:'Kanban-Karte / Signal'},
+  {key:'bpmn_sequence', label:'Sequenzfluss', desc:'Reihenfolge der Aktivitäten (BPMN)'},
+  {key:'bpmn_message', label:'Nachrichtenfluss', desc:'Nachricht zwischen Pools (BPMN)'},
+  {key:'relation', label:'Beziehung', desc:'Allgemeine Verbindung / Zuordnung'}
+];
+function markerFor(type){
+  return {material:'arrow-material',push:'arrow-push',pull:'pull-end',fifo:'arrow-fifo',info_manual:'arrow-info',info_electronic:'arrow-info',kanban_signal:'arrow-kanban',bpmn_sequence:'arrow-material',bpmn_message:'arrow-info',relation:'arrow-relation'}[type] || 'arrow-material';
+}
+
+var FIELD_SCHEMA = {
+  process:[
+    {id:'f-title',key:'title',label:'Bezeichnung',kind:'text'},
+    {id:'f-detail',key:'detail',label:'Details (Wer, PT/WT, Fehlerquote, …)',kind:'textarea',placeholder:'z. B. Wer: Berger\nPT: 8 min · WT: 60 min\nFehlerquote: 15%'}
+  ],
+  databox:[
+    {id:'f-title',key:'title',label:'Prozessname',kind:'text'},
+    {id:'f-ct',key:'ct',label:'Zykluszeit C/T (s)',kind:'text'},
+    {id:'f-co',key:'co',label:'Rüstzeit C/O (s)',kind:'text'},
+    {id:'f-verf',key:'verf',label:'Verfügbarkeit (%)',kind:'text'},
+    {id:'f-schichten',key:'schichten',label:'Schichten',kind:'text'},
+    {id:'f-ausschuss',key:'ausschuss',label:'Ausschuss (%)',kind:'text'}
+  ],
+  customer_supplier:[
+    {id:'f-role',key:'role',label:'Rolle',kind:'select',options:['Kunde','Lieferant','Werk']},
+    {id:'f-name',key:'name',label:'Name',kind:'text'},
+    {id:'f-bedarf',key:'bedarf',label:'Bedarf',kind:'text',placeholder:'z. B. 2.000 Stk/Monat'}
+  ],
+  inventory:[
+    {id:'f-label',key:'label',label:'Bezeichnung',kind:'text'},
+    {id:'f-menge',key:'menge',label:'Menge / Reichweite',kind:'text',placeholder:'z. B. 3 Tage'}
+  ],
+  supermarket:[{id:'f-label',key:'label',label:'Bezeichnung',kind:'text'}],
+  truck:[
+    {id:'f-label',key:'label',label:'Transportart',kind:'text'},
+    {id:'f-frequenz',key:'frequenz',label:'Frequenz',kind:'text',placeholder:'z. B. 1x täglich'}
+  ],
+  operator:[
+    {id:'f-anzahl',key:'anzahl',label:'Anzahl',kind:'text'},
+    {id:'f-label',key:'label',label:'Bezeichnung',kind:'text'}
+  ],
+  production_control:[{id:'f-name',key:'name',label:'Bezeichnung',kind:'text'}],
+  kaizen:[{id:'f-text',key:'text',label:'Text',kind:'textarea'}],
+  kanban_post:[{id:'f-label',key:'label',label:'Bezeichnung',kind:'text'}],
+  text:[
+    {id:'f-style',key:'style',label:'Stil',kind:'select',options:['Notiz','Titel']},
+    {id:'f-text',key:'text',label:'Inhalt',kind:'textarea'}
+  ],
+  timeline:[
+    {id:'f-segments',key:'segments',label:'Segmente (Wartezeit,Bearbeitungszeit je Zeile)',kind:'textarea',placeholder:'60,8\n240,12\n30,6'},
+    {id:'f-label1',key:'label1',label:'Bezeichnung oben',kind:'text'},
+    {id:'f-label2',key:'label2',label:'Bezeichnung unten',kind:'text'},
+    {id:'f-unit',key:'unit',label:'Einheit',kind:'text'}
+  ],
+  bpmn_start:[{id:'f-label',key:'label',label:'Bezeichnung',kind:'text'}],
+  bpmn_intermediate:[{id:'f-label',key:'label',label:'Bezeichnung',kind:'text'}],
+  bpmn_end:[{id:'f-label',key:'label',label:'Bezeichnung',kind:'text'}],
+  bpmn_task:[
+    {id:'f-title',key:'title',label:'Bezeichnung',kind:'text'},
+    {id:'f-detail',key:'detail',label:'Details',kind:'textarea'}
+  ],
+  bpmn_subprocess:[
+    {id:'f-title',key:'title',label:'Bezeichnung',kind:'text'},
+    {id:'f-detail',key:'detail',label:'Details',kind:'textarea'}
+  ],
+  bpmn_gateway_exclusive:[{id:'f-label',key:'label',label:'Bezeichnung (z. B. eine Frage)',kind:'text'}],
+  bpmn_gateway_parallel:[{id:'f-label',key:'label',label:'Bezeichnung',kind:'text'}],
+  bpmn_gateway_inclusive:[{id:'f-label',key:'label',label:'Bezeichnung (z. B. eine Frage)',kind:'text'}],
+  bpmn_pool:[{id:'f-label',key:'label',label:'Pool- / Abteilungsname',kind:'text'}],
+  bpmn_data_object:[{id:'f-label',key:'label',label:'Bezeichnung',kind:'text'}],
+  bpmn_data_store:[{id:'f-label',key:'label',label:'Bezeichnung',kind:'text'}],
+  overview_tile:[
+    {id:'f-title',key:'title',label:'Titel',kind:'text'},
+    {id:'f-subtitle',key:'subtitle',label:'Untertitel / Verantwortlich',kind:'text'},
+    {id:'f-status',key:'status',label:'Status',kind:'select',options:['Neutral','Grün','Gelb','Rot']}
+  ],
+  frame:[{id:'f-label',key:'label',label:'Bezeichnung',kind:'text'}]
+};
+
+/* ============================== state ============================== */
+var state = { elements:[], connections:[], name:'Wertstrom', view:{x:0,y:0,scale:1} };
+var selection = { kind:'none', ids:[] };
+var interaction = null;
+var pointerStart = null;
+var moved = false;
+var dbApi = null;
+var storageMode = 'local';
+var currentDiagramId = null;
+var saveTimer = null;
+var knownDiagrams = [];
+
+/* ---- automation prefs (snapping / auto-connect) ----
+ * Both are quiet, opt-out-able helpers, not required behavior: persisted
+ * per-browser so a "no thanks" choice sticks across sessions/diagrams. */
+var PREFS_KEY = 'showcase:vsm_werkstatt_prefs_v1';
+function loadPrefs(){
+  try{
+    var raw = JSON.parse(localStorage.getItem(PREFS_KEY));
+    return Object.assign({snap:true, autoConnect:true, curvedConn:false}, raw||{});
+  }catch(e){ return {snap:true, autoConnect:true, curvedConn:false}; }
+}
+function savePrefs(){ try{ localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }catch(e){} }
+var prefs = loadPrefs();
+
+var svgEl = document.getElementById('canvasSvg');
+var svgWrap = document.getElementById('canvasWrap');
+var viewportG = document.getElementById('viewport');
+var backgroundLayer = document.getElementById('backgroundLayer');
+var elementsLayer = document.getElementById('elementsLayer');
+var connectionsLayer = document.getElementById('connectionsLayer');
+var overlayLayer = document.getElementById('overlayLayer');
+var inspectorEl = document.getElementById('inspector');
+var toolboxEl = document.getElementById('toolbox');
+var userAdjustedView = false;
+
+/* ============================== undo / redo ==============================
+ * Snapshot-based: each undoable action pushes a deep copy of {elements,
+ * connections, name} BEFORE it changes anything. A continuous gesture
+ * (dragging/resizing/editing a field) pushes exactly once, at the start —
+ * not on every intermediate update — so one drag = one undo step. View/pan/
+ * zoom and selection are deliberately not part of the snapshot: undoing a
+ * content change shouldn't also yank the camera around. */
+var UNDO_LIMIT = 60;
+var undoStack = [], redoStack = [];
+function snapshotState(){ return JSON.stringify({elements:state.elements, connections:state.connections, name:state.name}); }
+function pushUndo(){
+  undoStack.push(snapshotState());
+  if(undoStack.length>UNDO_LIMIT) undoStack.shift();
+  redoStack.length = 0;
+  syncUndoButtons();
+}
+function resetUndoHistory(){ undoStack.length=0; redoStack.length=0; syncUndoButtons(); }
+function applySnapshot(json){
+  var snap = JSON.parse(json);
+  state.elements = snap.elements;
+  state.connections = snap.connections;
+  state.name = snap.name;
+  clearSelection();
+  nameInput.value = state.name;
+  renderCanvas(); renderInspector(); scheduleSave();
+}
+function undo(){
+  if(!undoStack.length) return;
+  redoStack.push(snapshotState());
+  applySnapshot(undoStack.pop());
+  syncUndoButtons();
+}
+function redo(){
+  if(!redoStack.length) return;
+  undoStack.push(snapshotState());
+  applySnapshot(redoStack.pop());
+  syncUndoButtons();
+}
+function syncUndoButtons(){
+  var u = document.getElementById('btnUndo'), r = document.getElementById('btnRedo');
+  if(u) u.disabled = !undoStack.length;
+  if(r) r.disabled = !redoStack.length;
+}
+
+/* ============================== selection helpers ============================== */
+function getElement(id){ return state.elements.find(function(e){return e.id===id;}); }
+function getConnection(id){ return state.connections.find(function(c){return c.id===id;}); }
+function isSelectedElement(id){ return selection.kind==='elements' && selection.ids.indexOf(id)>=0; }
+function selectOnlyElement(id){ selection={kind:'elements', ids:[id]}; }
+function toggleElementSelection(id){
+  if(selection.kind!=='elements'){ selection={kind:'elements', ids:[id]}; return; }
+  var idx = selection.ids.indexOf(id);
+  if(idx>=0) selection.ids.splice(idx,1); else selection.ids.push(id);
+  if(selection.ids.length===0) selection={kind:'none', ids:[]};
+}
+function selectConnection(id){ selection={kind:'connection', ids:[id]}; }
+function clearSelection(){ selection={kind:'none', ids:[]}; }
+
+/* ============================== render: elements/connections ============================== */
+function portPoint(el, side){
+  if(side==='N') return {x:el.w/2, y:0};
+  if(side==='E') return {x:el.w, y:el.h/2};
+  if(side==='S') return {x:el.w/2, y:el.h};
+  return {x:0, y:el.h/2};
+}
+function renderElements(){
+  // Background containers (pools, frames) are drawn in their own layer
+  // beneath the connections layer, so pfeile/arrows between elements never
+  // disappear under an opaque pool that was dropped on top of them.
+  // Everything else renders above the connections, as before.
+  var bg = [], fg = [];
+  state.elements.forEach(function(el){
+    (BACKGROUND_TYPES[el.type] ? bg : fg).push(el);
+  });
+  backgroundLayer.innerHTML = bg.map(renderElementGroup).join('');
+  elementsLayer.innerHTML = fg.map(renderElementGroup).join('');
+}
+function renderElementGroup(el){
+  var shape = SHAPES[el.type];
+  if(!shape) return '';
+  var selected = isSelectedElement(el.id);
+  var body = shape.render(el.w, el.h, el.data||{});
+  var ports = ['N','E','S','W'].map(function(side){
+    var p = portPoint(el, side);
+    var attrs = ' data-role="port" data-id="'+el.id+'" data-side="'+side+'" cx="'+p.x+'" cy="'+p.y+'"';
+    return '<circle class="port-hit"'+attrs+' r="13"></circle><circle class="port"'+attrs+' r="6"></circle>';
+  }).join('');
+  var outline = selected ? '<rect class="selection-outline" x="-7" y="-7" width="'+(el.w+14)+'" height="'+(el.h+14)+'" rx="11"></rect>' : '';
+  var handle = (selected && selection.ids.length===1) ? '<rect class="resize-handle" data-role="resize-handle" data-id="'+el.id+'" x="'+(el.w-9)+'" y="'+(el.h-9)+'" width="18" height="18" rx="4"></rect>' : '';
+  return '<g class="element'+(selected?' selected':'')+'" data-role="element" data-id="'+el.id+'" transform="translate('+el.x+','+el.y+')">'+
+    '<rect class="hit-area" data-role="element" data-id="'+el.id+'" x="0" y="0" width="'+el.w+'" height="'+el.h+'"></rect>'+
+    outline+'<g class="shape-body">'+body+'</g>'+ports+handle+'</g>';
+}
+function renderConnections(){
+  connectionsLayer.innerHTML = state.connections.map(renderConnectionMarkup).join('');
+}
+function cubicBezierPoint(p0,p1,p2,p3,t){
+  var mt=1-t, a=mt*mt*mt, b=3*mt*mt*t, c=3*mt*t*t, d=t*t*t;
+  return {x:a*p0.x+b*p1.x+c*p2.x+d*p3.x, y:a*p0.y+b*p1.y+c*p2.y+d*p3.y};
+}
+/* Connection routing: a straight line by default, or a smooth cubic-bezier
+ * "curvy" arrow when the 〰️ toggle is on. The curve pulls its control
+ * points out along whichever axis (x or y) dominates the connection, so it
+ * reads as a natural S-curve no matter the angle between the two shapes. */
+function connectionPath(start,end){
+  if(!prefs.curvedConn){
+    return {
+      d: 'M'+start.x.toFixed(1)+','+start.y.toFixed(1)+' L'+end.x.toFixed(1)+','+end.y.toFixed(1),
+      mid: {x:(start.x+end.x)/2, y:(start.y+end.y)/2}
+    };
+  }
+  var dx=end.x-start.x, dy=end.y-start.y;
+  var dist=Math.sqrt(dx*dx+dy*dy)||1;
+  var bend=Math.max(24, Math.min(90, dist*0.35));
+  var c1, c2;
+  if(Math.abs(dx)>=Math.abs(dy)){
+    var s=dx>=0?1:-1;
+    c1={x:start.x+s*bend, y:start.y}; c2={x:end.x-s*bend, y:end.y};
+  } else {
+    var s2=dy>=0?1:-1;
+    c1={x:start.x, y:start.y+s2*bend}; c2={x:end.x, y:end.y-s2*bend};
+  }
+  return {
+    d: 'M'+start.x.toFixed(1)+','+start.y.toFixed(1)+' C'+c1.x.toFixed(1)+','+c1.y.toFixed(1)+' '+c2.x.toFixed(1)+','+c2.y.toFixed(1)+' '+end.x.toFixed(1)+','+end.y.toFixed(1),
+    mid: cubicBezierPoint(start,c1,c2,end,0.5)
+  };
+}
+/* The border point where a connection leaves/enters its shape aims at the
+ * first/last waypoint (not the far shape's center) once waypoints exist,
+ * so the line departs toward its first bend instead of cutting a diagonal
+ * across the shape. Shared by rendering, hit-testing and waypoint editing. */
+function connectionPolylinePoints(c){
+  var from = getElement(c.fromId), to = getElement(c.toId);
+  if(!from || !to) return null;
+  var fc = {x:from.x+from.w/2, y:from.y+from.h/2};
+  var tc = {x:to.x+to.w/2, y:to.y+to.h/2};
+  var wps = c.waypoints||[];
+  var firstTarget = wps.length ? wps[0] : tc;
+  var lastTarget = wps.length ? wps[wps.length-1] : fc;
+  var start = rectBorderPoint(fc.x,fc.y,from.w,from.h, firstTarget.x,firstTarget.y);
+  var end = rectBorderPoint(tc.x,tc.y,to.w,to.h, lastTarget.x,lastTarget.y);
+  return [start].concat(wps).concat([end]);
+}
+function polylineMidpoint(points){
+  var lens=[], total=0;
+  for(var i=0;i<points.length-1;i++){
+    var dx=points[i+1].x-points[i].x, dy=points[i+1].y-points[i].y;
+    var l=Math.sqrt(dx*dx+dy*dy);
+    lens.push(l); total+=l;
+  }
+  var half=total/2, acc=0;
+  for(var j=0;j<lens.length;j++){
+    if(acc+lens[j]>=half || j===lens.length-1){
+      var t = lens[j] ? clamp((half-acc)/lens[j],0,1) : 0;
+      var a=points[j], b=points[j+1];
+      return {x:a.x+(b.x-a.x)*t, y:a.y+(b.y-a.y)*t};
+    }
+    acc+=lens[j];
+  }
+  return points[Math.floor(points.length/2)];
+}
+/* Closest point on segment a-b to p, plus the distance — used both to find
+ * where a double-click should insert a new waypoint, and (elsewhere) is the
+ * basis for future hit-testing refinements. */
+function projectPointOnSegment(p,a,b){
+  var abx=b.x-a.x, aby=b.y-a.y;
+  var len2 = abx*abx+aby*aby || 1;
+  var t = clamp(((p.x-a.x)*abx+(p.y-a.y)*aby)/len2, 0, 1);
+  var proj = {x:a.x+abx*t, y:a.y+aby*t};
+  var dx=p.x-proj.x, dy=p.y-proj.y;
+  return {dist:Math.sqrt(dx*dx+dy*dy), point:proj};
+}
+/* Insert a manual bend point into a connection at the spot closest to
+ * worldPt — used by the "double-click the line" gesture. Once a connection
+ * has waypoints it always renders as straight segments through them
+ * (regardless of the global curvy toggle) so exact 90° corners stay exact. */
+function addWaypointAt(c, worldPt){
+  var points = connectionPolylinePoints(c);
+  if(!points) return;
+  var best = {index:0, dist:Infinity, point:worldPt};
+  for(var i=0;i<points.length-1;i++){
+    var proj = projectPointOnSegment(worldPt, points[i], points[i+1]);
+    if(proj.dist<best.dist) best = {index:i, dist:proj.dist, point:proj.point};
+  }
+  if(!c.waypoints) c.waypoints = [];
+  c.waypoints.splice(best.index, 0, {x:Math.round(best.point.x), y:Math.round(best.point.y)});
+}
+function renderConnectionMarkup(c){
+  var points = connectionPolylinePoints(c);
+  if(!points) return '';
+  var wps = c.waypoints||[];
+  var d, mid;
+  if(wps.length){
+    d = points.map(function(p,i){ return (i===0?'M':'L')+p.x.toFixed(1)+','+p.y.toFixed(1); }).join(' ');
+    mid = polylineMidpoint(points);
+  } else {
+    var path = connectionPath(points[0], points[1]);
+    d = path.d; mid = path.mid;
+  }
+  var selected = selection.kind==='connection' && selection.ids[0]===c.id;
+  var markup = '';
+  if(selected) markup += '<path class="conn-halo" d="'+d+'"></path>';
+  markup += '<path class="conn-hit" data-role="connection" data-id="'+c.id+'" d="'+d+'"></path>';
+  var markerStart = c.type==='bpmn_message' ? ' marker-start="url(#msg-start)"' : '';
+  markup += '<path class="conn conn-'+c.type+'" d="'+d+'" marker-end="url(#'+markerFor(c.type)+')"'+markerStart+'></path>';
+  var label = c.label || (c.type==='fifo' ? 'FIFO' : '');
+  if(label){
+    var w = Math.max(30, label.length*6.4+14);
+    markup += '<g transform="translate('+mid.x+','+mid.y+')" pointer-events="none">'+
+      '<rect class="conn-label-bg" x="'+(-w/2)+'" y="-9" width="'+w+'" height="18" rx="4"></rect>'+
+      '<text class="conn-label" text-anchor="middle" dy="0.32em">'+esc(label)+'</text></g>';
+  }
+  if(selected && wps.length){
+    markup += wps.map(function(wp,i){
+      return '<rect class="waypoint-handle" data-role="waypoint" data-conn="'+c.id+'" data-index="'+i+'" x="'+(wp.x-6)+'" y="'+(wp.y-6)+'" width="12" height="12" rx="3"></rect>';
+    }).join('');
+  }
+  return markup;
+}
+function renderOverlay(){
+  if(interaction && interaction.type==='connect'){
+    var from = getElement(interaction.fromId);
+    if(from){
+      var fc = {x:from.x+from.w/2, y:from.y+from.h/2};
+      var start = rectBorderPoint(fc.x,fc.y,from.w,from.h, interaction.x, interaction.y);
+      var tempPath = connectionPath(start, {x:interaction.x, y:interaction.y});
+      overlayLayer.innerHTML = '<path class="conn-temp" d="'+tempPath.d+'"></path>';
+      return;
+    }
+  }
+  if(interaction && interaction.type==='move' && prefs.snap && (interaction.guideX!=null || interaction.guideY!=null)){
+    var g = '';
+    if(interaction.guideX!=null) g += '<line x1="'+interaction.guideX+'" y1="-4000" x2="'+interaction.guideX+'" y2="8000" class="snap-guide"></line>';
+    if(interaction.guideY!=null) g += '<line x1="-4000" y1="'+interaction.guideY+'" x2="8000" y2="'+interaction.guideY+'" class="snap-guide"></line>';
+    overlayLayer.innerHTML = g;
+    return;
+  }
+  if(interaction && interaction.type==='marquee'){
+    var mx0=Math.min(interaction.x0,interaction.x1), my0=Math.min(interaction.y0,interaction.y1);
+    var mw=Math.abs(interaction.x1-interaction.x0), mh=Math.abs(interaction.y1-interaction.y0);
+    overlayLayer.innerHTML = '<rect class="marquee-rect" x="'+mx0+'" y="'+my0+'" width="'+mw+'" height="'+mh+'"></rect>';
+    return;
+  }
+  overlayLayer.innerHTML = '';
+}
+function renderCanvas(){ renderElements(); renderConnections(); renderOverlay(); }
+
+/* ============================== view / pan / zoom ============================== */
+function screenToWorld(sx,sy){ return {x:(sx-state.view.x)/state.view.scale, y:(sy-state.view.y)/state.view.scale}; }
+function updateViewportTransform(){
+  viewportG.setAttribute('transform', 'translate('+state.view.x+','+state.view.y+') scale('+state.view.scale+')');
+  document.getElementById('zoomPct').textContent = Math.round(state.view.scale*100)+'%';
+}
+function zoomBy(factor){
+  userAdjustedView = true;
+  var rect = svgEl.getBoundingClientRect();
+  var cx = rect.width/2, cy = rect.height/2;
+  var before = screenToWorld(cx,cy);
+  state.view.scale = clamp(state.view.scale*factor, 0.2, 3);
+  state.view.x = cx - before.x*state.view.scale;
+  state.view.y = cy - before.y*state.view.scale;
+  updateViewportTransform();
+}
+function fitToContent(){
+  var rect = svgEl.getBoundingClientRect();
+  if(!state.elements.length){
+    state.view = {x:rect.width/2-300, y:rect.height/2-200, scale:1};
+    updateViewportTransform();
+    return;
+  }
+  var minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  state.elements.forEach(function(e){
+    minX=Math.min(minX,e.x); minY=Math.min(minY,e.y);
+    maxX=Math.max(maxX,e.x+e.w); maxY=Math.max(maxY,e.y+e.h);
+  });
+  var margin=70;
+  minX-=margin; minY-=margin; maxX+=margin; maxY+=margin;
+  var bw=maxX-minX, bh=maxY-minY;
+  var scale = clamp(Math.min(rect.width/bw, rect.height/bh), 0.2, 1.4);
+  state.view.scale = scale;
+  state.view.x = rect.width/2 - (minX+bw/2)*scale;
+  state.view.y = rect.height/2 - (minY+bh/2)*scale;
+  updateViewportTransform();
+}
+
+/* ============================== inspector ============================== */
+function fieldHtml(schema, val){
+  var v = val==null?'':val;
+  if(schema.kind==='select'){
+    var opts = schema.options.map(function(o){return '<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>';}).join('');
+    return '<label class="field"><span>'+schema.label+'</span><select id="'+schema.id+'">'+opts+'</select></label>';
+  }
+  if(schema.kind==='textarea'){
+    return '<label class="field"><span>'+schema.label+'</span><textarea id="'+schema.id+'" placeholder="'+esc(schema.placeholder||'')+'">'+esc(v)+'</textarea></label>';
+  }
+  return '<label class="field"><span>'+schema.label+'</span><input id="'+schema.id+'" type="text" value="'+esc(v)+'" placeholder="'+esc(schema.placeholder||'')+'"></label>';
+}
+function renderInspector(){
+  if(selection.kind==='none'){
+    inspectorEl.innerHTML =
+      '<div class="inspector-empty">'+
+      '<h2>Nichts ausgewählt</h2>'+
+      '<div class="kind-label">Legende</div>'+
+      CONN_TYPES.map(function(t){
+        return '<div class="legend-row"><span class="legend-swatch conn-'+t.key+'" style="border-color:transparent"></span><span class="legend-text"><b>'+esc(t.label)+'</b><br>'+esc(t.desc)+'</span></div>';
+      }).join('')+
+      '<div class="field-sep"></div>'+
+      '<div class="stat-row"><span>Symbole</span><b>'+state.elements.length+'</b></div>'+
+      '<div class="stat-row"><span>Verbindungen</span><b>'+state.connections.length+'</b></div>'+
+      '<p style="margin-top:14px">Symbol wählen, um Eigenschaften zu bearbeiten. Verbindung durch Ziehen von einem Anschlusspunkt (●) erstellen.</p>'+
+      '</div>';
+    fixLegendSwatchColors();
+    return;
+  }
+  if(selection.kind==='elements' && selection.ids.length>1){
+    inspectorEl.innerHTML =
+      '<h2>'+selection.ids.length+' Symbole ausgewählt</h2>'+
+      '<div class="kind-label">Mehrfachauswahl</div>'+
+      '<div class="action-row"><button class="btn danger small" id="btnDeleteSel">Löschen</button></div>';
+    document.getElementById('btnDeleteSel').onclick = deleteSelection;
+    return;
+  }
+  if(selection.kind==='elements'){
+    var el = getElement(selection.ids[0]);
+    if(!el){ clearSelection(); renderInspector(); return; }
+    var shape = SHAPES[el.type];
+    var schema = FIELD_SCHEMA[el.type]||[];
+    var html = '<h2>'+esc(shape.label)+'</h2><div class="kind-label">Symbol-Eigenschaften</div>';
+    html += schema.map(function(s){ return fieldHtml(s, el.data[s.key]); }).join('');
+    if(el.type==='overview_tile'){
+      var linkOpts = '<option value="">— kein Verweis —</option>'+knownDiagrams.map(function(kd){
+        return '<option value="'+esc(kd.id)+'"'+(kd.id===el.data.linkedDiagramId?' selected':'')+'>'+esc(kd.name||'Unbenannt')+'</option>';
+      }).join('');
+      if(el.data.linkedDiagramId && !knownDiagrams.some(function(kd){return kd.id===el.data.linkedDiagramId;})){
+        linkOpts += '<option value="'+esc(el.data.linkedDiagramId)+'" selected>'+esc(el.data.linkedDiagramId)+' (lädt…)</option>';
+      }
+      html += '<label class="field"><span>Verweis auf Diagramm</span><select id="f-link">'+linkOpts+'</select></label>';
+      html += '<div class="action-row"><button class="btn small" id="btnOpenLink"'+(!el.data.linkedDiagramId?' disabled':'')+'>↗ Verknüpftes Diagramm öffnen</button></div>';
+    }
+    html += '<div class="field-sep"></div>';
+    html += '<div class="field-row"><label class="field"><span>Breite</span><input id="f-w" type="number" min="30" value="'+Math.round(el.w)+'"></label>'+
+      '<label class="field"><span>Höhe</span><input id="f-h" type="number" min="30" value="'+Math.round(el.h)+'"></label></div>';
+    html += '<div class="action-row"><button class="btn small" id="btnDup">Duplizieren</button><button class="btn danger small" id="btnDel">Löschen</button></div>';
+    inspectorEl.innerHTML = html;
+    // Text/textarea fields snapshot for undo once per edit session (on
+    // focus, before the first keystroke) rather than on every keystroke —
+    // otherwise one undo step per character would make Strg+Z useless.
+    // Selects/number steppers fire their change event once already, so
+    // they snapshot right in the handler instead.
+    schema.forEach(function(s){
+      var input = document.getElementById(s.id);
+      if(!input) return;
+      if(s.kind==='select'){
+        input.onchange = function(){ pushUndo(); el.data[s.key]=input.value; renderCanvas(); scheduleSave(); };
+      } else {
+        input.onfocus = function(){ pushUndo(); };
+        input.oninput = function(){ el.data[s.key]=input.value; renderCanvas(); scheduleSave(); };
+      }
+    });
+    if(el.type==='overview_tile'){
+      var linkSel = document.getElementById('f-link');
+      var openBtn = document.getElementById('btnOpenLink');
+      linkSel.onchange = function(){
+        pushUndo();
+        el.data.linkedDiagramId = linkSel.value;
+        openBtn.disabled = !linkSel.value;
+        renderCanvas(); scheduleSave();
+      };
+      openBtn.onclick = function(){ if(el.data.linkedDiagramId) switchToDiagram(el.data.linkedDiagramId); };
+      refreshKnownDiagrams();
+    }
+    document.getElementById('f-w').onfocus = function(){ pushUndo(); };
+    document.getElementById('f-h').onfocus = function(){ pushUndo(); };
+    document.getElementById('f-w').oninput = function(e){ el.w = Math.max(30, parseFloat(e.target.value)||el.w); renderCanvas(); scheduleSave(); };
+    document.getElementById('f-h').oninput = function(e){ el.h = Math.max(30, parseFloat(e.target.value)||el.h); renderCanvas(); scheduleSave(); };
+    document.getElementById('btnDup').onclick = function(){ duplicateElement(el.id); };
+    document.getElementById('btnDel').onclick = deleteSelection;
+    return;
+  }
+  if(selection.kind==='connection'){
+    var c = getConnection(selection.ids[0]);
+    if(!c){ clearSelection(); renderInspector(); return; }
+    var opts = CONN_TYPES.map(function(t){ return '<option value="'+t.key+'"'+(t.key===c.type?' selected':'')+'>'+esc(t.label)+'</option>'; }).join('');
+    var html = '<h2>Verbindung</h2><div class="kind-label">Flusstyp</div>';
+    html += '<label class="field"><span>Typ</span><select id="f-conn-type">'+opts+'</select></label>';
+    html += '<label class="field"><span>Beschriftung</span><input id="f-conn-label" type="text" value="'+esc(c.label||'')+'" placeholder="z. B. 1x täglich"></label>';
+    html += '<div class="action-row"><button class="btn small" id="btnReverse">Richtung umkehren</button></div>';
+    html += '<div class="field-sep"></div>';
+    var wpCount = (c.waypoints||[]).length;
+    html += '<div class="kind-label">Linienform</div>';
+    html += '<p style="font-size:11.5px; color:var(--text-muted); line-height:1.5; margin:0 0 9px">Doppelklick auf die Linie fügt einen Eckpunkt hinzu (damit lassen sich auch 90°-Winkel bauen) · Doppelklick auf einen Eckpunkt entfernt ihn · Eckpunkt ziehen zum Verschieben — rastet in der Nähe der Nachbarpunkte ein.</p>';
+    if(wpCount){
+      html += '<div class="stat-row"><span>Eckpunkte</span><b>'+wpCount+'</b></div>';
+      html += '<div class="action-row"><button class="btn small" id="btnClearWaypoints">Eckpunkte entfernen</button></div>';
+    }
+    html += '<div class="field-sep"></div>';
+    html += '<div class="action-row"><button class="btn danger small" id="btnDelConn">Löschen</button></div>';
+    inspectorEl.innerHTML = html;
+    document.getElementById('f-conn-type').onchange = function(e){ pushUndo(); c.type=e.target.value; renderCanvas(); scheduleSave(); };
+    document.getElementById('f-conn-label').onfocus = function(){ pushUndo(); };
+    document.getElementById('f-conn-label').oninput = function(e){ c.label=e.target.value; renderCanvas(); scheduleSave(); };
+    document.getElementById('btnReverse').onclick = function(){ pushUndo(); var t=c.fromId; c.fromId=c.toId; c.toId=t; renderCanvas(); scheduleSave(); };
+    if(wpCount){
+      document.getElementById('btnClearWaypoints').onclick = function(){ pushUndo(); c.waypoints=[]; renderCanvas(); renderInspector(); scheduleSave(); };
+    }
+    document.getElementById('btnDelConn').onclick = deleteSelection;
+  }
+}
+function fixLegendSwatchColors(){
+  var rows = inspectorEl.querySelectorAll('.legend-swatch');
+  rows.forEach(function(sw){
+    var cs = getComputedStyle(sw);
+    sw.style.borderTopColor = cs.getPropertyValue('border-top-color') || cs.color;
+  });
+}
+
+/* ============================== mutation actions ============================== */
+function addElement(type, x, y){
+  pushUndo();
+  var shape = SHAPES[type];
+  var el = {id:uid('e'), type:type, x:Math.round(x), y:Math.round(y), w:shape.w, h:shape.h, data:Object.assign({}, shape.defaultData)};
+  // Large background containers (frames, pools) always sit behind other
+  // symbols — insert them at the front of the array instead of the end so
+  // they never visually cover tiles/tasks placed inside them.
+  if(BACKGROUND_TYPES[type]) state.elements.unshift(el); else state.elements.push(el);
+  selectOnlyElement(el.id);
+  renderCanvas(); renderInspector(); scheduleSave();
+  return el;
+}
+function duplicateElement(id){
+  var el = getElement(id);
+  if(!el) return;
+  pushUndo();
+  var copy = JSON.parse(JSON.stringify(el));
+  copy.id = uid('e'); copy.x += 26; copy.y += 26;
+  if(BACKGROUND_TYPES[copy.type]) state.elements.unshift(copy); else state.elements.push(copy);
+  selectOnlyElement(copy.id);
+  renderCanvas(); renderInspector(); scheduleSave();
+}
+function deleteSelection(){
+  if(selection.kind==='none') return;
+  pushUndo();
+  if(selection.kind==='elements'){
+    var ids = {}; selection.ids.forEach(function(id){ ids[id]=true; });
+    state.elements = state.elements.filter(function(e){ return !ids[e.id]; });
+    state.connections = state.connections.filter(function(c){ return !ids[c.fromId] && !ids[c.toId]; });
+  } else if(selection.kind==='connection'){
+    var cid = selection.ids[0];
+    state.connections = state.connections.filter(function(c){ return c.id!==cid; });
+  }
+  clearSelection();
+  renderCanvas(); renderInspector(); scheduleSave();
+}
+
+/* ============================== pointer interaction ============================== */
+svgEl.addEventListener('pointerdown', onPointerDown);
+svgEl.addEventListener('pointermove', onPointerMove);
+svgEl.addEventListener('pointerup', onPointerUp);
+svgEl.addEventListener('pointercancel', onPointerUp);
+svgEl.addEventListener('dblclick', function(e){
+  var wpT = e.target.closest('[data-role="waypoint"]');
+  if(wpT){
+    var wc = getConnection(wpT.getAttribute('data-conn'));
+    var wIdx = parseInt(wpT.getAttribute('data-index'),10);
+    if(wc && wc.waypoints){ pushUndo(); wc.waypoints.splice(wIdx,1); renderCanvas(); renderInspector(); scheduleSave(); }
+    return;
+  }
+  var connT = e.target.closest('[data-role="connection"]');
+  if(connT){
+    var conn = getConnection(connT.getAttribute('data-id'));
+    if(conn){
+      var rect = svgEl.getBoundingClientRect();
+      var world = screenToWorld(e.clientX-rect.left, e.clientY-rect.top);
+      pushUndo();
+      addWaypointAt(conn, world);
+      selectConnection(conn.id);
+      renderCanvas(); renderInspector(); scheduleSave();
+    }
+    return;
+  }
+  var elT = e.target.closest('[data-role="element"]');
+  if(!elT) return;
+  var el = getElement(elT.getAttribute('data-id'));
+  if(el && el.type==='overview_tile' && el.data.linkedDiagramId) switchToDiagram(el.data.linkedDiagramId);
+});
+
+/* Soft magnetic snapping while dragging: aligns the primary dragged element's
+ * edges/center with nearby elements first, falling back to the dot-grid
+ * (28px, matching #dotgrid) when nothing else is close. Only nudges within
+ * a small pixel threshold so it never fights a deliberate placement. */
+function applySnapping(interaction){
+  var ids = interaction.ids;
+  var GRID = 28, THRESH = 8;
+  var el = getElement(ids[0]);
+  if(!el) return;
+  var selSet = {}; ids.forEach(function(id){ selSet[id]=true; });
+  var xCandidates = [el.x, el.x+el.w/2, el.x+el.w];
+  var yCandidates = [el.y, el.y+el.h/2, el.y+el.h];
+  var bestDX=null, bestDXAbs=THRESH, guideX=null;
+  var bestDY=null, bestDYAbs=THRESH, guideY=null;
+  state.elements.forEach(function(other){
+    if(selSet[other.id]) return;
+    var oxs = [other.x, other.x+other.w/2, other.x+other.w];
+    var oys = [other.y, other.y+other.h/2, other.y+other.h];
+    xCandidates.forEach(function(xc){ oxs.forEach(function(ox){ var d=ox-xc; if(Math.abs(d)<bestDXAbs){ bestDXAbs=Math.abs(d); bestDX=d; guideX=ox; } }); });
+    yCandidates.forEach(function(yc){ oys.forEach(function(oy){ var d=oy-yc; if(Math.abs(d)<bestDYAbs){ bestDYAbs=Math.abs(d); bestDY=d; guideY=oy; } }); });
+  });
+  if(bestDX==null){ var gx=Math.round(el.x/GRID)*GRID-el.x; if(Math.abs(gx)<=THRESH) bestDX=gx; }
+  if(bestDY==null){ var gy=Math.round(el.y/GRID)*GRID-el.y; if(Math.abs(gy)<=THRESH) bestDY=gy; }
+  if(bestDX) ids.forEach(function(id){ var e2=getElement(id); if(e2) e2.x+=bestDX; });
+  if(bestDY) ids.forEach(function(id){ var e2=getElement(id); if(e2) e2.y+=bestDY; });
+  interaction.guideX = guideX; interaction.guideY = guideY;
+}
+
+/* While dragging a waypoint, snap its x (or y) independently onto its
+ * neighbor's x (or y) once within a small threshold — this is what makes a
+ * clean 90° corner easy to land by hand instead of needing pixel precision. */
+function snapWaypoint(c, index, pt){
+  var THRESH = 10;
+  var from = getElement(c.fromId), to = getElement(c.toId);
+  if(!from || !to) return pt;
+  var wps = c.waypoints;
+  var prev = index>0 ? wps[index-1] : {x:from.x+from.w/2, y:from.y+from.h/2};
+  var next = index<wps.length-1 ? wps[index+1] : {x:to.x+to.w/2, y:to.y+to.h/2};
+  var x = pt.x, y = pt.y;
+  if(Math.abs(prev.x-x)<=THRESH) x = prev.x;
+  else if(Math.abs(next.x-x)<=THRESH) x = next.x;
+  if(Math.abs(prev.y-y)<=THRESH) y = prev.y;
+  else if(Math.abs(next.y-y)<=THRESH) y = next.y;
+  return {x:x, y:y};
+}
+
+/* Distance between two element bounding boxes (0 if overlapping/touching). */
+function rectGap(a,b){
+  var dx = Math.max(a.x-(b.x+b.w), b.x-(a.x+a.w), 0);
+  var dy = Math.max(a.y-(b.y+b.h), b.y-(a.y+a.h), 0);
+  return Math.sqrt(dx*dx+dy*dy);
+}
+/* Auto-connect: when a freshly dragged-in symbol lands close to an existing
+ * one, draw a connection between them so a chain of shapes doesn't need a
+ * manual port-drag every time. Only triggers on an actual drag placement
+ * (not a plain palette click), only picks the nearest neighbor within
+ * range, and never duplicates an existing connection between the two. */
+function tryAutoConnect(newEl){
+  if(!prefs.autoConnect) return;
+  var THRESH = 50;
+  var best=null, bestDist=THRESH;
+  state.elements.forEach(function(other){
+    if(other.id===newEl.id || BACKGROUND_TYPES[other.type]) return;
+    var dist = rectGap(newEl, other);
+    if(dist<=bestDist){ bestDist=dist; best=other; }
+  });
+  if(!best) return;
+  var exists = state.connections.some(function(c){
+    return (c.fromId===best.id && c.toId===newEl.id) || (c.fromId===newEl.id && c.toId===best.id);
+  });
+  if(exists) return;
+  var newCx = newEl.x+newEl.w/2, bestCx = best.x+best.w/2;
+  var fromId, toId;
+  if(newCx >= bestCx){ fromId = best.id; toId = newEl.id; } else { fromId = newEl.id; toId = best.id; }
+  var bothBpmn = /^bpmn_/.test(best.type) && /^bpmn_/.test(newEl.type);
+  state.connections.push({id:uid('c'), type: bothBpmn?'bpmn_sequence':'material', fromId:fromId, toId:toId, label:''});
+}
+
+/* Auto-layout ("Aufräumen"): arranges the selection (or the whole diagram
+ * when nothing/only one thing is selected) into left-to-right columns
+ * following the connection graph — a quick, reversible-by-eye tidy-up
+ * rather than a precise router. Background containers are left in place. */
+function autoLayout(){
+  var ids = (selection.kind==='elements' && selection.ids.length>1) ? selection.ids.slice() : null;
+  var scope = ids
+    ? state.elements.filter(function(e){ return ids.indexOf(e.id)>=0; })
+    : state.elements.filter(function(e){ return !BACKGROUND_TYPES[e.type]; });
+  if(scope.length<2) return;
+  pushUndo();
+  var scopeIds = {}; scope.forEach(function(e){ scopeIds[e.id]=true; });
+  var outgoing = {}, indegree = {};
+  scope.forEach(function(e){ outgoing[e.id]=[]; indegree[e.id]=0; });
+  state.connections.forEach(function(c){
+    if(scopeIds[c.fromId] && scopeIds[c.toId] && c.fromId!==c.toId){
+      outgoing[c.fromId].push(c.toId);
+      indegree[c.toId]++;
+    }
+  });
+  // Kahn's algorithm, layer by layer: nodes with no remaining incoming edge
+  // go in the current column, then their outgoing edges are "removed". A
+  // feedback loop (common in a real value stream — e.g. supermarket/kanban
+  // pull loops) would otherwise never reach indegree 0, so once no node is
+  // free we force-release one to break the cycle. remaining always shrinks
+  // by at least one node per pass, so this always terminates.
+  var layer = {};
+  var remaining = scope.slice();
+  var curLayer = 0;
+  while(remaining.length){
+    var ready = remaining.filter(function(e){ return indegree[e.id]<=0; });
+    if(!ready.length) ready = [remaining[0]];
+    var readyIds = {};
+    ready.forEach(function(e){ layer[e.id]=curLayer; readyIds[e.id]=true; });
+    remaining = remaining.filter(function(e){ return !readyIds[e.id]; });
+    ready.forEach(function(e){ outgoing[e.id].forEach(function(t){ indegree[t]--; }); });
+    curLayer++;
+  }
+  var layers = {};
+  scope.forEach(function(e){ (layers[layer[e.id]]=layers[layer[e.id]]||[]).push(e); });
+  var layerKeys = Object.keys(layers).map(Number).sort(function(a,b){ return a-b; });
+  var GAP_X=90, GAP_Y=50;
+  var startX = scope.reduce(function(m,e){ return Math.min(m,e.x); }, Infinity);
+  if(!isFinite(startX)) startX = 0;
+  var curX = startX;
+  layerKeys.forEach(function(lk){
+    var col = layers[lk].slice().sort(function(a,b){ return a.y-b.y; });
+    var colW = col.reduce(function(m,e){ return Math.max(m,e.w); }, 0);
+    var y = 0;
+    col.forEach(function(e){ e.x = curX; e.y = y; y += e.h+GAP_Y; });
+    curX += colW+GAP_X;
+  });
+  renderCanvas(); renderInspector(); scheduleSave();
+}
+
+/* ============================== diagram check ==============================
+ * Read-only sanity pass over the current diagram — not a strict modeling
+ * validator, just the mistakes that are easy to miss by eye: symbols nobody
+ * connected to anything, gateways that don't actually branch, a BPMN flow
+ * with no start/end. Annotation-only shapes (notes, timelines, kaizen
+ * bursts, frames/pools) are exempt from the "unconnected" check since they
+ * are never meant to have a line running to them. */
+// databox and operator are deliberately left out: in standard VSM notation
+// they sit next to a process as detail annotations, associated by position
+// rather than by a drawn line, so flagging them as "unconnected" would be
+// a false positive on a perfectly correct diagram.
+var CHECK_CONNECTABLE_TYPES = {
+  process:1, customer_supplier:1, inventory:1, supermarket:1, truck:1,
+  production_control:1, kanban_post:1, overview_tile:1,
+  bpmn_start:1, bpmn_intermediate:1, bpmn_end:1, bpmn_task:1, bpmn_subprocess:1,
+  bpmn_gateway_exclusive:1, bpmn_gateway_parallel:1, bpmn_gateway_inclusive:1,
+  bpmn_data_object:1, bpmn_data_store:1
+};
+function elementLabel(el){
+  var d = el.data||{};
+  return d.title || d.label || d.name || (d.text? String(d.text).split(/\r?\n/)[0] : null) || SHAPES[el.type].label;
+}
+function checkDiagram(){
+  var issues = [];
+  var touched = {};
+  state.connections.forEach(function(c){ touched[c.fromId]=true; touched[c.toId]=true; });
+  state.elements.forEach(function(el){
+    if(!CHECK_CONNECTABLE_TYPES[el.type]) return;
+    if(!touched[el.id]) issues.push({elId:el.id, icon:'⚠️', text:esc(SHAPES[el.type].label)+' „'+esc(elementLabel(el))+'“ ist mit nichts verbunden.'});
+  });
+  var outSeq = {};
+  state.connections.forEach(function(c){ if(c.type==='bpmn_sequence') outSeq[c.fromId]=(outSeq[c.fromId]||0)+1; });
+  state.elements.forEach(function(el){
+    if(el.type==='bpmn_gateway_exclusive' || el.type==='bpmn_gateway_parallel' || el.type==='bpmn_gateway_inclusive'){
+      var n = outSeq[el.id]||0;
+      if(n<2) issues.push({elId:el.id, icon:'⚠️', text:'Gateway „'+esc(elementLabel(el))+'“ hat nur '+n+' ausgehenden Sequenzfluss — ein Verzweigungspunkt braucht meist mindestens zwei.'});
+    }
+  });
+  var hasBpmn = state.elements.some(function(el){ return /^bpmn_/.test(el.type) && el.type!=='bpmn_pool'; });
+  if(hasBpmn){
+    if(!state.elements.some(function(el){ return el.type==='bpmn_start'; })) issues.push({elId:null, icon:'ℹ️', text:'Kein Start-Ereignis im BPMN-Teil des Diagramms gefunden.'});
+    if(!state.elements.some(function(el){ return el.type==='bpmn_end'; })) issues.push({elId:null, icon:'ℹ️', text:'Kein End-Ereignis im BPMN-Teil des Diagramms gefunden.'});
+  }
+  return issues;
+}
+/* Re-centers the view on one element without fighting the user's current
+ * zoom level — used when a check result is clicked to jump to it. */
+function centerOnElement(el){
+  var rect = svgEl.getBoundingClientRect();
+  var cx = el.x+el.w/2, cy = el.y+el.h/2;
+  state.view.x = rect.width/2 - cx*state.view.scale;
+  state.view.y = rect.height/2 - cy*state.view.scale;
+  updateViewportTransform();
+}
+function openCheckModal(){
+  var issues = checkDiagram();
+  document.getElementById('modalTitle').textContent = 'Diagramm-Prüfung';
+  document.getElementById('modalFoot').style.display = 'none';
+  if(!issues.length){
+    modalBody.innerHTML = '<div class="empty-note">✓ Keine Auffälligkeiten gefunden.</div>';
+  } else {
+    modalBody.innerHTML = issues.map(function(iss, i){
+      return '<div class="check-row'+(iss.elId?' clickable':'')+'" data-idx="'+i+'">'+
+        '<span class="check-icon">'+iss.icon+'</span><span class="check-text">'+iss.text+'</span></div>';
+    }).join('');
+    modalBody.querySelectorAll('.check-row.clickable').forEach(function(row){
+      row.onclick = function(){
+        var iss = issues[parseInt(row.getAttribute('data-idx'),10)];
+        var el = iss.elId && getElement(iss.elId);
+        if(el){ selectOnlyElement(el.id); centerOnElement(el); renderCanvas(); renderInspector(); }
+        modalOverlay.hidden = true;
+      };
+    });
+  }
+  modalOverlay.hidden = false;
+}
+
+/* ============================== templates / stamps ==============================
+ * Small, ready-made patterns inserted as a group at the center of the
+ * current view. Each build() returns positions relative to that center and
+ * connections by index into its own elements array — insertTemplate()
+ * resolves those to real ids so nothing has to know about uid() itself. */
+var TEMPLATES = [
+  {
+    key:'supermarket_pull', label:'Supermarkt + Pull-Schleife', tabs:['vsm'],
+    build:function(){
+      return {
+        elements:[
+          {type:'process', dx:-260, dy:-45, data:{title:'Prozess A'}},
+          {type:'supermarket', dx:-45, dy:-48, data:{label:'Supermarkt'}},
+          {type:'process', dx:180, dy:-45, data:{title:'Prozess B'}},
+          {type:'kanban_post', dx:-45, dy:90, data:{label:'Kanban'}}
+        ],
+        connections:[
+          {from:0, to:1, type:'push'},
+          {from:1, to:2, type:'pull'},
+          {from:2, to:3, type:'kanban_signal'},
+          {from:3, to:0, type:'kanban_signal'}
+        ]
+      };
+    }
+  },
+  {
+    key:'fifo_lane', label:'FIFO-Bahn zwischen 2 Prozessen', tabs:['vsm'],
+    build:function(){
+      return {
+        elements:[
+          {type:'process', dx:-170, dy:-45, data:{title:'Prozess A'}},
+          {type:'process', dx:170, dy:-45, data:{title:'Prozess B'}}
+        ],
+        connections:[{from:0, to:1, type:'fifo', label:'max. 5 Stk'}]
+      };
+    }
+  },
+  {
+    key:'customer_supplier_frame', label:'Kunde-Lieferant-Rahmen', tabs:['vsm'],
+    build:function(){
+      return {
+        elements:[
+          {type:'customer_supplier', dx:-400, dy:-52, data:{role:'Lieferant', name:'Lieferant'}},
+          {type:'customer_supplier', dx:400, dy:-52, data:{role:'Kunde', name:'Kunde'}},
+          {type:'production_control', dx:0, dy:-170, data:{name:'Produktionssteuerung'}}
+        ],
+        connections:[
+          {from:2, to:0, type:'info_electronic', label:'Abruf'},
+          {from:1, to:2, type:'info_manual', label:'Bestellung'}
+        ]
+      };
+    }
+  },
+  {
+    key:'bpmn_basic_flow', label:'BPMN: Start – Aufgabe – Ende', tabs:['bpmn'],
+    build:function(){
+      return {
+        elements:[
+          {type:'bpmn_start', dx:-230, dy:-8, data:{label:'Start'}},
+          {type:'bpmn_task', dx:-45, dy:-48, data:{title:'Aufgabe'}},
+          {type:'bpmn_end', dx:180, dy:-8, data:{label:'Ende'}}
+        ],
+        connections:[
+          {from:0, to:1, type:'bpmn_sequence'},
+          {from:1, to:2, type:'bpmn_sequence'}
+        ]
+      };
+    }
+  }
+];
+function insertTemplate(tpl){
+  pushUndo();
+  var rect = svgEl.getBoundingClientRect();
+  var center = screenToWorld(rect.width/2, rect.height/2);
+  var def = tpl.build();
+  var idMap = def.elements.map(function(spec){
+    var shape = SHAPES[spec.type];
+    var el = {
+      id: uid('e'), type: spec.type,
+      x: Math.round(center.x+spec.dx-shape.w/2), y: Math.round(center.y+spec.dy-shape.h/2),
+      w: shape.w, h: shape.h,
+      data: Object.assign({}, shape.defaultData, spec.data||{})
+    };
+    if(BACKGROUND_TYPES[spec.type]) state.elements.unshift(el); else state.elements.push(el);
+    return el.id;
+  });
+  def.connections.forEach(function(c){
+    state.connections.push({id:uid('c'), type:c.type, fromId:idMap[c.from], toId:idMap[c.to], label:c.label||''});
+  });
+  selection = {kind:'elements', ids:idMap.slice()};
+  renderCanvas(); renderInspector(); scheduleSave();
+}
+function buildTemplatesMenu(){
+  var panel = document.getElementById('menuTemplatesPanel');
+  var relevant = TEMPLATES.map(function(t,i){ return {t:t, i:i}; }).filter(function(x){ return x.t.tabs.indexOf(activeToolboxTab)>=0; });
+  if(!relevant.length){ panel.innerHTML = '<div class="menu-note">Für den Reiter „'+esc(TOOLBOX_TABS.find(function(tt){return tt.key===activeToolboxTab;}).label)+'“ keine Vorlage vorhanden.</div>'; return; }
+  panel.innerHTML = '<div class="menu-note">Wird in der Mitte der aktuellen Ansicht eingefügt.</div>'+
+    relevant.map(function(x){ return '<button class="btn ghost" data-tpl="'+x.i+'">'+esc(x.t.label)+'</button>'; }).join('');
+  panel.querySelectorAll('[data-tpl]').forEach(function(btn){
+    btn.onclick = function(){ insertTemplate(TEMPLATES[parseInt(btn.getAttribute('data-tpl'),10)]); };
+  });
+}
+
+function onPointerDown(e){
+  if(e.button!==undefined && e.button!==0) return;
+  var rect = svgEl.getBoundingClientRect();
+  var sx = e.clientX-rect.left, sy = e.clientY-rect.top;
+  var world = screenToWorld(sx,sy);
+  pointerStart = {clientX:e.clientX, clientY:e.clientY, world:world};
+  moved = false;
+  var portT = e.target.closest('[data-role="port"]');
+  var resizeT = e.target.closest('[data-role="resize-handle"]');
+  var waypointT = e.target.closest('[data-role="waypoint"]');
+  var connT = e.target.closest('[data-role="connection"]');
+  var elT = e.target.closest('[data-role="element"]');
+
+  if(portT){
+    interaction = {type:'connect', fromId:portT.getAttribute('data-id'), x:world.x, y:world.y};
+    try{ svgEl.setPointerCapture(e.pointerId); }catch(err){}
+  } else if(resizeT){
+    var rid = resizeT.getAttribute('data-id');
+    var rEl = getElement(rid);
+    if(rEl){
+      pushUndo();
+      interaction = {type:'resize', id:rid, startW:rEl.w, startH:rEl.h, startPointerWorld:world};
+      try{ svgEl.setPointerCapture(e.pointerId); }catch(err){}
+    }
+  } else if(waypointT){
+    pushUndo();
+    interaction = {type:'waypoint', connId:waypointT.getAttribute('data-conn'), index:parseInt(waypointT.getAttribute('data-index'),10)};
+    try{ svgEl.setPointerCapture(e.pointerId); }catch(err){}
+  } else if(connT){
+    selectConnection(connT.getAttribute('data-id'));
+    renderCanvas(); renderInspector();
+    interaction = {type:'idle'};
+  } else if(elT){
+    var id = elT.getAttribute('data-id');
+    var wasSelected = isSelectedElement(id);
+    if(e.shiftKey) toggleElementSelection(id);
+    else if(!wasSelected) selectOnlyElement(id);
+    var ids = selection.kind==='elements' ? selection.ids.slice() : [id];
+    var starts = {};
+    ids.forEach(function(eid){ var e2=getElement(eid); if(e2) starts[eid]={x:e2.x,y:e2.y}; });
+    pushUndo();
+    interaction = {type:'move', ids:ids, starts:starts, startWorld:world};
+    renderCanvas(); renderInspector();
+    try{ svgEl.setPointerCapture(e.pointerId); }catch(err){}
+  } else if(e.shiftKey){
+    // Shift+drag over empty canvas = rubber-band select, instead of the
+    // plain-drag pan below — keeps existing pan muscle-memory untouched.
+    interaction = {type:'marquee', x0:world.x, y0:world.y, x1:world.x, y1:world.y};
+    try{ svgEl.setPointerCapture(e.pointerId); }catch(err){}
+  } else {
+    interaction = {type:'pan', startViewX:state.view.x, startViewY:state.view.y};
+    try{ svgEl.setPointerCapture(e.pointerId); }catch(err){}
+    svgEl.classList.add('panning');
+  }
+}
+function onPointerMove(e){
+  if(!interaction) return;
+  var rect = svgEl.getBoundingClientRect();
+  var sx = e.clientX-rect.left, sy = e.clientY-rect.top;
+  var dxClient = e.clientX-pointerStart.clientX, dyClient = e.clientY-pointerStart.clientY;
+  if(Math.abs(dxClient)>4 || Math.abs(dyClient)>4) moved = true;
+
+  if(interaction.type==='pan'){
+    state.view.x = interaction.startViewX + dxClient;
+    state.view.y = interaction.startViewY + dyClient;
+    updateViewportTransform();
+  } else if(interaction.type==='move'){
+    var world = screenToWorld(sx,sy);
+    var dx = world.x-interaction.startWorld.x, dy = world.y-interaction.startWorld.y;
+    interaction.ids.forEach(function(id){
+      var el = getElement(id), st = interaction.starts[id];
+      if(el && st){ el.x = st.x+dx; el.y = st.y+dy; }
+    });
+    interaction.guideX = null; interaction.guideY = null;
+    if(prefs.snap) applySnapping(interaction);
+    renderCanvas();
+  } else if(interaction.type==='connect'){
+    var w2 = screenToWorld(sx,sy);
+    interaction.x = w2.x; interaction.y = w2.y;
+    renderOverlay();
+  } else if(interaction.type==='resize'){
+    var w3 = screenToWorld(sx,sy);
+    var rEl2 = getElement(interaction.id);
+    if(rEl2){
+      var dx2 = w3.x-interaction.startPointerWorld.x, dy2 = w3.y-interaction.startPointerWorld.y;
+      rEl2.w = Math.max(36, interaction.startW+dx2);
+      rEl2.h = Math.max(32, interaction.startH+dy2);
+      renderCanvas();
+      var fw = document.getElementById('f-w'), fh = document.getElementById('f-h');
+      if(fw) fw.value = Math.round(rEl2.w);
+      if(fh) fh.value = Math.round(rEl2.h);
+    }
+  } else if(interaction.type==='waypoint'){
+    var wc = getConnection(interaction.connId);
+    if(wc && wc.waypoints && wc.waypoints[interaction.index]){
+      var w4 = screenToWorld(sx,sy);
+      if(prefs.snap) w4 = snapWaypoint(wc, interaction.index, w4);
+      wc.waypoints[interaction.index] = {x:Math.round(w4.x), y:Math.round(w4.y)};
+      renderCanvas();
+    }
+  } else if(interaction.type==='marquee'){
+    var w5 = screenToWorld(sx,sy);
+    interaction.x1 = w5.x; interaction.y1 = w5.y;
+    renderOverlay();
+  }
+}
+function onPointerUp(e){
+  svgEl.classList.remove('panning');
+  if(!interaction) return;
+  var rect = svgEl.getBoundingClientRect();
+  var sx = e.clientX-rect.left, sy = e.clientY-rect.top;
+
+  if(interaction.type==='pan'){
+    if(!moved){ clearSelection(); renderCanvas(); renderInspector(); }
+    else { userAdjustedView = true; }
+  } else if(interaction.type==='move'){
+    scheduleSave();
+  } else if(interaction.type==='connect'){
+    var world = screenToWorld(sx,sy);
+    var targetId = null;
+    for(var i=state.elements.length-1;i>=0;i--){
+      var el = state.elements[i];
+      if(el.id===interaction.fromId) continue;
+      if(world.x>=el.x && world.x<=el.x+el.w && world.y>=el.y && world.y<=el.y+el.h){ targetId = el.id; break; }
+    }
+    if(targetId){
+      pushUndo();
+      var conn = {id:uid('c'), type:'material', fromId:interaction.fromId, toId:targetId, label:''};
+      state.connections.push(conn);
+      selectConnection(conn.id);
+      scheduleSave();
+    }
+    interaction = null;
+    renderOverlay(); renderCanvas(); renderInspector();
+  } else if(interaction.type==='resize'){
+    scheduleSave();
+  } else if(interaction.type==='waypoint'){
+    scheduleSave();
+  } else if(interaction.type==='marquee'){
+    var mnx=Math.min(interaction.x0,interaction.x1), mxx=Math.max(interaction.x0,interaction.x1);
+    var mny=Math.min(interaction.y0,interaction.y1), mxy=Math.max(interaction.y0,interaction.y1);
+    var picked = state.elements.filter(function(el){
+      if(BACKGROUND_TYPES[el.type]) return false;
+      return !(el.x>mxx || el.x+el.w<mnx || el.y>mxy || el.y+el.h<mny);
+    }).map(function(el){ return el.id; });
+    if(picked.length) selection = {kind:'elements', ids:picked}; else clearSelection();
+    renderCanvas(); renderInspector();
+  }
+  interaction = null; moved = false;
+  renderOverlay();
+  try{ svgEl.releasePointerCapture(e.pointerId); }catch(err){}
+}
+svgWrap.addEventListener('wheel', function(e){
+  e.preventDefault();
+  userAdjustedView = true;
+  var rect = svgEl.getBoundingClientRect();
+  var sx = e.clientX-rect.left, sy = e.clientY-rect.top;
+  if(e.ctrlKey || e.metaKey){
+    var before = screenToWorld(sx,sy);
+    var factor = Math.exp(-e.deltaY*0.0016);
+    state.view.scale = clamp(state.view.scale*factor, 0.2, 3);
+    state.view.x = sx - before.x*state.view.scale;
+    state.view.y = sy - before.y*state.view.scale;
+  } else {
+    state.view.x -= e.deltaX;
+    state.view.y -= e.deltaY;
+  }
+  updateViewportTransform();
+}, {passive:false});
+
+window.addEventListener('keydown', function(e){
+  var tag = (document.activeElement && document.activeElement.tagName) || '';
+  var typing = tag==='INPUT' || tag==='TEXTAREA' || (document.activeElement && document.activeElement.isContentEditable);
+  // Undo/redo stays off while typing in a field, so it doesn't fight that
+  // field's own native text-undo — Strg+Z there edits text, not the diagram.
+  if((e.ctrlKey||e.metaKey) && !typing){
+    var k = e.key.toLowerCase();
+    if(k==='z' && !e.shiftKey){ e.preventDefault(); undo(); return; }
+    if(k==='y' || (k==='z' && e.shiftKey)){ e.preventDefault(); redo(); return; }
+  }
+  if(typing) return;
+  if(e.key==='Delete' || e.key==='Backspace'){
+    if(selection.kind!=='none'){ e.preventDefault(); deleteSelection(); }
+  } else if(e.key==='Escape'){
+    if(interaction && interaction.type==='connect'){ interaction=null; renderOverlay(); }
+    clearSelection(); renderCanvas(); renderInspector();
+  }
+});
+
+document.getElementById('zoomIn').onclick = function(){ zoomBy(1.2); };
+document.getElementById('zoomOut').onclick = function(){ zoomBy(1/1.2); };
+document.getElementById('zoomFit').onclick = fitToContent;
+
+document.getElementById('btnUndo').onclick = undo;
+document.getElementById('btnRedo').onclick = redo;
+syncUndoButtons();
+
+/* ---- topbar dropdown menus (Automatik / Datei) ----
+ * Keeps the topbar down to a handful of always-visible controls instead of
+ * a full row of buttons. Any click inside a panel bubbles up and closes all
+ * menus (standard "pick one, menu closes" behavior); the trigger button
+ * stops that same click from propagating so opening doesn't instantly
+ * close itself. */
+function closeAllMenus(){ document.querySelectorAll('.menu-panel').forEach(function(p){ p.hidden = true; }); }
+function setupMenu(triggerId, panelId){
+  var trigger = document.getElementById(triggerId), panel = document.getElementById(panelId);
+  trigger.onclick = function(e){
+    e.stopPropagation();
+    var wasHidden = panel.hidden;
+    closeAllMenus();
+    panel.hidden = !wasHidden;
+  };
+}
+setupMenu('menuAutomationBtn', 'menuAutomationPanel');
+setupMenu('menuTemplatesBtn', 'menuTemplatesPanel');
+setupMenu('menuFileBtn', 'menuFilePanel');
+document.addEventListener('click', closeAllMenus);
+window.addEventListener('keydown', function(e){ if(e.key==='Escape') closeAllMenus(); });
+
+/* ---- automation toggles ---- */
+var toggleSnapBtn = document.getElementById('btnToggleSnap');
+var toggleAutoConnectBtn = document.getElementById('btnToggleAutoConnect');
+var toggleCurvedBtn = document.getElementById('btnToggleCurved');
+function syncAutomationButtons(){
+  toggleSnapBtn.classList.toggle('active', !!prefs.snap);
+  toggleAutoConnectBtn.classList.toggle('active', !!prefs.autoConnect);
+  toggleCurvedBtn.classList.toggle('active', !!prefs.curvedConn);
+}
+toggleSnapBtn.onclick = function(){ prefs.snap = !prefs.snap; savePrefs(); syncAutomationButtons(); };
+toggleAutoConnectBtn.onclick = function(){ prefs.autoConnect = !prefs.autoConnect; savePrefs(); syncAutomationButtons(); };
+toggleCurvedBtn.onclick = function(){ prefs.curvedConn = !prefs.curvedConn; savePrefs(); syncAutomationButtons(); renderCanvas(); };
+syncAutomationButtons();
+document.getElementById('btnAutoLayout').onclick = autoLayout;
+document.getElementById('btnCheckDiagram').onclick = openCheckModal;
+
+/* ============================== offline help ==============================
+ * A local FAQ search, not a live AI chat: everything here is a fixed
+ * question/answer/keyword list bundled with the file, matched by simple
+ * keyword overlap. No network call, no API key, works fully offline and
+ * never sends diagram content anywhere. */
+var HELP_FAQ = [
+  {q:'Symbol hinzufügen', kw:['symbol','hinzufügen','einfügen','platzieren','neues element'], a:'Symbol links in der Werkzeugleiste anklicken (erscheint in der Mitte der Ansicht) oder auf die Zeichenfläche ziehen.'},
+  {q:'Zwei Symbole verbinden', kw:['verbinden','verbindung','pfeil','linie erstellen'], a:'Vom Punkt (●) am Rand eines Symbols zu einem anderen Symbol ziehen. Ohne Ziel losgelassen entsteht keine Verbindung.'},
+  {q:'Verbindungstyp ändern', kw:['verbindungstyp','pfeiltyp','material','push','pull','fifo','kanban','typ ändern'], a:'Verbindung anklicken, dann rechts im Inspektor unter „Typ“ den gewünschten Flusstyp wählen.'},
+  {q:'Eckpunkt / 90°-Winkel in eine Verbindung einbauen', kw:['eckpunkt','ecke','winkel','90','knick','kurve','biegen'], a:'Doppelklick auf die Linie fügt einen Eckpunkt ein. Ziehen rastet in der Nähe von Nachbarpunkten ein (ergibt saubere 90°-Winkel). Doppelklick auf den Punkt entfernt ihn wieder.'},
+  {q:'Verbindungen kurvig statt gerade zeichnen', kw:['kurvig','kurve','gebogen','rund'], a:'Automatik ▾ → 〰️ Kurvige Pfeile umschalten. Gilt für alle Verbindungen ohne eigene Eckpunkte.'},
+  {q:'Mehrere Symbole auswählen', kw:['mehrfachauswahl','mehrere auswählen','alle auswählen','rahmen'], a:'Umschalt+Klick fügt einzelne Symbole zur Auswahl hinzu. Umschalt+Ziehen auf leerer Fläche zieht ein Auswahlrechteck auf.'},
+  {q:'Ansicht verschieben / zoomen', kw:['verschieben','pan','zoom','ansicht','vergrößern','verkleinern'], a:'Leerfläche ziehen verschiebt die Ansicht. Mausrad zoomt, Strg/Cmd+Mausrad zoomt zum Cursor. Die Lupen-Buttons unten rechts tun dasselbe.'},
+  {q:'Rückgängig machen', kw:['rückgängig','undo','redo','wiederholen','fehler korrigieren'], a:'Strg+Z macht die letzte Aktion rückgängig, Strg+Y (oder Strg+Umschalt+Z) wiederholt sie. Auch über ↶ ↷ oben links in der Kopfleiste.'},
+  {q:'Symbol/Verbindung löschen', kw:['löschen','entfernen','delete'], a:'Auswählen und Entf/Rücktaste drücken, oder den „Löschen“-Knopf im Inspektor rechts nutzen.'},
+  {q:'Symbole automatisch verbinden lassen', kw:['auto-verbinden','autoverbinden','automatisch verbinden'], a:'Automatik ▾ → 🔗 Auto-Verbinden aktivieren. Ein aus der Werkzeugleiste gezogenes neues Symbol wird dann automatisch mit dem nächstgelegenen Symbol verbunden.'},
+  {q:'Symbole beim Verschieben ausrichten', kw:['ausrichten','einrasten','magnet','snapping','raster'], a:'Automatik ▾ → 🧲 Ausrichten/Einrasten aktivieren. Beim Verschieben rastet ein Symbol dann an Kanten/Mitte benachbarter Symbole oder am Punkteraster ein.'},
+  {q:'Diagramm automatisch anordnen', kw:['aufräumen','anordnen','layout','sortieren'], a:'Automatik ▾ → ⇥ Aufräumen ordnet die Auswahl (oder alles) automatisch in Spalten entlang des Verbindungsflusses an.'},
+  {q:'Diagramm auf Fehler prüfen', kw:['prüfen','fehler finden','check','validierung'], a:'Automatik ▾ → 🔍 Diagramm prüfen findet z. B. unverbundene Symbole oder Gateways ohne echte Verzweigung. Klick auf einen Treffer springt zum betroffenen Symbol.'},
+  {q:'Fertige Vorlage einfügen', kw:['vorlage','stempel','muster','template'], a:'🧩 Vorlagen ▾ zeigt passende Muster für den aktuellen Reiter (z. B. Supermarkt+Pull-Schleife oder BPMN Start–Aufgabe–Ende) und fügt sie mittig in die Ansicht ein.'},
+  {q:'Als PDF drucken/speichern', kw:['pdf','drucken','print','ausdrucken'], a:'Datei ▾ → Drucken/PDF öffnet eine Druckansicht in neuem Tab und startet den Druckdialog — dort „Als PDF speichern“ wählen.'},
+  {q:'Als SVG exportieren', kw:['svg','export','bild speichern'], a:'Datei ▾ → Export SVG lädt das Diagramm als .svg-Datei herunter.'},
+  {q:'BPMN-Datei importieren/exportieren', kw:['bpmn import','bpmn export','.bpmn','xml'], a:'Datei ▾ → BPMN-Import liest eine .bpmn/.xml-Datei ein. BPMN-Export speichert die BPMN-Symbole dieses Diagramms als Standard-.bpmn-Datei (nur der BPMN-Reiter hat ein Gegenstück in der Notation).'},
+  {q:'Neues Diagramm anlegen / wechseln', kw:['neues diagramm','diagramm wechseln','mehrere diagramme'], a:'Datei ▾ → Neu legt ein leeres Diagramm an. Datei ▾ → Diagramme zeigt alle gespeicherten Diagramme zum Wechseln, Umbenennen oder Löschen.'},
+  {q:'Übersichts-Kachel mit anderem Diagramm verknüpfen', kw:['übersicht','kachel','verknüpfen','verweis','verlinken'], a:'Kachel im Übersicht-Reiter platzieren, auswählen und rechts im Inspektor unter „Verweis auf Diagramm“ das Ziel wählen. Doppelklick auf die Kachel öffnet die Verknüpfung direkt.'},
+  {q:'Wo werden Diagramme gespeichert', kw:['speicherort','gespeichert','cloud','lokal','browser'], a:'Steht oben links am Punkt-Symbol: „Lokal im Browser“ (localStorage dieses Geräts) oder „Cloud gespeichert“, je nach Umgebung. Es wird automatisch nach jeder Änderung gespeichert.'}
+];
+function searchHelp(query){
+  query = query.trim().toLowerCase();
+  if(!query) return HELP_FAQ.slice(0,5);
+  var terms = query.split(/\s+/).filter(Boolean);
+  var scored = HELP_FAQ.map(function(item){
+    var hay = (item.q+' '+item.a+' '+item.kw.join(' ')).toLowerCase();
+    var score = terms.reduce(function(s,t){ return s+(hay.indexOf(t)>=0?1:0); }, 0);
+    return {item:item, score:score};
+  }).filter(function(r){ return r.score>0; });
+  scored.sort(function(a,b){ return b.score-a.score; });
+  return scored.slice(0,6).map(function(r){ return r.item; });
+}
+function renderHelpResults(query){
+  var results = searchHelp(query);
+  var el = document.getElementById('helpResults');
+  if(!results.length){
+    el.innerHTML = '<div class="help-empty">Keine passende Antwort gefunden. Andere Stichworte versuchen, z. B. „Verbindung“, „Speichern“, „Export“.</div>';
+    return;
+  }
+  el.innerHTML = results.map(function(item){
+    return '<div class="help-item"><b>'+esc(item.q)+'</b><span>'+esc(item.a)+'</span></div>';
+  }).join('');
+}
+var helpFab = document.getElementById('helpFab'), helpPanel = document.getElementById('helpPanel');
+helpFab.onclick = function(e){
+  e.stopPropagation();
+  helpPanel.hidden = !helpPanel.hidden;
+  if(!helpPanel.hidden){ renderHelpResults(''); document.getElementById('helpInput').focus(); }
+};
+document.getElementById('helpClose').onclick = function(){ helpPanel.hidden = true; };
+document.getElementById('helpInput').oninput = function(e){ renderHelpResults(e.target.value); };
+helpPanel.addEventListener('click', function(e){ e.stopPropagation(); });
+
+/* ============================== toolbox ============================== */
+var TOOLBOX_TABS = [
+  {key:'vsm', label:'Wertstrom'},
+  {key:'bpmn', label:'BPMN'},
+  {key:'overview', label:'Übersicht'}
+];
+var TAB_CATEGORY_ORDER = {
+  vsm: ['Prozessfluss','Material & Lager','Sonstiges'],
+  bpmn: ['Ereignisse','Aktivitäten & Gateways','Container & Daten'],
+  overview: ['Übersicht-Bausteine']
+};
+var TAB_HINTS = {
+  vsm: 'Symbol antippen zum Platzieren in der Mitte, oder auf die Zeichenfläche ziehen.',
+  bpmn: 'BPMN-Symbole für Ablaufdiagramme: Ereignisse, Aufgaben, Gateways sowie Pools und Datenobjekte.',
+  overview: 'Prozess-Kacheln lassen sich mit einem anderen Diagramm verknüpfen (Auswahl rechts) — Doppelklick öffnet die Verknüpfung direkt.'
+};
+var activeToolboxTab = 'vsm';
+function buildToolbox(){
+  var tabsEl = document.getElementById('toolboxTabs');
+  tabsEl.innerHTML = TOOLBOX_TABS.map(function(t){
+    return '<button class="tb-tab'+(t.key===activeToolboxTab?' active':'')+'" data-tab="'+t.key+'">'+esc(t.label)+'</button>';
+  }).join('');
+  tabsEl.querySelectorAll('.tb-tab').forEach(function(btn){
+    btn.onclick = function(){
+      activeToolboxTab = btn.getAttribute('data-tab');
+      buildToolbox();
+    };
+  });
+  buildTemplatesMenu();
+
+  var categories = {};
+  SHAPE_ORDER.forEach(function(key){
+    var s = SHAPES[key];
+    if(shapeTabs(s).indexOf(activeToolboxTab)===-1) return;
+    (categories[s.category] = categories[s.category]||[]).push(key);
+  });
+  var order = TAB_CATEGORY_ORDER[activeToolboxTab] || [];
+  var html = '';
+  order.forEach(function(cat){
+    if(!categories[cat]) return;
+    html += '<div class="tb-group"><h3>'+esc(cat)+'</h3><div class="tb-grid">';
+    categories[cat].forEach(function(key){
+      var s = SHAPES[key];
+      html += '<div class="palette-item" data-type="'+key+'" title="'+esc(s.label)+'">'+
+        '<svg viewBox="0 0 100 84">'+s.icon()+'</svg><span>'+esc(s.label)+'</span></div>';
+    });
+    html += '</div></div>';
+  });
+  html += '<div class="palette-hint">'+esc(TAB_HINTS[activeToolboxTab]||'')+'</div>';
+  var groupsEl = document.getElementById('toolboxGroups');
+  groupsEl.innerHTML = html;
+  groupsEl.querySelectorAll('.palette-item').forEach(function(item){
+    item.addEventListener('pointerdown', function(e){ startPaletteDrag(e, item.getAttribute('data-type'), item); });
+  });
+}
+var paletteDrag = null;
+function startPaletteDrag(e, type, item){
+  e.preventDefault();
+  var ghost = document.createElement('div');
+  ghost.className = 'palette-ghost';
+  ghost.innerHTML = item.querySelector('svg').outerHTML;
+  ghost.style.left = e.clientX+'px'; ghost.style.top = e.clientY+'px';
+  document.body.appendChild(ghost);
+  paletteDrag = {type:type, ghost:ghost, startX:e.clientX, startY:e.clientY, moved:false};
+  window.addEventListener('pointermove', onPaletteMove);
+  window.addEventListener('pointerup', onPaletteUp, {once:true});
+}
+function onPaletteMove(e){
+  if(!paletteDrag) return;
+  paletteDrag.ghost.style.left = e.clientX+'px';
+  paletteDrag.ghost.style.top = e.clientY+'px';
+  if(Math.abs(e.clientX-paletteDrag.startX)>4 || Math.abs(e.clientY-paletteDrag.startY)>4) paletteDrag.moved = true;
+}
+function onPaletteUp(e){
+  window.removeEventListener('pointermove', onPaletteMove);
+  if(!paletteDrag) return;
+  paletteDrag.ghost.remove();
+  var rect = svgEl.getBoundingClientRect();
+  var shape = SHAPES[paletteDrag.type];
+  var inside = e.clientX>=rect.left && e.clientX<=rect.right && e.clientY>=rect.top && e.clientY<=rect.bottom;
+  var el;
+  if(inside){
+    var world = screenToWorld(e.clientX-rect.left, e.clientY-rect.top);
+    el = addElement(paletteDrag.type, world.x-shape.w/2, world.y-shape.h/2);
+    // Only auto-connect on an actual drag-drop next to something — a plain
+    // palette click has no "next to" to reason about.
+    if(paletteDrag.moved){ tryAutoConnect(el); renderCanvas(); renderInspector(); scheduleSave(); }
+  } else if(!paletteDrag.moved){
+    var cx = rect.width/2, cy = rect.height/2;
+    var world2 = screenToWorld(cx,cy);
+    el = addElement(paletteDrag.type, world2.x-shape.w/2, world2.y-shape.h/2);
+  }
+  paletteDrag = null;
+}
+
+/* ============================== persistence ============================== */
+var LOCAL_KEY = 'showcase:vsm_werkstatt_store_v1';
+function loadLocalStore(){
+  try{ var raw = JSON.parse(localStorage.getItem(LOCAL_KEY)); return raw && raw.diagrams ? raw : {diagrams:{}}; }
+  catch(e){ return {diagrams:{}}; }
+}
+function saveLocalStore(store){ try{ localStorage.setItem(LOCAL_KEY, JSON.stringify(store)); }catch(e){} }
+
+function starterDiagramPayload(){
+  var now = new Date().toISOString();
+  var els = [
+    {id:'e_lief', type:'customer_supplier', x:40, y:70, w:124, h:104, data:{role:'Lieferant', name:'Lieferant GmbH', bedarf:''}},
+    {id:'e_kunde', type:'customer_supplier', x:1180, y:70, w:124, h:104, data:{role:'Kunde', name:'Kunde AG', bedarf:'2.000 Stk/Monat'}},
+    {id:'e_pps', type:'production_control', x:610, y:36, w:196, h:92, data:{name:'Produktionssteuerung (PPS)'}},
+    {id:'e_inv1', type:'inventory', x:224, y:104, w:90, h:90, data:{label:'Bestand', menge:'3 Tage'}},
+    {id:'e_p1', type:'process', x:380, y:250, w:160, h:90, data:{title:'Stanzen'}},
+    {id:'e_d1', type:'databox', x:380, y:350, w:172, h:130, data:{title:'Stanzen', ct:'12', co:'900', verf:'92', schichten:'2', ausschuss:'1.5'}},
+    {id:'e_op1', type:'operator', x:420, y:170, w:82, h:92, data:{anzahl:'2', label:'Bediener'}},
+    {id:'e_inv2', type:'inventory', x:576, y:264, w:90, h:90, data:{label:'Bestand', menge:'1,5 Tage'}},
+    {id:'e_p2', type:'process', x:700, y:250, w:160, h:90, data:{title:'Schweißen'}},
+    {id:'e_d2', type:'databox', x:700, y:350, w:172, h:130, data:{title:'Schweißen', ct:'18', co:'600', verf:'88', schichten:'2', ausschuss:'2.0'}},
+    {id:'e_inv3', type:'inventory', x:900, y:264, w:90, h:90, data:{label:'Bestand', menge:'2 Tage'}},
+    {id:'e_note', type:'text', x:40, y:500, w:400, h:88, data:{text:'Willkommen! Diese Beispiel-Elemente lassen sich frei verschieben, bearbeiten oder löschen — neue Symbole links aus der Werkzeugleiste ziehen.'}}
+  ];
+  var conns = [
+    {id:'c1', type:'push', fromId:'e_lief', toId:'e_inv1', label:''},
+    {id:'c2', type:'material', fromId:'e_inv1', toId:'e_p1', label:''},
+    {id:'c3', type:'push', fromId:'e_p1', toId:'e_inv2', label:''},
+    {id:'c4', type:'material', fromId:'e_inv2', toId:'e_p2', label:''},
+    {id:'c5', type:'push', fromId:'e_p2', toId:'e_inv3', label:''},
+    {id:'c6', type:'material', fromId:'e_inv3', toId:'e_kunde', label:''},
+    {id:'c7', type:'info_manual', fromId:'e_kunde', toId:'e_pps', label:'Bestellung'},
+    {id:'c8', type:'info_electronic', fromId:'e_pps', toId:'e_lief', label:'Abruf'},
+    {id:'c9', type:'info_electronic', fromId:'e_pps', toId:'e_p1', label:'Planung'},
+    {id:'c10', type:'info_electronic', fromId:'e_pps', toId:'e_p2', label:'Planung'}
+  ];
+  return {name:'Wertstrom (Beispiel)', elements:els, connections:conns, createdAt:now, updatedAt:now};
+}
+
+async function listDiagrams(){
+  if(storageMode==='db'){
+    var snap = await dbApi.collection('diagrams').orderBy('updatedAt','desc').limit(50).get();
+    return snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
+  }
+  var s = loadLocalStore();
+  return Object.keys(s.diagrams).map(function(id){ return s.diagrams[id]; })
+    .sort(function(a,b){ return (b.updatedAt||'').localeCompare(a.updatedAt||''); });
+}
+async function getDiagram(id){
+  if(storageMode==='db'){
+    var snap = await dbApi.doc('diagrams/'+id).get();
+    return snap.exists ? Object.assign({id:id}, snap.data()) : null;
+  }
+  var s = loadLocalStore();
+  return s.diagrams[id] || null;
+}
+async function createDiagram(data){
+  var now = new Date().toISOString();
+  var payload = Object.assign({name:'Neues Diagramm', elements:[], connections:[], createdAt:now, updatedAt:now}, data);
+  if(storageMode==='db'){
+    var ref = await dbApi.collection('diagrams').add(payload);
+    return Object.assign({id:ref.id}, payload);
+  }
+  var s = loadLocalStore();
+  var id = uid('d');
+  s.diagrams[id] = Object.assign({id:id}, payload);
+  saveLocalStore(s);
+  return s.diagrams[id];
+}
+async function saveDiagram(id, data){
+  var payload = Object.assign({}, data, {updatedAt:new Date().toISOString()});
+  if(storageMode==='db'){
+    await dbApi.doc('diagrams/'+id).set(payload);
+    return;
+  }
+  var s = loadLocalStore();
+  s.diagrams[id] = Object.assign({id:id}, s.diagrams[id]||{}, payload);
+  saveLocalStore(s);
+}
+async function deleteDiagramById(id){
+  if(storageMode==='db'){ await dbApi.doc('diagrams/'+id).delete(); return; }
+  var s = loadLocalStore();
+  delete s.diagrams[id];
+  saveLocalStore(s);
+}
+
+function loadDiagramIntoState(diagram){
+  state.elements = (diagram.elements||[]).map(function(e){ return Object.assign({}, e, {data:Object.assign({}, e.data)}); });
+  // Defensive normalization: background containers (frames, pools) always
+  // render first/behind, regardless of how they were ordered in storage.
+  state.elements.sort(function(a,b){ return (BACKGROUND_TYPES[a.type]?0:1) - (BACKGROUND_TYPES[b.type]?0:1); });
+  var validIds = {}; state.elements.forEach(function(e){ validIds[e.id]=true; });
+  state.connections = (diagram.connections||[]).filter(function(c){ return validIds[c.fromId] && validIds[c.toId]; })
+    .map(function(c){ return Object.assign({}, c); });
+  state.name = diagram.name || 'Unbenannt';
+  clearSelection();
+}
+function setSaveStatus(kind){
+  var el = document.getElementById('saveStatus');
+  el.classList.remove('saving','error');
+  if(kind==='pending'){ el.textContent='Speichert…'; el.classList.add('saving'); }
+  else if(kind==='saved'){ var t=new Date(); el.textContent='Gespeichert '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'); }
+  else if(kind==='error'){ el.textContent='Fehler beim Speichern'; el.classList.add('error'); }
+  else { el.textContent=''; }
+}
+function scheduleSave(){
+  setSaveStatus('pending');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(doSave, 700);
+}
+async function doSave(){
+  if(!currentDiagramId) return;
+  try{
+    await saveDiagram(currentDiagramId, {name:state.name, elements:state.elements, connections:state.connections});
+    setSaveStatus('saved');
+  }catch(err){ setSaveStatus('error'); }
+}
+function updateStorageBadge(){
+  var badge = document.getElementById('storageBadge');
+  badge.classList.toggle('local', storageMode!=='db');
+  badge.querySelector('.storage-text').textContent = storageMode==='db' ? 'Cloud gespeichert' : 'Lokal im Browser';
+}
+
+/* Apply an already-fetched/created diagram object as the active document. */
+async function applyDiagramToState(d){
+  currentDiagramId = d.id;
+  try{ localStorage.setItem('showcase:vsm_last_diagram_id', currentDiagramId); }catch(err){}
+  loadDiagramIntoState(d);
+  nameInput.value = state.name;
+  fitToContent();
+  renderCanvas(); renderInspector();
+  setSaveStatus('saved');
+  // Undo history belongs to one diagram's edit session, not across a switch.
+  resetUndoHistory();
+}
+/* Save the current document, then switch to another existing diagram by id.
+ * Used by the diagrams modal and by "Prozess-Kachel" links in a Firmenübersicht. */
+async function switchToDiagram(id){
+  if(id===currentDiagramId) return true;
+  await doSave();
+  var d = await getDiagram(id);
+  if(!d) return false;
+  await applyDiagramToState(d);
+  return true;
+}
+/* Keep a light cache of {id,name} for every stored diagram, used to populate
+ * the "Verweis auf Diagramm" picker on a Firmenübersicht tile without
+ * blocking the (synchronous) inspector render on a network round-trip. */
+async function refreshKnownDiagrams(){
+  try{
+    var list = await listDiagrams();
+    knownDiagrams = list.map(function(d){ return {id:d.id, name:d.name}; });
+  }catch(err){ /* keep previous cache on failure */ }
+  // Patch the link picker's options in place rather than calling
+  // renderInspector() — that would re-enter this same function for an
+  // overview_tile selection and spin forever.
+  var linkSel = document.getElementById('f-link');
+  if(!linkSel || selection.kind!=='elements' || selection.ids.length!==1) return;
+  var el = getElement(selection.ids[0]);
+  if(!el || el.type!=='overview_tile') return;
+  var cur = el.data.linkedDiagramId;
+  linkSel.innerHTML = '<option value="">— kein Verweis —</option>'+knownDiagrams.map(function(kd){
+    return '<option value="'+esc(kd.id)+'"'+(kd.id===cur?' selected':'')+'>'+esc(kd.name||'Unbenannt')+'</option>';
+  }).join('');
+}
+
+/* ============================== diagram name / new / list ============================== */
+var nameInput = document.getElementById('diagramNameInput');
+nameInput.onfocus = function(){ pushUndo(); };
+nameInput.oninput = function(){ state.name = nameInput.value; scheduleSave(); };
+
+document.getElementById('btnNew').onclick = async function(){
+  await doSave();
+  var d = await createDiagram({});
+  await applyDiagramToState(d);
+};
+
+document.getElementById('btnExport').onclick = async function(){
+  var statusEl = document.getElementById('saveStatus');
+  var svgString = buildExportSvg();
+  var filename = (state.name||'wertstrom').replace(/[^a-zA-Z0-9\-_ ]/g,'').trim().replace(/\s+/g,'-') || 'wertstrom';
+
+  // Inside the hosted Artifact viewer, window.claude always exists (even if a
+  // given capability resolves null) — use its mediated save-dialog there.
+  // Opened as a plain downloaded/forwarded file, window.claude does not
+  // exist at all and the page runs unsandboxed, so a normal browser
+  // download works and is the only option.
+  if(typeof window.claude !== 'undefined'){
+    var downloads = null;
+    try{ downloads = await claude.use('downloads'); }catch(err){ downloads = null; }
+    if(!downloads){
+      var prev = statusEl.textContent;
+      statusEl.textContent = 'Export hier nicht verfügbar';
+      setTimeout(function(){ statusEl.textContent = prev; }, 2600);
+      return;
+    }
+    try{ await downloads.save({filename: filename+'.svg', data: svgString}); }
+    catch(err){ /* declined or unavailable — no further action needed */ }
+    return;
+  }
+  try{
+    var blob = new Blob([svgString], {type:'image/svg+xml'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename+'.svg';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }catch(err){ /* nothing sensible to do if the browser blocks it */ }
+};
+
+/* Print / "Save as PDF": rather than bundling a PDF-generation library, this
+ * opens the same export SVG in a fresh tab sized for print and triggers the
+ * browser's own print dialog — every browser's dialog can save to PDF, so
+ * this needs no dependency and works fully offline. */
+document.getElementById('btnPrint').onclick = function(){
+  var svgString = buildExportSvg();
+  var w;
+  try{ w = window.open('', '_blank'); }catch(err){ w = null; }
+  if(!w){
+    var statusEl = document.getElementById('saveStatus');
+    var prev = statusEl.textContent;
+    statusEl.textContent = 'Popup blockiert – bitte erlauben';
+    setTimeout(function(){ statusEl.textContent = prev; }, 3200);
+    return;
+  }
+  w.document.write(
+    '<!doctype html><title>'+esc(state.name||'Wertstrom')+'</title>'+
+    '<style>@page{size:A4 landscape; margin:10mm;} html,body{margin:0;padding:0;background:#fff;}'+
+    'svg{display:block; width:100%; height:auto;}'+
+    '.print-hint{font-family:sans-serif; font-size:12px; color:#5c6b7a; text-align:center; padding:10px;}'+
+    '@media print{.print-hint{display:none;}}</style>'+
+    '<div class="print-hint">Druckdialog öffnet sich automatisch — als Ziel "Als PDF speichern" wählen. Falls nicht: Strg/Cmd+P.</div>'+
+    svgString+
+    '<script>window.onload=function(){ setTimeout(function(){ window.print(); }, 200); };<\/script>'
+  );
+  w.document.close();
+};
+
+var EXPORT_STYLE = ''+
+  '.shape-fill{fill:#ffffff;} .shape-stroke{stroke:#1b2430;fill:none;} .shape-title{fill:#1b2430;font-size:12.5px;font-weight:600;font-family:"IBM Plex Sans",sans-serif;}'+
+  '.shape-sub{fill:#5c6b7a;font-size:10.5px;font-family:"IBM Plex Sans",sans-serif;} .shape-mono{fill:#1b2430;font-family:"IBM Plex Mono",monospace;font-size:11px;}'+
+  '.shape-muted-mono{fill:#5c6b7a;font-family:"IBM Plex Mono",monospace;font-size:10px;} .shape-databox-head{fill:#e9edf2;} .shape-control-head{fill:#fbe6dd;}'+
+  '.shape-control-head-text{fill:#d9531e;font-size:9.5px;font-weight:700;letter-spacing:.5px;font-family:"IBM Plex Sans",sans-serif;} .shape-kaizen-fill{fill:#fbe6dd;stroke:#d9531e;}'+
+  '.shape-dashed{stroke:#aab6c3;fill:none;stroke-dasharray:5 4;} .shape-note-fill{fill:#f5f7f9;}'+
+  '.shape-frame-fill{fill:#f5f7f9;opacity:.55;} .shape-frame-stroke{stroke:#aab6c3;stroke-dasharray:7 5;}'+
+  '.status-green{fill:#2f8f5b;} .status-amber{fill:#d99a1f;} .status-red{fill:#c0392b;} .status-grey{fill:#aab6c3;}'+
+  '.conn{fill:none;} .conn-material{stroke:#1b2430;stroke-width:2.75;} .conn-push{stroke:#d9531e;stroke-width:7;stroke-dasharray:12 7;}'+
+  '.conn-pull{stroke:#2f8f5b;stroke-width:2.5;stroke-dasharray:1 7;stroke-linecap:round;} .conn-fifo{stroke:#1b2430;stroke-width:2;stroke-dasharray:15 4 2 4;}'+
+  '.conn-info_manual{stroke:#2f6fb0;stroke-width:1.5;} .conn-info_electronic{stroke:#2f6fb0;stroke-width:1.5;stroke-dasharray:7 5;}'+
+  '.conn-kanban_signal{stroke:#7c4dbd;stroke-width:2.25;stroke-dasharray:1 6;stroke-linecap:round;}'+
+  '.conn-bpmn_sequence{stroke:#1b2430;stroke-width:2.25;} .conn-bpmn_message{stroke:#5c6b7a;stroke-width:1.5;stroke-dasharray:4 4;} .conn-relation{stroke:#5c6b7a;stroke-width:2;stroke-dasharray:8 4;}'+
+  '.conn-label-bg{fill:#ffffff;opacity:.92;} .conn-label{fill:#5c6b7a;font-size:10px;font-weight:500;font-family:"IBM Plex Sans",sans-serif;}'+
+  '.marker-material{fill:#1b2430;} .marker-push{fill:#d9531e;} .marker-fifo{fill:#1b2430;} .marker-info{fill:#2f6fb0;} .marker-kanban{fill:#7c4dbd;} .marker-pull{stroke:#2f8f5b;fill:#ffffff;}'+
+  '.marker-relation{fill:#5c6b7a;} .marker-message-start{fill:#ffffff;stroke:#5c6b7a;stroke-width:1.4;}';
+
+function buildExportSvg(){
+  var minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  state.elements.forEach(function(e){ minX=Math.min(minX,e.x); minY=Math.min(minY,e.y); maxX=Math.max(maxX,e.x+e.w); maxY=Math.max(maxY,e.y+e.h); });
+  if(!isFinite(minX)){ minX=0; minY=0; maxX=600; maxY=400; }
+  var margin=40, w=(maxX-minX)+margin*2, h=(maxY-minY)+margin*2;
+  var defs = document.getElementById('canvasSvg').querySelector('defs').outerHTML.replace(/<pattern[\s\S]*?<\/pattern>/,'');
+  var body = '<g transform="translate('+(margin-minX)+','+(margin-minY)+')">'+
+    backgroundLayer.innerHTML+
+    connectionsLayer.innerHTML.replace(/class="conn-halo"[^>]*><\/path>/g,'').replace(/<rect class="waypoint-handle"[^>]*><\/rect>/g,'')+
+    elementsLayer.innerHTML+
+    '</g>';
+  return '<?xml version="1.0" encoding="UTF-8"?>\n'+
+    '<svg xmlns="http://www.w3.org/2000/svg" width="'+Math.round(w)+'" height="'+Math.round(h)+'" viewBox="0 0 '+Math.round(w)+' '+Math.round(h)+'">'+
+    '<style>'+EXPORT_STYLE+'</style>'+defs+
+    '<rect x="0" y="0" width="'+Math.round(w)+'" height="'+Math.round(h)+'" fill="#ffffff"></rect>'+
+    body+'</svg>';
+}
+
+/* ============================== BPMN 2.0 XML export/import ============================== */
+// Only the symbols on the BPMN tab have a standard BPMN 2.0 counterpart —
+// VSM/overview symbols simply have no equivalent in the notation and are
+// left out of the exported file.
+var BPMN_TAG = {
+  bpmn_start:'startEvent', bpmn_intermediate:'intermediateThrowEvent', bpmn_end:'endEvent',
+  bpmn_task:'task', bpmn_subprocess:'subProcess',
+  bpmn_gateway_exclusive:'exclusiveGateway', bpmn_gateway_parallel:'parallelGateway', bpmn_gateway_inclusive:'inclusiveGateway',
+  bpmn_data_object:'dataObjectReference', bpmn_data_store:'dataStoreReference'
+};
+var BPMN_TAG_REVERSE = {
+  startEvent:'bpmn_start',
+  intermediateThrowEvent:'bpmn_intermediate', intermediateCatchEvent:'bpmn_intermediate', boundaryEvent:'bpmn_intermediate',
+  endEvent:'bpmn_end',
+  task:'bpmn_task', userTask:'bpmn_task', serviceTask:'bpmn_task', manualTask:'bpmn_task',
+  scriptTask:'bpmn_task', businessRuleTask:'bpmn_task', sendTask:'bpmn_task', receiveTask:'bpmn_task', callActivity:'bpmn_task',
+  subProcess:'bpmn_subprocess', transaction:'bpmn_subprocess', adHocSubProcess:'bpmn_subprocess',
+  exclusiveGateway:'bpmn_gateway_exclusive',
+  parallelGateway:'bpmn_gateway_parallel',
+  inclusiveGateway:'bpmn_gateway_inclusive', eventBasedGateway:'bpmn_gateway_inclusive', complexGateway:'bpmn_gateway_inclusive',
+  dataObjectReference:'bpmn_data_object',
+  dataStoreReference:'bpmn_data_store'
+  // Bare dataObject/dataStore definitions (no "Reference" suffix) are
+  // deliberately not mapped here: they're the abstract backing definition,
+  // never carry their own DI shape, and a valid file always also has a
+  // *Reference element pointing at them — importing both would create two
+  // circles for what is visually one data symbol.
+};
+function bpmnLabelOf(el){
+  return (el.type==='bpmn_task' || el.type==='bpmn_subprocess') ? (el.data.title||'') : (el.data.label||'');
+}
+function buildBpmnXml(){
+  var nodes = state.elements.filter(function(e){ return !!BPMN_TAG[e.type]; });
+  if(!nodes.length) return null;
+  var pools = state.elements.filter(function(e){ return e.type==='bpmn_pool'; });
+  var seqFlows = state.connections.filter(function(c){ return c.type==='bpmn_sequence' && getElement(c.fromId) && getElement(c.toId); });
+  var msgFlows = state.connections.filter(function(c){ return c.type==='bpmn_message' && getElement(c.fromId) && getElement(c.toId); });
+  var usePools = pools.length>0;
+
+  function poolOf(node){
+    var cx=node.x+node.w/2, cy=node.y+node.h/2;
+    for(var i=0;i<pools.length;i++){
+      var p = pools[i];
+      if(cx>=p.x && cx<=p.x+p.w && cy>=p.y && cy<=p.y+p.h) return p;
+    }
+    return null;
+  }
+  var groups = {}, nodeGroupKey = {};
+  nodes.forEach(function(n){
+    var p = usePools ? poolOf(n) : null;
+    var key = p ? p.id : '__none__';
+    (groups[key] = groups[key]||[]).push(n);
+    nodeGroupKey[n.id] = key;
+  });
+  function processIdFor(key){ return 'Process_'+(key==='__none__'?'main':key); }
+  function participantIdFor(key){ return 'Participant_'+(key==='__none__'?'main':key); }
+
+  function nodeXml(n){
+    var tag = BPMN_TAG[n.type];
+    var nameAttr = ' name="'+esc(bpmnLabelOf(n))+'"';
+    if(n.type==='bpmn_data_object'){
+      return '<bpmn:dataObject id="'+n.id+'_do"/><bpmn:dataObjectReference id="'+n.id+'"'+nameAttr+' dataObjectRef="'+n.id+'_do"/>';
+    }
+    return '<bpmn:'+tag+' id="'+n.id+'"'+nameAttr+'/>';
+  }
+  function shapeXml(n){
+    var extra = n.type==='bpmn_subprocess' ? ' isExpanded="false"' : '';
+    return '<bpmndi:BPMNShape id="'+n.id+'_di" bpmnElement="'+n.id+'"'+extra+'><dc:Bounds x="'+Math.round(n.x)+'" y="'+Math.round(n.y)+'" width="'+Math.round(n.w)+'" height="'+Math.round(n.h)+'"/></bpmndi:BPMNShape>';
+  }
+  function edgeXml(f){
+    var from = getElement(f.fromId), to = getElement(f.toId);
+    var fc = {x:from.x+from.w/2, y:from.y+from.h/2}, tc = {x:to.x+to.w/2, y:to.y+to.h/2};
+    var s = rectBorderPoint(fc.x,fc.y,from.w,from.h,tc.x,tc.y);
+    var e = rectBorderPoint(tc.x,tc.y,to.w,to.h,fc.x,fc.y);
+    return '<bpmndi:BPMNEdge id="'+f.id+'_di" bpmnElement="'+f.id+'"><di:waypoint x="'+Math.round(s.x)+'" y="'+Math.round(s.y)+'"/><di:waypoint x="'+Math.round(e.x)+'" y="'+Math.round(e.y)+'"/></bpmndi:BPMNEdge>';
+  }
+
+  var processBlocks = [], participants = [], shapes = [], edges = [];
+  Object.keys(groups).forEach(function(key){
+    var groupNodes = groups[key];
+    var groupIds = {}; groupNodes.forEach(function(n){ groupIds[n.id]=true; });
+    var pid = processIdFor(key);
+    var body = groupNodes.map(nodeXml).join('');
+    var flowsHere = seqFlows.filter(function(f){ return groupIds[f.fromId] && groupIds[f.toId]; });
+    var flowXml = flowsHere.map(function(f){
+      return '<bpmn:sequenceFlow id="'+f.id+'" sourceRef="'+f.fromId+'" targetRef="'+f.toId+'"'+(f.label?' name="'+esc(f.label)+'"':'')+'/>';
+    }).join('');
+    processBlocks.push('<bpmn:process id="'+pid+'" isExecutable="false">'+body+flowXml+'</bpmn:process>');
+    if(usePools){
+      var poolEl = key==='__none__' ? null : pools.filter(function(p){ return p.id===key; })[0];
+      var pname = poolEl ? (poolEl.data.label||'Pool') : 'Nicht zugeordnet';
+      participants.push('<bpmn:participant id="'+participantIdFor(key)+'" name="'+esc(pname)+'" processRef="'+pid+'"/>');
+      if(poolEl) shapes.push('<bpmndi:BPMNShape id="'+participantIdFor(key)+'_di" bpmnElement="'+participantIdFor(key)+'" isHorizontal="true"><dc:Bounds x="'+Math.round(poolEl.x)+'" y="'+Math.round(poolEl.y)+'" width="'+Math.round(poolEl.w)+'" height="'+Math.round(poolEl.h)+'"/></bpmndi:BPMNShape>');
+    }
+    groupNodes.forEach(function(n){ shapes.push(shapeXml(n)); });
+  });
+  seqFlows.forEach(function(f){
+    if(nodeGroupKey[f.fromId]!==undefined && nodeGroupKey[f.fromId]===nodeGroupKey[f.toId]) edges.push(edgeXml(f));
+  });
+  msgFlows.forEach(function(f){ edges.push(edgeXml(f)); });
+
+  var needsCollaboration = usePools || msgFlows.length>0;
+  var xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+  xml += '<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://wertstrom-werkstatt/bpmn">';
+  if(needsCollaboration){
+    xml += '<bpmn:collaboration id="Collaboration_1">'+participants.join('');
+    msgFlows.forEach(function(f){
+      xml += '<bpmn:messageFlow id="'+f.id+'" sourceRef="'+f.fromId+'" targetRef="'+f.toId+'"'+(f.label?' name="'+esc(f.label)+'"':'')+'/>';
+    });
+    xml += '</bpmn:collaboration>';
+  }
+  xml += processBlocks.join('');
+  var planeRef = needsCollaboration ? 'Collaboration_1' : processIdFor(Object.keys(groups)[0]);
+  xml += '<bpmndi:BPMNDiagram id="BPMNDiagram_1"><bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="'+planeRef+'">'+shapes.join('')+edges.join('')+'</bpmndi:BPMNPlane></bpmndi:BPMNDiagram>';
+  xml += '</bpmn:definitions>';
+  return xml;
+}
+
+function bpmnLocalName(el){ return el.localName || el.nodeName.split(':').pop(); }
+function bpmnAllByLocalName(root, name){
+  var out = [], all = root.getElementsByTagName('*');
+  for(var i=0;i<all.length;i++){ if(bpmnLocalName(all[i])===name) out.push(all[i]); }
+  return out;
+}
+function parseBpmnXml(text){
+  var doc;
+  try{ doc = new DOMParser().parseFromString(text, 'application/xml'); }
+  catch(err){ return null; }
+  if(!doc || doc.getElementsByTagName('parsererror').length) return null;
+
+  var runPrefix = uid('imp');
+  var idMap = {};
+  function mapId(origId){
+    if(!origId) return null;
+    if(!idMap[origId]) idMap[origId] = runPrefix+'_'+origId.replace(/[^a-zA-Z0-9_-]/g,'');
+    return idMap[origId];
+  }
+
+  var elements = [], elementsById = {};
+  Object.keys(BPMN_TAG_REVERSE).forEach(function(tag){
+    bpmnAllByLocalName(doc, tag).forEach(function(node){
+      var origId = node.getAttribute('id');
+      if(!origId) return;
+      var newId = mapId(origId);
+      if(elementsById[newId]) return;
+      var type = BPMN_TAG_REVERSE[tag];
+      var shape = SHAPES[type];
+      var name = node.getAttribute('name') || '';
+      var data = Object.assign({}, shape.defaultData);
+      if(type==='bpmn_task' || type==='bpmn_subprocess') data.title = name || shape.defaultData.title;
+      else data.label = name || shape.defaultData.label;
+      var el = {id:newId, type:type, x:0, y:0, w:shape.w, h:shape.h, data:data};
+      elements.push(el); elementsById[newId] = el;
+    });
+  });
+
+  var connections = [];
+  bpmnAllByLocalName(doc,'sequenceFlow').forEach(function(f){
+    var fromId = idMap[f.getAttribute('sourceRef')], toId = idMap[f.getAttribute('targetRef')];
+    if(!fromId || !toId || !elementsById[fromId] || !elementsById[toId]) return;
+    connections.push({id:uid('c'), type:'bpmn_sequence', fromId:fromId, toId:toId, label:f.getAttribute('name')||''});
+  });
+  bpmnAllByLocalName(doc,'messageFlow').forEach(function(f){
+    var fromId = idMap[f.getAttribute('sourceRef')], toId = idMap[f.getAttribute('targetRef')];
+    if(!fromId || !toId || !elementsById[fromId] || !elementsById[toId]) return;
+    connections.push({id:uid('c'), type:'bpmn_message', fromId:fromId, toId:toId, label:f.getAttribute('name')||''});
+  });
+
+  bpmnAllByLocalName(doc,'participant').forEach(function(p){
+    var origId = p.getAttribute('id');
+    if(!origId) return;
+    var newId = mapId(origId);
+    if(elementsById[newId]) return;
+    var poolShape = SHAPES.bpmn_pool;
+    var data = Object.assign({}, poolShape.defaultData, {label: p.getAttribute('name')||poolShape.defaultData.label});
+    var el = {id:newId, type:'bpmn_pool', x:0, y:0, w:poolShape.w, h:poolShape.h, data:data};
+    elements.push(el); elementsById[newId] = el;
+  });
+
+  var placed = {};
+  bpmnAllByLocalName(doc,'BPMNShape').forEach(function(s){
+    var newId = idMap[s.getAttribute('bpmnElement')];
+    if(!newId || !elementsById[newId]) return;
+    var bounds = bpmnAllByLocalName(s,'Bounds');
+    if(!bounds.length) return;
+    var b = bounds[0], el = elementsById[newId];
+    el.x = parseFloat(b.getAttribute('x'))||0;
+    el.y = parseFloat(b.getAttribute('y'))||0;
+    var w = parseFloat(b.getAttribute('width')), h = parseFloat(b.getAttribute('height'));
+    if(w>0) el.w = w;
+    if(h>0) el.h = h;
+    placed[newId] = true;
+  });
+  // Anything with no DI position (rare — some minimal exports omit it) gets
+  // auto-arranged in a simple grid instead of stacking at the origin.
+  var col=0, row=0;
+  elements.forEach(function(el){
+    if(placed[el.id]) return;
+    el.x = 40 + col*220; el.y = 40 + row*160;
+    col++; if(col>=5){ col=0; row++; }
+  });
+
+  if(!elements.length) return null;
+  // Background containers (imported pools) render behind everything else.
+  elements.sort(function(a,b){ return (BACKGROUND_TYPES[a.type]?0:1) - (BACKGROUND_TYPES[b.type]?0:1); });
+  return {elements:elements, connections:connections};
+}
+
+document.getElementById('btnBpmnImport').onclick = function(){ document.getElementById('bpmnFileInput').click(); };
+document.getElementById('bpmnFileInput').onchange = function(e){
+  var file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if(!file) return;
+  var statusEl = document.getElementById('saveStatus');
+  var reader = new FileReader();
+  reader.onload = function(){
+    var result = null;
+    try{ result = parseBpmnXml(String(reader.result)); }catch(err){ result = null; }
+    if(!result){
+      var prev = statusEl.textContent;
+      statusEl.textContent = 'BPMN-Datei konnte nicht gelesen werden';
+      setTimeout(function(){ statusEl.textContent = prev; }, 3000);
+      return;
+    }
+    pushUndo();
+    state.elements = state.elements.concat(result.elements);
+    state.connections = state.connections.concat(result.connections);
+    clearSelection();
+    fitToContent(); renderCanvas(); renderInspector(); scheduleSave();
+    // Same safety net as the initial page load: a fitToContent() called
+    // right after other layout-affecting work (e.g. a "Neu" switch a
+    // moment earlier) can occasionally measure a stale canvas size.
+    setTimeout(function(){ if(!userAdjustedView) fitToContent(); }, 150);
+    var prev2 = statusEl.textContent;
+    statusEl.textContent = result.elements.length+' BPMN-Element(e) importiert';
+    setTimeout(function(){ statusEl.textContent = prev2; }, 3000);
+  };
+  reader.onerror = function(){
+    var prev = statusEl.textContent;
+    statusEl.textContent = 'Datei konnte nicht gelesen werden';
+    setTimeout(function(){ statusEl.textContent = prev; }, 3000);
+  };
+  reader.readAsText(file);
+};
+
+document.getElementById('btnBpmnExport').onclick = async function(){
+  var statusEl = document.getElementById('saveStatus');
+  var xml = buildBpmnXml();
+  if(!xml){
+    var prev = statusEl.textContent;
+    statusEl.textContent = 'Keine BPMN-Elemente in diesem Diagramm';
+    setTimeout(function(){ statusEl.textContent = prev; }, 2800);
+    return;
+  }
+  var filename = (state.name||'prozess').replace(/[^a-zA-Z0-9\-_ ]/g,'').trim().replace(/\s+/g,'-') || 'prozess';
+
+  if(typeof window.claude !== 'undefined'){
+    // The hosted viewer's downloads capability only allows a fixed set of
+    // extensions and ".bpmn"/".xml" aren't in it — save as .txt (same XML
+    // content) and tell the user to rename it if their BPMN tool insists.
+    var downloads = null;
+    try{ downloads = await claude.use('downloads'); }catch(err){ downloads = null; }
+    if(!downloads){
+      var prev1 = statusEl.textContent;
+      statusEl.textContent = 'Export hier nicht verfügbar';
+      setTimeout(function(){ statusEl.textContent = prev1; }, 2600);
+      return;
+    }
+    try{
+      await downloads.save({filename: filename+'.bpmn.txt', data: xml});
+      var prev2 = statusEl.textContent;
+      statusEl.textContent = 'Als .txt gespeichert – Endung ggf. in .bpmn ändern';
+      setTimeout(function(){ statusEl.textContent = prev2; }, 3800);
+    }catch(err){ /* declined or unavailable */ }
+    return;
+  }
+  try{
+    var blob = new Blob([xml], {type:'application/xml'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename+'.bpmn';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }catch(err){ /* nothing sensible to do if the browser blocks it */ }
+};
+
+/* ---- diagrams modal ---- */
+var modalOverlay = document.getElementById('modalOverlay');
+var modalBody = document.getElementById('modalBody');
+document.getElementById('btnDiagrams').onclick = openDiagramsModal;
+document.getElementById('modalClose').onclick = function(){ modalOverlay.hidden = true; };
+modalOverlay.addEventListener('click', function(e){ if(e.target===modalOverlay) modalOverlay.hidden = true; });
+document.getElementById('modalNewDiagram').onclick = async function(){
+  await doSave();
+  var d = await createDiagram({});
+  await applyDiagramToState(d);
+  openDiagramsModal();
+};
+
+async function openDiagramsModal(){
+  document.getElementById('modalTitle').textContent = 'Diagramme';
+  document.getElementById('modalFoot').style.display = '';
+  modalOverlay.hidden = false;
+  modalBody.innerHTML = '<div class="empty-note">Lade Diagramme…</div>';
+  var list = [];
+  try{ list = await listDiagrams(); }catch(err){ list = []; }
+  if(!list.length){ modalBody.innerHTML = '<div class="empty-note">Noch keine Diagramme vorhanden.</div>'; return; }
+  modalBody.innerHTML = list.map(function(d){
+    var updated = d.updatedAt ? new Date(d.updatedAt) : null;
+    var metaStr = updated ? updated.toLocaleDateString('de-DE')+' '+String(updated.getHours()).padStart(2,'0')+':'+String(updated.getMinutes()).padStart(2,'0') : '';
+    var count = (d.elements||[]).length;
+    var isCurrent = d.id===currentDiagramId;
+    return '<div class="diagram-row" data-id="'+d.id+'">'+
+      '<input type="text" value="'+esc(d.name||'Unbenannt')+'" data-role="rename"'+(isCurrent?' style="font-weight:700"':'')+'>'+
+      '<span class="meta">'+count+' Symbole · '+metaStr+'</span>'+
+      '<span class="row-actions">'+
+        '<button class="btn small'+(isCurrent?' primary':'')+'" data-act="open">'+(isCurrent?'Aktiv':'Öffnen')+'</button>'+
+        '<button class="btn small ghost" data-act="dup">⧉</button>'+
+        '<button class="btn small ghost" data-act="del">🗑</button>'+
+      '</span></div>';
+  }).join('');
+  modalBody.querySelectorAll('.diagram-row').forEach(function(row){
+    var id = row.getAttribute('data-id');
+    var renameInput = row.querySelector('[data-role="rename"]');
+    renameInput.onchange = async function(){
+      var newName = renameInput.value || 'Unbenannt';
+      if(id===currentDiagramId){ state.name=newName; nameInput.value=newName; scheduleSave(); }
+      else { await saveDiagram(id, {name:newName}); }
+    };
+    row.querySelector('[data-act="open"]').onclick = async function(){
+      var ok = await switchToDiagram(id);
+      if(ok) modalOverlay.hidden = true;
+    };
+    row.querySelector('[data-act="dup"]').onclick = async function(){
+      var d = await getDiagram(id);
+      if(!d) return;
+      var copy = await createDiagram({name:(d.name||'Unbenannt')+' (Kopie)', elements:d.elements||[], connections:d.connections||[]});
+      openDiagramsModal();
+    };
+    var delBtn = row.querySelector('[data-act="del"]');
+    delBtn.onclick = function(){
+      if(delBtn.dataset.confirm==='1'){
+        deleteDiagramById(id).then(async function(){
+          if(id===currentDiagramId){
+            var list2 = await listDiagrams();
+            var next = list2[0];
+            if(!next) next = await createDiagram({});
+            await applyDiagramToState(next);
+          }
+          openDiagramsModal();
+        });
+      } else {
+        delBtn.dataset.confirm = '1';
+        delBtn.textContent = 'Sicher?';
+        delBtn.classList.add('danger');
+        setTimeout(function(){ delBtn.dataset.confirm=''; delBtn.textContent='🗑'; delBtn.classList.remove('danger'); }, 2800);
+      }
+    };
+  });
+}
+
+/* ============================== init ============================== */
+async function initApp(){
+  buildToolbox();
+  renderInspector();
+  updateViewportTransform();
+
+  try{
+    dbApi = await Promise.race([
+      claude.use('db'),
+      new Promise(function(res){ setTimeout(function(){ res(null); }, 10500); })
+    ]);
+  }catch(err){ dbApi = null; }
+  storageMode = dbApi ? 'db' : 'local';
+  updateStorageBadge();
+
+  var lastId = null;
+  try{ lastId = localStorage.getItem('showcase:vsm_last_diagram_id'); }catch(err){ lastId = null; }
+  var diagram = null;
+  if(lastId){ try{ diagram = await getDiagram(lastId); }catch(err){ diagram = null; } }
+  if(!diagram){
+    var list = [];
+    try{ list = await listDiagrams(); }catch(err){ list = []; }
+    if(list.length) diagram = list[0];
+  }
+  if(!diagram){
+    try{ diagram = await createDiagram(starterDiagramPayload()); }
+    catch(err){ diagram = Object.assign({id:uid('d')}, starterDiagramPayload()); }
+  }
+  await applyDiagramToState(diagram);
+  refreshKnownDiagrams();
+
+  // The hosting panel can still be settling its final size right after load
+  // (fonts, iframe resize messages, ...) — re-fit a couple of times shortly
+  // after first paint so the canvas isn't left mis-scaled. Any manual pan/
+  // zoom by the user cancels this safety net.
+  [120, 400, 900].forEach(function(delay){
+    setTimeout(function(){ if(!userAdjustedView) fitToContent(); }, delay);
+  });
+}
+initApp();
+
+window.addEventListener('resize', function(){ if(!userAdjustedView) fitToContent(); });
+
+})();
+</script>

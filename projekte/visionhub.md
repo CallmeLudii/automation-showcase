@@ -10,7 +10,9 @@
 
 Eine Projektidee ist nur dann vorführbar, wenn ihre Voraussetzungen sichtbar und geklärt sind. VisionHub behandelt diese Abhängigkeiten als Teil der Planung.
 
-## Vorführung
+## Öffentliche Funktionsprobe
+
+Der ursprüngliche Datenbestand enthält interne Planung. Die veröffentlichte Vorführung zeigt das Prinzip anhand eines neutralen Projekts.
 
 Prüfe zwei Abhängigkeiten eines Vorhabens und leite den nächsten Schritt ab.
 
@@ -19,7 +21,7 @@ Prüfe zwei Abhängigkeiten eines Vorhabens und leite den nächsten Schritt ab.
 
 **Erwartung.** Erst wenn beide Voraussetzungen erfüllt sind, kann die Vorführung geplant werden.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/visionhub.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/visionhub.html#demo)
 
 ## Rahmen und Ausbau
 

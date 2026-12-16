@@ -10,7 +10,11 @@
 
 Offene Angebote gehen nach dem Versand leicht unter. Der Tracker priorisiert fiktive Angebote anhand von Status und Alter.
 
-## Vorführung
+## Original-Demo
+
+Original-Tabellen für Anfragen, Nachfassen und Preisübersicht mit neutralen Einträgen. Einen fiktiven Antrag erfassen und den Status in der Angebotsliste ändern. [Original im Browser öffnen](https://callmeludii.github.io/automation-showcase/originale/mueller-angebots-tracker/index.html)
+
+## Vereinfachte Funktionsprobe
 
 Entscheide anhand des Alters und Status, wann ein fiktives Angebot Aufmerksamkeit braucht.
 
@@ -19,7 +23,7 @@ Entscheide anhand des Alters und Status, wann ein fiktives Angebot Aufmerksamkei
 
 **Erwartung.** Ein offenes Angebot ist ab Tag 14 zum Nachfassen fällig. Ein angenommenes Angebot wird als abgeschlossen angezeigt.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/mueller-angebots-tracker.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/mueller-angebots-tracker.html#demo)
 
 ## Rahmen und Ausbau
 

@@ -10,7 +10,11 @@
 
 In Prozessworkshops gehen Übergaben leicht zwischen Zuständigkeiten verloren. Die Werkstatt macht Entscheidungen und Rückwege als lesbare Prozessskizze sichtbar.
 
-## Vorführung
+## Original-Demo
+
+Original-Zeichenfläche für Wertstrom und BPMN sowie Bearbeitung von Symbolen und Verbindungen. Ein Diagramm anlegen, zwei Symbole platzieren und verbinden. [Original im Browser öffnen](https://callmeludii.github.io/automation-showcase/originale/wertstrom-werkstatt-bpmn/index.html)
+
+## Vereinfachte Funktionsprobe
 
 Entwirf den Ablauf eines einfachen Prozesses mit einem Rückfragepfad.
 
@@ -19,7 +23,7 @@ Entwirf den Ablauf eines einfachen Prozesses mit einem Rückfragepfad.
 
 **Erwartung.** Das Ergebnis ist eine Ablaufskizze. Die Vorführung enthält keinen vollständigen BPMN-Editor.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/wertstrom-werkstatt-bpmn.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/wertstrom-werkstatt-bpmn.html#demo)
 
 ## Rahmen und Ausbau
 

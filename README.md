@@ -6,6 +6,15 @@
 
 Ich baue Prototypen für Dokumente, Produktinhalte, Fristen und Entscheidungsgrundlagen. Ich dokumentiere Eingaben, fachliche Entscheidungen, Ergebnisse und Grenzen der Tests.
 
+## Finde den passenden Einstieg
+
+| Bereich | Was du dort ansehen kannst |
+| --- | --- |
+| [Fallstudie Bergshop](https://callmeludii.github.io/automation-showcase/bergshop/) | Projekt, Testdaten und die Schritte von Produktdaten bis Freigabe. |
+| [Originale Tool-Demos](https://callmeludii.github.io/automation-showcase/werkzeuge.html#originale) | Geprüfte und bereinigte Oberflächen aus den eigenen Werkzeugen. |
+| [Weitere Funktionsproben](https://callmeludii.github.io/automation-showcase/werkzeuge.html#funktionsproben) | Einzelne Abläufe als vereinfachte Vorführung, getrennt von den Originalen. |
+| [3D-Galerie](https://callmeludii.github.io/automation-showcase/galerie/) | Öffentliche interaktive Studien. |
+
 ## Einstieg über Bergshop
 
 Die [Bergshop-Fallstudie](projekte/bergshop.md) zeigt eine Content-Strecke mit Freigabe und Produktchat. Im dokumentierten Test liefen **30 von 30 Produkten** erfolgreich durch die drei Pipeline-Workflows. Der Median betrug **92 Sekunden pro Produkt**.
@@ -24,8 +33,8 @@ Die [Bergshop-Fallstudie](projekte/bergshop.md) zeigt eine Content-Strecke mit F
 
 ## Direkt lokal nutzen
 
-ZIP entpacken und [index.html](https://callmeludii.github.io/automation-showcase/) öffnen. Die HTML-Dateien, Bilder und Skripte bleiben in derselben Ordnerstruktur. Die Projektlinks öffnen die ausführlichen Fallstudien, und die Demo-Links führen direkt zur veröffentlichten Website.
+ZIP entpacken und [index.html](https://callmeludii.github.io/automation-showcase/index.html) öffnen. Die HTML-Dateien, Bilder und Skripte bleiben in derselben Ordnerstruktur. GitHub zeigt die Markdown-Seiten direkt an. Die HTML-Seiten laufen lokal und nach Aktivierung von GitHub Pages im Browser.
 
 ## Umfang der Veröffentlichung
 
-Die Vorführungen nutzen eigens erstellte Beispiele mit erfundenen Daten. Diese Fassung enthält Fallstudien, Grafiken und eigenständige Browservorschauen. Die vollständigen Anwendungen, Workflow-Exporte und privaten Betriebsunterlagen bleiben im internen Projektbestand.
+Die Vorführungen nutzen eigens erstellte Beispiele mit erfundenen Daten. Diese Fassung enthält Fallstudien, Grafiken und bereinigte Original-Frontends sowie eigenständige Funktionsproben. Vollständige Projektkopien, Workflow-Exporte und private Betriebsdaten liegen im internen Projektbestand.

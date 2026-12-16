@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; media-src blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projekt-Planer</title>
+<style>
+:root{--u:clamp(12px,1.05vw,16px);--bg:#f4f6fb;--card:#fff;--ink:#1c1f33;--mute:#6b7190;--line:#e3e6f2;--vio:#6d3fd6;--gold:#d9a21b;--ok:#18a06a;--warn:#e69a0c;--bad:#d9433f;--blue:#2f7bf0}
+*{box-sizing:border-box}
+body{margin:0;font:var(--u)/1.45 "Segoe UI",system-ui,sans-serif;background:radial-gradient(1200px 500px at 85% -10%,#e7defc 0,transparent 60%),var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.8);align-items:center;padding:calc(var(--u)*1) calc(var(--u)*1.6);position:sticky;top:0;background:rgba(244,246,251,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:5}
+h1{font-size:calc(var(--u)*1.35);margin:0;letter-spacing:.3px}
+h1 span{color:var(--vio)}
+select,input,textarea,button{font:inherit;color:inherit}
+select,input,textarea{border:1px solid var(--line);border-radius:10px;padding:.4em .6em;background:#fff;max-width:100%}
+textarea{width:100%;min-height:5em}
+button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:.4em .8em;cursor:pointer}
+button:hover{border-color:var(--vio);color:var(--vio)}
+button.pri{background:linear-gradient(135deg,var(--vio),#8a5cf0);color:#fff;border:0}
+button.pri:hover{color:#fff;filter:brightness(1.08)}
+.sp{flex:1}
+nav{display:flex;gap:.3em}
+nav button.on{background:var(--vio);color:#fff;border-color:var(--vio)}
+main{padding:calc(var(--u)*1.2) calc(var(--u)*1.6);max-width:1500px;margin:auto}
+.top{display:grid;grid-template-columns:auto 1fr 1fr;gap:calc(var(--u)*1.2);margin-bottom:calc(var(--u)*1.2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:calc(var(--u)*1);box-shadow:0 4px 18px rgba(80,60,160,.06)}
+.ring{width:calc(var(--u)*8);height:calc(var(--u)*8);position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--u)*1.5)}
+.next{border-left:5px solid var(--gold)}
+.next small,.lbl{color:var(--mute);text-transform:uppercase;letter-spacing:.08em;font-size:.72em}
+.stats{display:flex;gap:.6em;flex-wrap:wrap;margin-top:.5em}
+.pill{padding:.15em .7em;border-radius:99px;font-size:.85em;background:#eef0fa}
+.s-offen{background:#eef0fa}.s-arbeit{background:#dbe9ff;color:#1b57b5}.s-blockiert{background:#fde0df;color:#a32420}.s-erledigt{background:#d8f3e6;color:#0d7a4d}
+.phase{margin-bottom:calc(var(--u)*1)}
+.phase>.hd{display:flex;align-items:center;gap:.8em;cursor:pointer}
+.phase h3{margin:0;font-size:1.1em}
+.bar{height:7px;background:#e9ecf7;border-radius:9px;flex:0 0 calc(var(--u)*9);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--vio),var(--gold))}
+.task{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:.7em;align-items:center;padding:.55em .3em;border-top:1px solid var(--line)}
+.task.done .t{text-decoration:line-through;color:var(--mute)}
+.task .t{font-weight:600}
+.task .m{font-size:.82em;color:var(--mute)}
+.task.over .due{color:var(--bad);font-weight:700}
+.chk{width:1.3em;height:1.3em;accent-color:var(--ok)}
+.detail{grid-column:1/-1;display:none;padding:.4em 0 .6em 2em}
+.task.open .detail{display:block}
+.detail label{display:block;font-size:.8em;color:var(--mute);margin-top:.4em}
+.kan{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*.8)}
+.col{background:#eceffa;border-radius:14px;padding:.6em;min-height:10em}
+.col h4{margin:.2em .3em .6em}
+.k{background:#fff;border:1px solid var(--line);border-radius:10px;padding:.5em .6em;margin-bottom:.5em;cursor:grab}
+table{width:100%;border-collapse:collapse}
+th,td{padding:.45em .5em;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:.92em}
+th{color:var(--mute);font-size:.75em;text-transform:uppercase;letter-spacing:.06em}
+td input,td select,td textarea{width:100%;min-height:0}
+td textarea{min-height:3.2em}
+.sc{display:inline-block;min-width:2.3em;text-align:center;border-radius:8px;padding:.1em .4em;font-weight:700;color:#fff}
+.g{background:var(--ok)}.y{background:var(--warn)}.r{background:var(--bad)}
+.matrix{display:grid;grid-template-columns:auto repeat(5,1fr);gap:3px;max-width:30em}
+.matrix div{aspect-ratio:1.3;border-radius:6px;display:grid;place-items:center;font-size:.8em;color:#fff;font-weight:700}
+.matrix .ax{background:none;color:var(--mute);aspect-ratio:auto;font-weight:400}
+.row{display:flex;gap:.6em;flex-wrap:wrap;align-items:center;margin:.5em 0}
+.link{display:inline-block;margin:.2em .4em .2em 0;padding:.3em .8em;border-radius:99px;background:#efe9fd;color:var(--vio);text-decoration:none}
+.hide{display:none!important}
+pre{background:#1c1f33;color:#d7dcff;padding:1em;border-radius:12px;overflow:auto;max-height:18em;font-size:.82em}
+@media(max-width:900px){.top{grid-template-columns:1fr}.kan{grid-template-columns:1fr 1fr}.task{grid-template-columns:auto 1fr auto}}
+@media print{header,.noprint{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Projekt<span>-Planer</span></h1>
+  <select id="projSel" title="Projekt wählen"></select>
+  <button id="newProj">+ Projekt</button>
+  <div class="sp"></div>
+  <nav id="nav">
+    <button data-v="plan" class="on">Plan</button>
+    <button data-v="board">Board</button>
+    <button data-v="risk">Risikoregister</button>
+    <button data-v="link">Verbindungen</button>
+  </nav>
+</header>
+<main>
+  <div class="top" id="top"></div>
+  <section id="v-plan"></section>
+  <section id="v-board" class="hide"></section>
+  <section id="v-risk" class="hide"></section>
+  <section id="v-link" class="hide"></section>
+</main>
+
+<script>
+/* ===== Daten ===== */
+const KEY='showcase:projektplaner.v1';
+const STAT=['offen','arbeit','blockiert','erledigt'];
+const STATN={offen:'Offen',arbeit:'In Arbeit',blockiert:'Blockiert',erledigt:'Erledigt'};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const T=(t,p={})=>Object.assign({id:uid(),t,status:'offen',owner:'',due:'',note:'',link:''},p);
+
+function demoTemplate(){
+  return {id:uid(), name:'Beispiel: Digitaler Posteingang', phases:[
+    {id:uid(),name:'Vorbereitung',tasks:[T('Ziel und Umfang festhalten',{status:'erledigt'}),T('Fiktive Testfälle bauen',{status:'arbeit'})]},
+    {id:uid(),name:'Pilot',tasks:[T('Ergebnisse mit Fachbereich prüfen'),T('Freigabekriterien bestätigen')]}
+  ],risks:[R('Unklare Zuständigkeit für Rückfragen','organisatorisch',3,4,'vermindern','Eine zuständige Rolle im Test festlegen','Projektleitung')],tools:[]};
+}
+function R(d,k,w,a,s,m,o,show='',folge=''){return {id:uid(),d,k,w,a,s,m,o,show,folge}}
+
+let S=load();
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.projects&&x.projects.length)return x}catch(e){}
+ const p=demoTemplate();return {cur:p.id,projects:[p]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(typeof fileH!=='undefined'&&fileH){fileH.createWritable().then(w=>w.write(JSON.stringify(S,null,2)).then(()=>w.close())).catch(()=>{})}}
+const P=()=>S.projects.find(p=>p.id===S.cur)||S.projects[0];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const all=()=>P().phases.flatMap(f=>f.tasks.map(t=>({...t,ph:f.name})));
+let view='plan',open=new Set(),collapsed=new Set(),FQ='',FS='',fileH=null;
+
+/* ===== Kopf ===== */
+function head(){
+ const sel=document.getElementById('projSel');
+ sel.innerHTML=S.projects.map(p=>`<option value="${p.id}" ${p.id===P().id?'selected':''}>${esc(p.name)}</option>`).join('');
+ const ts=all(),n=ts.length,d=ts.filter(t=>t.status==='erledigt').length,pc=n?Math.round(d/n*100):0;
+ const nxt=ts.find(t=>t.status==='arbeit')||ts.find(t=>t.status==='offen');
+ const c=2*Math.PI*34,off=c*(1-pc/100);
+ const today=new Date().toISOString().slice(0,10);
+ const over=ts.filter(t=>t.due&&t.due<today&&t.status!=='erledigt').length;
+ const cnt=s=>ts.filter(t=>t.status===s).length;
+ const top=[...P().risks].sort((a,b)=>b.w*b.a-a.w*a.a).slice(0,1)[0];
+ document.getElementById('top').innerHTML=`
+ <div class="card ring"><svg width="100%" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="none" stroke="#e9ecf7" stroke-width="8"/><circle cx="40" cy="40" r="34" fill="none" stroke="url(#g)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"/><defs><linearGradient id="g"><stop offset="0" stop-color="#6d3fd6"/><stop offset="1" stop-color="#d9a21b"/></linearGradient></defs></svg><b>${pc}%</b></div>
+ <div class="card next"><small>Hier stehst du: nächster Schritt</small>
+  <div style="font-size:1.25em;font-weight:700;margin:.2em 0">${nxt?esc(nxt.t):'Alles erledigt 🎉'}</div>
+  <div class="m" style="color:var(--mute)">${nxt?esc(nxt.ph):''}</div>
+  <div class="stats"><span class="pill s-offen">${cnt('offen')} offen</span><span class="pill s-arbeit">${cnt('arbeit')} in Arbeit</span><span class="pill s-blockiert">${cnt('blockiert')} blockiert</span><span class="pill s-erledigt">${cnt('erledigt')} erledigt</span>${over?`<span class="pill s-blockiert">${over} überfällig</span>`:''}</div></div>
+ <div class="card"><small class="lbl">Größtes Risiko</small>
+  ${top?`<div style="margin:.3em 0;font-weight:600">${esc(top.d)}</div><span class="sc ${cls(top.w*top.a)}">${top.w*top.a}</span> <span class="m">${esc(top.s)} · ${esc(top.o)}</span>`:'<div>Noch kein Risiko erfasst</div>'}
+  <div class="m" style="margin-top:.6em;color:var(--mute)">${P().risks.length} Risiken · ${P().risks.filter(r=>r.w*r.a>=12).length} rot</div></div>`;
+}
+const cls=s=>s>=12?'r':s>=5?'y':'g';
+
+/* ===== Plan ===== */
+function plan(){
+ const today=new Date().toISOString().slice(0,10);
+ const keep=t=>(!FQ||(t.t+' '+t.owner+' '+t.note).toLowerCase().includes(FQ.toLowerCase()))&&(!FS||(FS==='offenp'?t.status!=='erledigt':t.status===FS));
+ let h=`<div class="row noprint"><button class="pri" id="addPh">+ Phase</button><button id="expAll">Alle auf/zu</button><input id="fq" placeholder="Suchen (Enter)" value="${esc(FQ)}"><select id="fs"><option value="">Alle Status</option><option value="offenp" ${FS==='offenp'?'selected':''}>Noch zu tun</option>${STAT.map(s=>`<option value="${s}" ${FS===s?'selected':''}>${STATN[s]}</option>`).join('')}</select></div>`;
+ P().phases.forEach(f=>{
+  const d=f.tasks.filter(t=>t.status==='erledigt').length,pc=f.tasks.length?d/f.tasks.length*100:0;
+  h+=`<div class="card phase"><div class="hd" data-ph="${f.id}"><span>${collapsed.has(f.id)?'▸':'▾'}</span><h3>${esc(f.name)}</h3><div class="bar"><i style="width:${pc}%"></i></div><span class="m" style="color:var(--mute)">${d}/${f.tasks.length}</span><span class="sp"></span><button data-addt="${f.id}">+ Aufgabe</button><button data-delph="${f.id}" title="Phase löschen">✕</button></div>`;
+  if(!collapsed.has(f.id)) f.tasks.filter(keep).forEach(t=>{
+   const od=t.due&&t.due<today&&t.status!=='erledigt';
+   h+=`<div class="task ${t.status==='erledigt'?'done':''} ${od?'over':''} ${open.has(t.id)?'open':''}">
+    <input type="checkbox" class="chk" data-chk="${t.id}" ${t.status==='erledigt'?'checked':''}>
+    <div><div class="t" data-tog="${t.id}" style="cursor:pointer">${esc(t.t)}</div><div class="m">${t.owner?esc(t.owner)+' · ':''}${t.note?'📝 ':''}${t.link?'🔗 ':''}</div></div>
+    <span class="due m">${t.due?t.due:''}</span>
+    <select data-st="${t.id}" class="pill s-${t.status}">${STAT.map(s=>`<option value="${s}" ${s===t.status?'selected':''}>${STATN[s]}</option>`).join('')}</select>
+    <button data-del="${t.id}" title="Löschen">✕</button>
+    <div class="detail">
+      <label>Aufgabe</label><input data-f="t" data-id="${t.id}" value="${esc(t.t)}" style="width:100%">
+      <div class="row"><div><label>Verantwortlich</label><input data-f="owner" data-id="${t.id}" value="${esc(t.owner)}"></div><div><label>Fällig</label><input type="date" data-f="due" data-id="${t.id}" value="${t.due}"></div><div style="flex:1"><label>Link / Datei / Tool</label><input data-f="link" data-id="${t.id}" value="${esc(t.link)}" style="width:100%"></div>${t.link?`<a class="link" href="${esc(t.link)}" target="_blank" rel="noopener">öffnen</a>`:''}</div>
+      <label>Notiz</label><textarea data-f="note" data-id="${t.id}">${esc(t.note)}</textarea>
+    </div></div>`;
+  });
+  h+='</div>';
+ });
+ el('plan').innerHTML=h;
+}
+function findT(id){for(const f of P().phases){const t=f.tasks.find(x=>x.id===id);if(t)return t}}
+
+/* ===== Board ===== */
+function board(){
+ const ts=P().phases.flatMap(f=>f.tasks.map(t=>({t,ph:f.name})));
+ el('board').innerHTML='<div class="kan">'+STAT.map(s=>`<div class="col" data-drop="${s}"><h4>${STATN[s]} <span class="m" style="color:var(--mute)">${ts.filter(x=>x.t.status===s).length}</span></h4>${ts.filter(x=>x.t.status===s).map(x=>`<div class="k" draggable="true" data-drag="${x.t.id}"><b>${esc(x.t.t)}</b><div class="m" style="color:var(--mute)">${esc(x.ph)}${x.t.owner?' · '+esc(x.t.owner):''}</div></div>`).join('')}</div>`).join('')+'</div>';
+}
+
+/* ===== Risiko ===== */
+function risk(){
+ const rs=[...P().risks].sort((a,b)=>b.w*b.a-a.w*a.a);
+ const cells={};rs.forEach(r=>{(cells[r.w+'-'+r.a]=cells[r.w+'-'+r.a]||[]).push(r)});
+ let m='<div class="matrix"><div class="ax"></div>'+[1,2,3,4,5].map(a=>`<div class="ax">A${a}</div>`).join('');
+ for(let w=5;w>=1;w--){m+=`<div class="ax">W${w}</div>`;for(let a=1;a<=5;a++){const s=w*a,l=(cells[w+'-'+a]||[]).map(r=>'R'+(P().risks.indexOf(r)+1)).join(' ');m+=`<div class="${cls(s)}" style="opacity:${l?1:.35}">${l}</div>`}}
+ m+='</div>';
+ const opt=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
+ const cat=['organisatorisch','technisch','terminlich','Budget','Akzeptanz','Sicherheit'];
+ const str=['vermeiden','vermindern','übertragen','akzeptieren'];
+ el('risk').innerHTML=`<div class="card"><div class="row noprint"><button class="pri" id="addR">+ Risiko</button><button id="copyMd">Als Markdown kopieren</button><button id="report">Abgabe-Seite (HTML → PDF)</button><span class="m" style="color:var(--mute)">Score = Wahrscheinlichkeit × Auswirkung · rot ab 12, gelb ab 5 (an Vorlage anpassen)</span></div>
+ <div style="overflow:auto"><table><tr><th>ID</th><th style="width:28%">Beschreibung (Weil … droht …)</th><th>Kategorie</th><th>W</th><th>A</th><th>Score</th><th>Strategie</th><th style="width:20%">Gegenmaßnahme</th><th>Verantw.</th><th style="width:16%">Frühindikator</th><th></th></tr>
+ ${rs.map(r=>{const i=P().risks.indexOf(r)+1;return `<tr><td>R-${String(i).padStart(2,'0')}</td>
+ <td><textarea data-r="${r.id}" data-f="d">${esc(r.d)}</textarea></td>
+ <td><select data-r="${r.id}" data-f="k">${opt(cat,r.k)}</select></td>
+ <td><select data-r="${r.id}" data-f="w">${opt([1,2,3,4,5],r.w)}</select></td>
+ <td><select data-r="${r.id}" data-f="a">${opt([1,2,3,4,5],r.a)}</select></td>
+ <td><span class="sc ${cls(r.w*r.a)}">${r.w*r.a}</span></td>
+ <td><select data-r="${r.id}" data-f="s">${opt(str,r.s)}</select></td>
+ <td><textarea data-r="${r.id}" data-f="m">${esc(r.m)}</textarea></td>
+ <td><input data-r="${r.id}" data-f="o" value="${esc(r.o)}"></td>
+ <td><textarea data-r="${r.id}" data-f="show">${esc(r.show)}</textarea></td>
+ <td><button data-delr="${r.id}">✕</button></td></tr>`}).join('')}</table></div></div>
+ <div class="card" style="margin-top:1em"><small class="lbl">Top 3: was passiert, wenn niemand handelt?</small>
+ ${rs.slice(0,3).map((r,i)=>`<div style="margin:.8em 0;padding-left:.8em;border-left:4px solid var(--bad)"><b>${i+1}. R-${String(P().risks.indexOf(r)+1).padStart(2,'0')} (Score ${r.w*r.a})</b> ${esc(r.d)}
+ <label class="lbl" style="display:block;margin-top:.4em">Folge, wenn niemand handelt (3–4 Sätze)</label><textarea data-r="${r.id}" data-f="folge">${esc(r.folge)}</textarea>
+ <label class="lbl" style="display:block;margin-top:.4em">Frühindikator</label><textarea data-r="${r.id}" data-f="show" style="min-height:3em">${esc(r.show)}</textarea></div>`).join('')}</div>
+ <div class="card" style="margin-top:1em"><small class="lbl">Risikomatrix (W = Wahrscheinlichkeit, A = Auswirkung)</small><div style="margin-top:.6em">${m}</div></div>`;
+}
+function riskMd(){
+ const rs=[...P().risks].sort((a,b)=>b.w*b.a-a.w*a.a);
+ return '| ID | Beschreibung | Kategorie | W | A | Score | Strategie | Gegenmaßnahme | Verantwortlich | Frühindikator |\n|---|---|---|---|---|---|---|---|---|---|\n'+rs.map((r,i)=>`| R-${String(P().risks.indexOf(r)+1).padStart(2,'0')} | ${r.d} | ${r.k} | ${r.w} | ${r.a} | ${r.w*r.a} | ${r.s} | ${r.m} | ${r.o} | ${r.show} |`).join('\n');
+}
+
+/* ===== Verbindungen ===== */
+const KNOWN=[['Change Kompass','../change-kompass/Changekompass.html'],['KPI-Steckbriefe','../KPI-Steckbriefe.html'],['Reifegrad-Matrix','../Reifegrad_Matrix_interaktiv.html'],['Wertstrom / BPMN','../TOOL---Wertstrom--BPMN.html'],['Modell-Entscheider','../modell-entscheider.html'],['Angebots-Tracker','../Mueller-Angebots-Tracker.html']];
+function links(){
+ const p=P();p.tools=p.tools||[];
+ el('link').innerHTML=`<div class="card"><h3 style="margin-top:0">Andere Tools</h3><p class="m" style="color:var(--mute)">Ein Klick öffnet das Tool im neuen Tab. Eigene Verknüpfungen kannst du ergänzen. Pro Aufgabe lässt sich im Plan zusätzlich ein Link hinterlegen.</p>
+ <div>${KNOWN.map(k=>`<a class="link" target="_blank" href="${k[1]}">${k[0]}</a>`).join('')}${p.tools.map((k,i)=>`<a class="link" target="_blank" href="${esc(k[1])}">${esc(k[0])}</a><button data-deltool="${i}">✕</button>`).join('')}</div>
+ <div class="row"><input id="tn" placeholder="Name"><input id="tu" placeholder="Pfad oder URL" style="flex:1"><button id="addTool">Hinzufügen</button></div></div>
+ <div class="card" style="margin-top:1em"><h3 style="margin-top:0">Daten austauschen (JSON, CSV, Markdown)</h3>
+ <div class="row"><button class="pri" id="expJ">Projekt als JSON exportieren</button><button id="impJ">JSON importieren</button><button id="autoF" title="Speichert jede Änderung automatisch in eine Datei auf deinem PC">Auto-Sicherung in Datei</button><button id="expC">Aufgaben als CSV</button><button id="expM">Plan als Markdown</button><input type="file" id="file" accept=".json" class="hide"></div>
+ <p class="m" style="color:var(--mute)">Das JSON hat ein festes Format, das andere Tools lesen und schreiben können. Wer ein Tool dafür baut, braucht nur dieses Schema:</p>
+ <pre>{ "name": "...", "phases": [ { "name": "...", "tasks": [ { "t": "Titel", "status": "offen|arbeit|blockiert|erledigt", "owner": "", "due": "YYYY-MM-DD", "note": "", "link": "" } ] } ],
+  "risks": [ { "d": "Beschreibung", "k": "Kategorie", "w": 1-5, "a": 1-5, "s": "Strategie", "m": "Maßnahme", "o": "Verantwortlich", "show": "Frühindikator" } ] }</pre>
+ <p class="m" style="color:var(--mute)">Direkt aus der Seite oder einem anderen Tab im selben Browser nutzbar: <code>window.PlanerAPI.get()</code> liefert das Projekt, <code>window.PlanerAPI.addTask(phase, titel)</code> legt eine Aufgabe an, <code>window.PlanerAPI.addRisk({...})</code> ein Risiko. Per <code>postMessage</code> (Typ <code>planer:addTask</code>) geht das auch aus einem eingebetteten Tool.</p></div>
+ <div class="card" style="margin-top:1em"><h3 style="margin-top:0">Projekt</h3><div class="row"><input id="pn" value="${esc(p.name)}"><button id="ren">Umbenennen</button><button id="dupl">Duplizieren</button><button id="delP">Projekt löschen</button><button id="tpl">Beispielvorlage neu laden</button></div></div>`;
+}
+
+/* ===== Hilfen ===== */
+const el=n=>document.getElementById('v-'+n);
+function render(){head();if(view==='plan')plan();if(view==='board')board();if(view==='risk')risk();if(view==='link')links();
+ ['plan','board','risk','link'].forEach(n=>el(n).classList.toggle('hide',n!==view));
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));save()}
+function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
+function fixImport(p){p.id=uid();p.phases=(p.phases||[]).map(f=>({id:uid(),name:f.name||'Phase',tasks:(f.tasks||[]).map(t=>T(t.t||t.title||'Aufgabe',{status:STAT.includes(t.status)?t.status:'offen',owner:t.owner||'',due:t.due||'',note:t.note||'',link:t.link||''}))}));p.risks=(p.risks||[]).map(r=>({id:uid(),d:r.d||'',k:r.k||'organisatorisch',w:+r.w||1,a:+r.a||1,s:r.s||'vermindern',m:r.m||'',o:r.o||'',show:r.show||'',folge:r.folge||''}));p.tools=p.tools||[];return p}
+function md(){const p=P();return '# '+p.name+'\n\n'+p.phases.map(f=>'## '+f.name+'\n'+f.tasks.map(t=>`- [${t.status==='erledigt'?'x':' '}] ${t.t}${t.owner?' ('+t.owner+')':''}${t.due?' bis '+t.due:''}${t.status==='blockiert'?' ⚠ blockiert':''}`).join('\n')).join('\n\n')}
+
+/* ===== Ereignisse ===== */
+document.addEventListener('click',e=>{
+ const g=a=>e.target.closest('['+a+']'),id=x=>g(x)?.getAttribute(x);
+ if(e.target.closest('#nav button')){view=e.target.dataset.v;return render()}
+ if(g('data-tog')){const i=id('data-tog');open.has(i)?open.delete(i):open.add(i);return render()}
+ if(g('data-del')){const i=id('data-del');P().phases.forEach(f=>f.tasks=f.tasks.filter(t=>t.id!==i));return render()}
+ if(g('data-addt')){const f=P().phases.find(x=>x.id===id('data-addt')),n=prompt('Neue Aufgabe:');if(n){const t=T(n);f.tasks.push(t);open.add(t.id);render()}return}
+ if(g('data-delph')){if(confirm('Phase samt Aufgaben löschen?')){P().phases=P().phases.filter(f=>f.id!==id('data-delph'));render()}return}
+ if(g('data-ph')&&!e.target.closest('button')){const i=id('data-ph');collapsed.has(i)?collapsed.delete(i):collapsed.add(i);return render()}
+ if(e.target.id==='addPh'){const n=prompt('Name der Phase:');if(n){P().phases.push({id:uid(),name:n,tasks:[]});render()}}
+ if(e.target.id==='expAll'){collapsed.size?collapsed.clear():P().phases.forEach(f=>collapsed.add(f.id));render()}
+ if(e.target.id==='newProj'){const n=prompt('Projektname:');if(n){const p={id:uid(),name:n,phases:[{id:uid(),name:'1 Start',tasks:[]}],risks:[],tools:[]};S.projects.push(p);S.cur=p.id;render()}}
+ if(e.target.id==='addR'){P().risks.push(R('Weil …, droht …','organisatorisch',3,3,'vermindern','','')); render()}
+ if(g('data-delr')){P().risks=P().risks.filter(r=>r.id!==id('data-delr'));render()}
+ if(e.target.id==='copyMd'){navigator.clipboard?.writeText(riskMd());e.target.textContent='Kopiert ✓'}
+ if(e.target.id==='report'){const rs=[...P().risks].sort((a,b)=>b.w*b.a-a.w*a.a),n=r=>'R-'+String(P().risks.indexOf(r)+1).padStart(2,'0'),col=s=>s>=12?'#d9433f':s>=5?'#e69a0c':'#18a06a';
+  const h=`<!doctype html><html lang="de"><meta charset="utf-8"><title>Risikoregister ${esc(P().name)}</title><style>body{font:14px Segoe UI,sans-serif;margin:2em;color:#1c1f33}h1{color:#6d3fd6}table{border-collapse:collapse;width:100%;font-size:12px}td,th{border:1px solid #ddd;padding:6px;vertical-align:top;text-align:left}th{background:#f1ecfd}.s{color:#fff;font-weight:700;text-align:center}@media print{@page{size:A4 landscape;margin:12mm}}</style><h1>Risikoregister: ${esc(P().name)}</h1><p>Stand ${new Date().toLocaleDateString('de-DE')} · Score = Wahrscheinlichkeit × Auswirkung, absteigend sortiert</p><table><tr><th>ID</th><th>Beschreibung</th><th>Kategorie</th><th>W</th><th>A</th><th>Score</th><th>Strategie</th><th>Gegenmaßnahme</th><th>Verantwortlich</th></tr>${rs.map(r=>`<tr><td>${n(r)}</td><td>${esc(r.d)}</td><td>${esc(r.k)}</td><td>${r.w}</td><td>${r.a}</td><td class="s" style="background:${col(r.w*r.a)}">${r.w*r.a}</td><td>${esc(r.s)}</td><td>${esc(r.m)}</td><td>${esc(r.o)}</td></tr>`).join('')}</table><h2>Top 3 Risiken</h2>${rs.slice(0,3).map(r=>`<h3>${n(r)} (Score ${r.w*r.a})</h3><p><b>Risiko:</b> ${esc(r.d)}</p><p><b>Wenn niemand handelt:</b> ${esc(r.folge)}</p><p><b>Frühindikator:</b> ${esc(r.show)}</p>`).join('')}</html>`;
+  const w=window.open('','_blank');if(w){w.document.write(h);w.document.close()}else dl('Risikoregister.html',h,'text/html')}
+ if(e.target.id==='addTool'){const n=el('link').querySelector('#tn').value,u=el('link').querySelector('#tu').value;if(n&&u){P().tools.push([n,u]);render()}}
+ if(g('data-deltool')){P().tools.splice(+id('data-deltool'),1);render()}
+ if(e.target.id==='expJ')dl(P().name+'.json',JSON.stringify(P(),null,2),'application/json');
+ if(e.target.id==='autoF'){if(!window.showSaveFilePicker)return alert('Dieser Browser kann das nicht. Chrome oder Edge verwenden.');
+  showSaveFilePicker({suggestedName:'projektplaner-daten.json',types:[{description:'JSON',accept:{'application/json':['.json']}}]}).then(h=>{fileH=h;e.target.textContent='Verbunden: '+h.name+' ✓';save()}).catch(()=>{})}
+ if(e.target.id==='impJ')document.getElementById('file').click();
+ if(e.target.id==='expC')dl(P().name+'.csv','﻿Phase;Aufgabe;Status;Verantwortlich;Fällig;Notiz\n'+all().map(t=>[t.ph,t.t,STATN[t.status],t.owner,t.due,t.note].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv');
+ if(e.target.id==='expM')dl(P().name+'.md',md()+'\n\n## Risikoregister\n'+riskMd(),'text/markdown');
+ if(e.target.id==='ren'){P().name=el('link').querySelector('#pn').value;render()}
+ if(e.target.id==='dupl'){const c=fixImport(JSON.parse(JSON.stringify(P())));c.name+=' (Kopie)';S.projects.push(c);S.cur=c.id;render()}
+ if(e.target.id==='delP'){if(S.projects.length>1&&confirm('Projekt wirklich löschen?')){S.projects=S.projects.filter(p=>p.id!==S.cur);S.cur=S.projects[0].id;render()}else if(S.projects.length<2)alert('Das letzte Projekt bleibt bestehen.')}
+ if(e.target.id==='tpl'){if(confirm('Fügt die Beispielvorlage als neues Projekt hinzu.')){const p=demoTemplate();S.projects.push(p);S.cur=p.id;render()}}
+});
+document.addEventListener('change',e=>{
+ const d=e.target.dataset;
+ if(e.target.id==='fq'){FQ=e.target.value;return render()}
+ if(e.target.id==='fs'){FS=e.target.value;return render()}
+ if(e.target.id==='projSel'){S.cur=e.target.value;return render()}
+ if(d.chk){const t=findT(d.chk);t.status=e.target.checked?'erledigt':'offen';return render()}
+ if(d.st){findT(d.st).status=e.target.value;return render()}
+ if(d.f&&d.id){findT(d.id)[d.f]=e.target.value;return render()}
+ if(d.r){const r=P().risks.find(x=>x.id===d.r);r[d.f]=['w','a'].includes(d.f)?+e.target.value:e.target.value;return render()}
+ if(e.target.id==='file'){const f=e.target.files[0];if(!f)return;f.text().then(x=>{try{const p=fixImport(JSON.parse(x));S.projects.push(p);S.cur=p.id;render()}catch(err){alert('Datei nicht lesbar: '+err.message)}})}
+});
+/* Drag & Drop im Board */
+document.addEventListener('dragstart',e=>{const k=e.target.closest('[data-drag]');if(k)e.dataTransfer.setData('text/plain',k.dataset.drag)});
+document.addEventListener('dragover',e=>{if(e.target.closest('[data-drop]'))e.preventDefault()});
+document.addEventListener('drop',e=>{const c=e.target.closest('[data-drop]');if(!c)return;e.preventDefault();const t=findT(e.dataTransfer.getData('text/plain'));if(t){t.status=c.dataset.drop;render()}});
+
+/* ===== Schnittstelle für andere Tools ===== */
+window.PlanerAPI={
+ get:()=>JSON.parse(JSON.stringify(P())),
+ addTask(phase,titel,extra={}){let f=P().phases.find(x=>x.name===phase)||P().phases[0];f.tasks.push(T(titel,extra));render()},
+ addRisk(r){P().risks.push(Object.assign(R('','organisatorisch',3,3,'vermindern','',''),r));render()},
+ setStatus(titel,status){const t=all().map(x=>findT(x.id)).find(x=>x.t===titel);if(t&&STAT.includes(status)){t.status=status;render()}}
+};
+window.addEventListener('message',e=>{const m=e.data||{};
+ if(m.type==='planer:addTask')PlanerAPI.addTask(m.phase,m.title,m.extra);
+ if(m.type==='planer:addRisk')PlanerAPI.addRisk(m.risk);
+ if(m.type==='planer:get')e.source&&e.source.postMessage({type:'planer:data',data:PlanerAPI.get()},'*')});
+render();
+</script>
+</body>
+</html>

@@ -10,7 +10,9 @@
 
 Vor einem KI-Pilot brauchen Fachstellen eine nachvollziehbare Beschreibung von Zweck, Daten und Einfluss auf Entscheidungen.
 
-## Vorführung
+## Öffentliche Funktionsprobe
+
+Die interne Fassung enthält einen umfangreichen Fall- und Rechtskatalog. Öffentlich verfügbar ist eine vereinfachte Vorführung mit fiktivem Vorhaben.
 
 Sammle für ein fiktives Vorhaben offene Fragen für die zuständige Fachstelle.
 
@@ -19,7 +21,7 @@ Sammle für ein fiktives Vorhaben offene Fragen für die zuständige Fachstelle.
 
 **Erwartung.** Der Beispielbericht weist offene Prüffragen aus. Er enthält keine rechtliche Einstufung.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/ki-recht-radar.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/ki-recht-radar.html#demo)
 
 ## Rahmen und Ausbau
 

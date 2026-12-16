@@ -10,7 +10,11 @@
 
 Schutzmaßnahmen lassen sich nur nachverfolgen, wenn ihr Prüfstatus und ihre Wiedervorlage sichtbar sind.
 
-## Vorführung
+## Original-Demo
+
+Original-Ansichten für Maßnahmen, Prüftermine, Risikotabelle und Bericht. Eine Maßnahme auswählen und ihren Prüfstatus nachvollziehen. Nur mit fiktiven Angaben arbeiten. [Original im Browser öffnen](https://callmeludii.github.io/automation-showcase/originale/dsfa-betriebscheck/index.html)
+
+## Vereinfachte Funktionsprobe
 
 Verfolge eine Schutzmaßnahme und die Wiedervorlage in einem fiktiven Projekt.
 
@@ -19,7 +23,7 @@ Verfolge eine Schutzmaßnahme und die Wiedervorlage in einem fiktiven Projekt.
 
 **Erwartung.** Der abgelaufene Fall erscheint als offener Prüfpunkt. Die Freigabe bleibt eine Entscheidung der zuständigen Stelle.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/dsfa-betriebscheck.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/dsfa-betriebscheck.html#demo)
 
 ## Rahmen und Ausbau
 

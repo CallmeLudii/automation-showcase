@@ -10,7 +10,11 @@
 
 Die passende Change-Methode hängt vor allem davon ab, wo sich das Team gerade befindet. Das Werkzeug macht aus der Phase eine konkrete Workshop-Frage.
 
-## Vorführung
+## Original-Demo
+
+Original-Navigation durch die Change-Methoden und lokale Projektarbeit. Ein fiktives Projekt anlegen und eine Methode für die nächste Besprechung wählen. [Original im Browser öffnen](https://callmeludii.github.io/automation-showcase/originale/change-kompass/index.html)
+
+## Vereinfachte Funktionsprobe
 
 Wähle die Projektphase und erhalte eine passende Frage für den nächsten Workshop.
 
@@ -19,7 +23,7 @@ Wähle die Projektphase und erhalte eine passende Frage für den nächsten Works
 
 **Erwartung.** Die Ausgabe ändert sich von Stakeholder-Fragen über Feedback bis zur Kommunikation des neuen Ablaufs.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/change-kompass.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/change-kompass.html#demo)
 
 ## Rahmen und Ausbau
 

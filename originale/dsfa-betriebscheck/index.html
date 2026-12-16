@@ -1,0 +1,1833 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; media-src blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>DSFA-Betriebscheck</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --bg2: #f6f5f8;
+  --bg3: #ebe8f0;
+  --text: #1f1b27;
+  --text2: #5f5a6b;
+  --line: rgba(48, 32, 80, 0.13);
+  --accent: #564b6d;
+  --accent-mid: #6b5e86;
+  --accent-text: #564b6d;
+  --accent-soft: #ece8f3;
+  --on-accent: #ffffff;
+  --gold: #c9a227;
+  --gold-soft: #e3d084;
+  --rot: #b3261e;
+  --rot-bg: #fcebe9;
+  --ok: #1b6e43;
+  --ok-bg: #e4f4ec;
+  --warn: #564b6d;
+  --warn-bg: #ece8f3;
+  --shadow: 0 1px 2px rgba(31, 27, 39, 0.06), 0 8px 28px rgba(31, 27, 39, 0.07);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141218;
+    --bg2: #1c1922;
+    --bg3: #27232f;
+    --text: #f3f1f7;
+    --text2: #aaa5b8;
+    --line: rgba(255, 255, 255, 0.14);
+    --accent: #7b69a3;
+    --accent-mid: #66568b;
+    --accent-text: #b8a6dc;
+    --accent-soft: #2c2639;
+    --rot: #ff9a91;
+    --rot-bg: #3b1a18;
+    --ok: #74d8a4;
+    --ok-bg: #163527;
+    --warn: #b8a6dc;
+    --warn-bg: #2c2639;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 28px rgba(0, 0, 0, 0.35);
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 var(--font);
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--accent-text);
+  scrollbar-color: var(--accent-mid) transparent;
+}
+::selection { background: var(--accent); color: var(--on-accent); }
+:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 6px; }
+button { font: inherit; color: inherit; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: 16px; top: -64px; background: var(--accent); color: var(--on-accent); padding: 12px 16px; border-radius: 12px; z-index: 20; text-decoration: none; }
+.skip:focus { top: 12px; }
+svg.ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* Kopf: bleibt weiß, damit das Logo freistehend auf hellem Grund steht */
+.kopf { background: #ffffff; color: #1f1b27; }
+.kopf-in { max-width: 1280px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 8px 24px; flex-wrap: wrap; }
+.logo { height: 44px; width: auto; display: block; }
+.kopf h1 { margin: 0; font-size: 1.125rem; font-weight: 650; letter-spacing: -0.01em; color: #564b6d; }
+.beispiel { margin: 0 0 0 auto; font-size: 0.8125rem; color: #5f5a6b; }
+.band { height: 6px; background: linear-gradient(90deg, #564b6d 0%, #8972aa 45%, #c9a227 100%); }
+
+.wrap { max-width: 1280px; margin: 0 auto; padding: 24px 24px 64px; }
+
+/* Sprungleiste und Aktionen */
+.leiste { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin: -8px 0 8px; }
+.aktionen { display: flex; flex-wrap: wrap; gap: 8px; }
+.knopf.primaer { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.knopf.primaer:hover { background: var(--accent-mid); }
+.demo-hinweis { margin: 0 0 8px; padding: 8px 16px; border-radius: 12px; background: var(--warn-bg); color: var(--warn); font-weight: 600; font-size: 0.9375rem; }
+.sprung { display: flex; flex-wrap: wrap; gap: 0 24px; margin: 0; }
+.sprung a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--text2); text-decoration: none; font-size: 0.9375rem; font-weight: 600; border-radius: 8px; }
+.sprung a:hover { color: var(--accent-text); }
+.zaehl { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; line-height: 1.6; background: var(--rot-bg); color: var(--rot); }
+.zaehl.warn { background: var(--warn-bg); color: var(--warn); }
+
+/* Lage */
+.lage { background: var(--bg2); border-radius: 24px; padding: 24px 32px; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 24px 40px; align-items: center; }
+.lage-status { display: flex; align-items: center; gap: 12px; font-size: clamp(1.75rem, 2.8vw, 2.5rem); line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; margin: 0; }
+.lage-status svg.ic { width: 1em; height: 1em; stroke-width: 2; }
+.lage-status.gesperrt { color: var(--rot); }
+.lage-status.frei { color: var(--ok); }
+.lage-satz { margin: 8px 0 0; font-size: 1.0625rem; color: var(--text); }
+.lage-satz b { font-weight: 650; display: inline-block; }
+.lage-satz .rot-text { color: var(--rot); font-weight: 650; }
+.lage-klein { margin: 4px 0 0; font-size: 0.875rem; color: var(--text2); }
+.gates { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; }
+.gate { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; width: 100%; min-height: 56px; padding: 6px 12px; border: 0; background: transparent; border-radius: 12px; text-align: left; cursor: pointer; font-size: 0.9375rem; line-height: 1.3; transition: background-color 0.2s; }
+.gate:hover { background: var(--bg3); }
+.gate:active { transform: scale(0.98); }
+.gate .zustand { grid-row: 1 / span 2; color: var(--text); display: inline-flex; }
+.gate[data-ok="true"] .zustand { color: var(--ok); }
+.gate .text { grid-column: 2; font-weight: 600; }
+.gate .wort { grid-column: 2; font-size: 0.875rem; font-weight: 600; color: var(--text); }
+.gate[data-ok="true"] .wort { color: var(--ok); }
+.gate[data-grund="ueberfaellig"] .wort, .gate[data-grund="neubewertung"] .wort { color: var(--rot); }
+
+/* Arbeitsfläche */
+.arbeit { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(340px, 0.7fr); gap: 32px; margin-top: 32px; align-items: start; }
+.arbeit h2 { font-size: 1.25rem; letter-spacing: -0.02em; margin: 0; font-weight: 700; }
+.arbeit .hinweis { margin: 4px 0 12px; color: var(--text2); font-size: 0.9375rem; max-width: 62ch; }
+.mliste { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.zeile { border-bottom: 1px solid var(--line); scroll-margin-top: 16px; }
+.kopfzeile { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; padding: 8px 0; }
+.auf { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 48px; padding: 4px 8px 4px 0; border: 0; background: transparent; text-align: left; cursor: pointer; border-radius: 12px; }
+.idchip { min-width: 2.75rem; text-align: center; padding: 2px 8px; border-radius: 8px; background: var(--accent-soft); color: var(--accent-text); font-weight: 700; font-size: 0.875rem; }
+.titel { display: block; font-weight: 600; line-height: 1.3; }
+.meta { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: center; margin-top: 2px; font-size: 0.8125rem; color: var(--text2); }
+.auf .pfeil { color: var(--text2); transition: transform 0.3s var(--ease); }
+.zeile.offen .auf .pfeil { transform: rotate(90deg); }
+.badge { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 650; line-height: 1.6; }
+.badge.rot { background: var(--rot-bg); color: var(--rot); }
+.badge.ok { background: var(--ok-bg); color: var(--ok); }
+.badge.warn { background: var(--warn-bg); color: var(--warn); }
+
+.seg { display: inline-grid; grid-auto-flow: column; gap: 2px; padding: 3px; border-radius: 14px; background: var(--bg3); }
+.seg button { min-height: 44px; padding: 0 10px; border: 0; border-radius: 11px; background: transparent; color: var(--text2); font-size: 0.8125rem; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background-color 0.25s, color 0.25s, transform 0.12s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.seg button:hover { color: var(--text); }
+.seg button:active { transform: scale(0.97); }
+.seg button[aria-checked="true"][data-lv="0"] { background: var(--bg); color: var(--text); box-shadow: 0 1px 3px rgba(31, 27, 39, 0.15); }
+.seg button[aria-checked="true"][data-lv="1"] { background: var(--bg); color: var(--accent-text); box-shadow: inset 0 0 0 2px var(--accent-mid); }
+.seg button[aria-checked="true"][data-lv="2"] { background: var(--accent-mid); color: var(--on-accent); }
+.seg button[aria-checked="true"][data-lv="3"] { background: var(--accent); color: var(--on-accent); }
+.seg svg.ic { width: 16px; height: 16px; stroke-width: 2.25; }
+
+.detail { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s var(--ease); }
+.zeile.offen .detail { grid-template-rows: 1fr; }
+.detail > div { overflow: hidden; min-height: 0; }
+.detail-in { padding: 4px 0 20px 0; display: grid; gap: 12px; }
+.detail p { margin: 0; max-width: 70ch; }
+.detail .klein { font-size: 0.875rem; color: var(--text2); }
+.felder { display: grid; grid-template-columns: 1.1fr 0.7fr 1.4fr; gap: 12px; }
+.feld label { display: block; font-size: 0.8125rem; font-weight: 600; color: var(--text2); margin-bottom: 4px; }
+.feld input { width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 0.9375rem; accent-color: var(--accent); }
+.feld input:focus-visible { outline-offset: 0; border-color: var(--accent-text); }
+
+/* Restrisiko */
+.panel { background: var(--bg2); border-radius: 24px; padding: 24px; position: sticky; top: 16px; }
+.balken { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 2px; }
+.brow { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) 4.5rem; gap: 12px; align-items: center; width: 100%; min-height: 36px; padding: 2px 8px; margin: 0 -8px; border: 0; background: transparent; border-radius: 10px; cursor: pointer; text-align: left; font-size: 0.875rem; width: calc(100% + 16px); }
+.brow:hover { background: var(--bg3); }
+.brow .bid { font-weight: 700; color: var(--accent-text); }
+.spur { position: relative; height: 12px; border-radius: 999px; background: var(--bg3); overflow: hidden; }
+.brow:hover .spur { background: var(--bg); }
+.vorher, .fuell { position: absolute; inset: 0; border-radius: 999px; transform-origin: left center; }
+.vorher { background: var(--accent-text); opacity: 0.2; }
+.fuell { background: var(--accent-mid); transition: background-color 0.35s; }
+.fuell.rot { background: var(--rot); }
+.schwelle { position: absolute; top: -2px; bottom: -2px; width: 2px; left: 40%; background: var(--text); opacity: 0.55; border-radius: 1px; z-index: 2; }
+.bwert { text-align: right; font-weight: 650; white-space: nowrap; }
+.bwert.rot { color: var(--rot); }
+.bwert.ok { color: var(--ok); }
+.legende { margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.8125rem; color: var(--text2); }
+.legende span { display: inline-flex; align-items: center; gap: 6px; }
+.legende i { display: inline-block; width: 12px; height: 12px; border-radius: 999px; }
+.legende .l-rot { background: var(--rot); }
+.legende .l-ok { background: var(--accent-mid); }
+.legende .l-vor { background: var(--accent-text); opacity: 0.25; }
+.legende .l-sch { width: 2px; height: 14px; border-radius: 1px; background: var(--text); opacity: 0.55; }
+
+/* Prüftermine */
+.arbeit.zwei { margin-top: 48px; }
+.summe { margin: 0 0 12px; font-size: 1.0625rem; font-weight: 600; }
+.summe .rot-text { color: var(--rot); }
+.tliste { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.trow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 8px 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.trow .titel { font-weight: 600; }
+.trow .meta { margin-top: 2px; }
+.trow .wann { text-align: right; }
+.knopf { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: transparent; font-size: 0.875rem; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background-color 0.2s, transform 0.12s; }
+.knopf:hover { background: var(--bg2); }
+.knopf:active { transform: scale(0.97); }
+.badge.neutral { background: var(--bg3); color: var(--text2); }
+.klein { font-size: 0.875rem; color: var(--text2); margin: 12px 0 0; max-width: 70ch; }
+.trow .meta { font-size: 0.875rem; gap: 2px 0; }
+.trow .meta span + span::before { content: "·"; margin: 0 8px; color: var(--text2); }
+.trow .meta span:last-child { color: var(--text); font-weight: 600; }
+.lage-satz { text-wrap: balance; }
+.lage-satz .rot-text { display: block; }
+.zwei-felder { grid-template-columns: minmax(0, 1fr) !important; }
+.zwei-felder .feld input { width: 100%; }
+
+/* Neubewertung */
+.panel.statisch { position: static; }
+.ergebnis { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-radius: 16px; margin: 4px 0 8px; font-weight: 600; line-height: 1.35; }
+.ergebnis.kein { background: var(--ok-bg); color: var(--ok); }
+.ergebnis.noetig { background: var(--rot-bg); color: var(--rot); }
+.ergebnis.erledigt { background: var(--ok-bg); color: var(--ok); }
+.ergebnis svg.ic { margin-top: 2px; }
+.ausloeser { list-style: none; margin: 0 0 12px; padding: 0; }
+.ausloeser label { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: start; min-height: 44px; padding: 10px 8px; margin: 0 -8px; border-radius: 12px; cursor: pointer; font-size: 0.9375rem; }
+.ausloeser label:hover { background: var(--bg3); }
+.ausloeser input { width: 24px; height: 24px; margin: 0; accent-color: var(--accent); }
+.zwei-felder { grid-template-columns: 1fr 1.4fr; }
+
+/* Fristenrechner */
+.fristen { margin-top: 48px; background: var(--bg2); border-radius: 24px; padding: 24px 32px 20px; scroll-margin-top: 16px; }
+.fristen h2 { font-size: 1.25rem; letter-spacing: -0.02em; margin: 0 0 12px; font-weight: 700; }
+.fr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 48px; }
+.fr-block h3 { margin: 0; font-size: 1rem; font-weight: 650; }
+.fr-block .hinweis { margin: 4px 0 12px; font-size: 0.875rem; color: var(--text2); max-width: 56ch; }
+.feld-zeile { display: flex; gap: 8px; }
+.feld-zeile input { flex: 1; min-width: 0; }
+.fr-ergebnis { margin: 12px 0 0; font-size: 1.125rem; font-weight: 650; line-height: 1.35; min-height: 2.7em; }
+.fr-ergebnis small { display: block; font-size: 0.9375rem; font-weight: 600; }
+.fr-ergebnis.leer { color: var(--text2); font-weight: 500; font-size: 0.9375rem; }
+.fr-ergebnis .rot-text { color: var(--rot); }
+.fr-ergebnis .warn-text { color: var(--warn); }
+.fr-ergebnis .ok-text { color: var(--ok); }
+
+/* Bericht: am Bildschirm unsichtbar, nur im Druck */
+.bericht { display: none; }
+
+.fuss { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; font-size: 0.8125rem; color: var(--text2); }
+.fuss p { margin: 0; max-width: 78ch; }
+.fuss .reset { margin-left: auto; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: transparent; cursor: pointer; }
+.fuss .reset:hover { background: var(--bg2); }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 16px; align-items: center; padding: 8px 8px 8px 20px; background: var(--text); color: var(--bg); border-radius: 16px; box-shadow: var(--shadow); z-index: 30; }
+.toast[hidden] { display: none; }
+.toast button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--bg); color: var(--text); font-weight: 650; cursor: pointer; }
+
+noscript p { padding: 24px; }
+
+@media (max-width: 1040px) {
+  .arbeit { grid-template-columns: minmax(0, 1fr); }
+  .panel { position: static; }
+  .lage { grid-template-columns: minmax(0, 1fr); padding: 24px; }
+}
+@media (max-width: 760px) {
+  body { font-size: 15px; }
+  .wrap { padding: 16px 16px 48px; }
+  .kopf-in { padding: 12px 16px; }
+  .beispiel { margin-left: 0; flex-basis: 100%; }
+  .kopfzeile { grid-template-columns: minmax(0, 1fr); }
+  .seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .seg button { padding: 0 4px; font-size: 0.8125rem; white-space: normal; line-height: 1.15; text-align: center; }
+  .gates { grid-template-columns: minmax(0, 1fr); }
+  .felder, .zwei-felder { grid-template-columns: minmax(0, 1fr); }
+  .trow { grid-template-columns: auto minmax(0, 1fr); }
+  .trow .wann { grid-column: 2; text-align: left; }
+  .trow .knopf { grid-column: 2; justify-self: start; }
+  .sprung { gap: 0 16px; }
+  .lage { border-radius: 20px; padding: 20px; }
+  .panel { border-radius: 20px; padding: 20px 16px; }
+}
+@media (max-width: 760px) {
+  .fristen { padding: 20px 16px 16px; border-radius: 20px; }
+  .fr-grid { grid-template-columns: minmax(0, 1fr); }
+  .aktionen .knopf { flex: 1 1 auto; }
+}
+
+/* Druck: nur Kopf und Bericht */
+@media print {
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :root { --bg: #fff; --bg2: #f6f5f8; --bg3: #ebe8f0; --text: #1f1b27; --text2: #5f5a6b; --line: rgba(48, 32, 80, 0.25);
+    --accent-text: #564b6d; --rot: #b3261e; --rot-bg: #fcebe9; --ok: #1b6e43; --ok-bg: #e4f4ec; --warn: #564b6d; --warn-bg: #ece8f3; }
+  body { font-size: 9.5pt; line-height: 1.4; background: #fff; color: #1f1b27; }
+  .skip, .leiste, .demo-hinweis, .lage, .arbeit, .fristen, .fuss, .toast, noscript, .beispiel { display: none !important; }
+  .wrap { padding: 8px 0 0; max-width: none; }
+  .kopf-in { padding: 0 0 6px; }
+  .logo { height: 36px; }
+  .bericht { display: block; }
+  .bericht h2 { font-size: 16pt; margin: 8pt 0 2pt; letter-spacing: -0.02em; }
+  .bericht h3 { font-size: 11pt; margin: 14pt 0 4pt; break-after: avoid; }
+  .bericht p { margin: 2pt 0; }
+  .bericht .stand { color: #5f5a6b; font-size: 9pt; }
+  .bericht .status { font-size: 14pt; font-weight: 700; margin: 8pt 0 2pt; }
+  .bericht .status.gesperrt { color: var(--rot); }
+  .bericht .status.frei { color: var(--ok); }
+  .bericht table { width: 100%; border-collapse: collapse; font-size: 8.4pt; margin: 4pt 0; }
+  .bericht th, .bericht td { border: 0; border-bottom: 0.5pt solid rgba(48, 32, 80, 0.3); padding: 3pt 4pt; text-align: left; vertical-align: top; }
+  .bericht th { background: #f1eef6; font-weight: 650; }
+  .bericht tr { break-inside: avoid; }
+  .bericht .rot-text { color: var(--rot); font-weight: 650; }
+  .bericht .ok-text { color: var(--ok); font-weight: 650; }
+  .bericht .warn-text { color: var(--warn); font-weight: 650; }
+  .bericht ul { margin: 2pt 0 2pt 14pt; padding: 0; }
+  .bericht .hinweise { margin-top: 12pt; font-size: 8.4pt; color: #5f5a6b; }
+  .bericht .unterschriften { display: grid; grid-template-columns: 1fr 1fr; gap: 32pt; margin-top: 28pt; break-inside: avoid; }
+  .bericht .unterschriften div { border-top: 0.75pt solid #1f1b27; padding-top: 3pt; font-size: 8.4pt; color: #5f5a6b; }
+}
+
+/* Große Bildschirme: proportional vergrößern statt eine schmale Spalte in leerem Raum */
+@media (min-width: 1800px) { html { zoom: 1.25; } }
+@media (min-width: 2400px) { html { zoom: 1.6; } }
+@media print { html { zoom: 1; } }
+/* Berührung: Balkenzeilen auf Klickziel 44 Pixel */
+@media (pointer: coarse) { .brow { min-height: 44px; } }
+@media (min-width: 761px) { .fr-block .hinweis { min-height: 4.4em; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+@media (prefers-contrast: more) {
+  :root { --line: rgba(0, 0, 0, 0.45); }
+  .seg button[aria-checked="true"] { outline: 2px solid currentColor; }
+}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#arbeit">Zum Inhalt</a>
+<header class="kopf">
+  <div class="kopf-in">
+    
+    <h1>DSFA-Betriebscheck</h1>
+    <p class="beispiel" id="beispiel"></p>
+  </div>
+</header>
+<div class="band" aria-hidden="true"></div>
+
+<main class="wrap">
+  <noscript><p>Für den Betriebscheck wird JavaScript gebraucht. Bitte im Browser aktivieren.</p></noscript>
+  <p class="demo-hinweis" id="demo-hinweis" hidden>Demo-Daten zur Ansicht. Sie werden nicht gespeichert.</p>
+  <div class="leiste">
+    <nav class="sprung" aria-label="Abschnitte">
+      <a href="#arbeit">Maßnahmen</a>
+      <a href="#termine-s">Prüftermine <span class="zaehl" id="nav-termine" hidden></span></a>
+      <a href="#neu-s">Neubewertung <span class="zaehl" id="nav-neu" hidden></span></a>
+      <a href="#fristen-s">Fristen</a>
+    </nav>
+    <div class="aktionen">
+      <button type="button" class="knopf" id="akt-speichern">Stand speichern</button>
+      <button type="button" class="knopf" id="akt-laden">Stand laden</button>
+      <button type="button" class="knopf primaer" id="akt-bericht">Bericht als PDF</button>
+      <input type="file" id="datei" accept="application/json,.json" hidden>
+    </div>
+  </div>
+
+  <section class="lage" aria-labelledby="lage-h">
+    <h2 id="lage-h" class="sr-only">Lage</h2>
+    <div>
+      <p class="lage-status" id="lage-status" role="status"></p>
+      <p class="lage-satz" id="lage-satz"></p>
+      <p class="lage-klein" id="lage-klein"></p>
+    </div>
+    <ul class="gates" id="gates" aria-label="Go-Live-Punkte"></ul>
+  </section>
+
+  <div class="arbeit" id="arbeit">
+    <section aria-labelledby="mass-h">
+      <h2 id="mass-h">Maßnahmen</h2>
+      <p class="hinweis">Setze den Stand je Maßnahme. Ein Risiko sinkt erst, wenn seine Maßnahme <strong>getestet</strong> ist und ihre Wiederholungsprüfung nicht überfällig ist. „Umgesetzt“ reicht dafür nicht.</p>
+      <ol class="mliste" id="mliste"></ol>
+    </section>
+
+    <section class="panel" id="restrisiko" aria-labelledby="rest-h" tabindex="-1">
+      <h2 id="rest-h">Restrisiko live</h2>
+      <p class="hinweis">Der Balken zeigt den heute wirksamen Wert. Der helle Teil dahinter ist der Wert vor der Maßnahme.</p>
+      <ul class="balken" id="balken"></ul>
+      <p class="legende" id="legende"></p>
+    </section>
+  </div>
+
+  <div class="arbeit zwei">
+    <section id="termine-s" aria-labelledby="term-h">
+      <h2 id="term-h">Prüftermine</h2>
+      <p class="hinweis">Ein Termin läuft, sobald eine Maßnahme umgesetzt ist. Das Datum der letzten Prüfung trägst du bei der Maßnahme ein oder mit „Heute geprüft“.</p>
+      <p class="summe" id="term-summe" role="status"></p>
+      <ol class="tliste" id="tliste"></ol>
+      <p class="klein" id="twartend"></p>
+    </section>
+
+    <section class="panel statisch" id="neu-s" aria-labelledby="neu-h">
+      <h2 id="neu-h">Neubewertung der DSFA</h2>
+      <p class="hinweis">Ändert sich das Risiko, muss die DSFA neu bewertet werden (Art. 35 Abs. 11). Hake an, was seit der letzten Bewertung eingetreten ist.</p>
+      <div class="ergebnis" id="neu-ergebnis" role="status"></div>
+      <ul class="ausloeser" id="ausloeser"></ul>
+      <div class="felder zwei-felder">
+        <div class="feld"><label for="neu-datum">Erledigt am</label><input type="date" id="neu-datum" autocomplete="off"></div>
+        <div class="feld"><label for="neu-notiz">Notiz (kurz)</label><input type="text" id="neu-notiz" maxlength="200" placeholder="Was wurde geändert?" autocomplete="off"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="fristen" id="fristen-s" aria-labelledby="fr-h">
+    <h2 id="fr-h">Fristenrechner</h2>
+    <div class="fr-grid">
+      <div class="fr-block">
+        <h3>Datenpanne</h3>
+        <p class="hinweis" id="fr-panne-text"></p>
+        <div class="feld">
+          <label for="fr-panne">Kenntnis der Panne (Datum und Uhrzeit)</label>
+          <div class="feld-zeile"><input type="datetime-local" id="fr-panne" autocomplete="off"><button type="button" class="knopf" id="fr-panne-jetzt">Jetzt</button></div>
+        </div>
+        <p class="fr-ergebnis" id="fr-panne-erg"></p>
+      </div>
+      <div class="fr-block">
+        <h3>Anfrage einer betroffenen Person</h3>
+        <p class="hinweis" id="fr-anfrage-text"></p>
+        <div class="feld">
+          <label for="fr-anfrage">Eingang der Anfrage</label>
+          <div class="feld-zeile"><input type="date" id="fr-anfrage" autocomplete="off"><button type="button" class="knopf" id="fr-anfrage-heute">Heute</button></div>
+        </div>
+        <p class="fr-ergebnis" id="fr-anfrage-erg"></p>
+      </div>
+    </div>
+    <p class="klein" id="fr-hinweis"></p>
+  </section>
+
+  <section class="bericht" id="bericht" aria-hidden="true"></section>
+
+  <footer class="fuss">
+    <p id="fuss-text"></p>
+    <button type="button" class="reset" id="reset">Zurücksetzen</button>
+  </footer>
+</main>
+<div class="toast" id="toast" role="status" hidden>
+  <span id="toast-text"></span>
+  <button type="button" id="toast-undo">Rückgängig</button>
+</div>
+
+<script type="application/json" id="katalog">{
+  "meta": {
+    "name": "DSFA-Betriebscheck",
+    "beispiel": "Tannenhof-Voice, Schicht Organisatorisch (Kursfall, erfunden)",
+    "quelle": "M12-T02-A02, Stand 27.11.2026",
+    "schwelle": 10,
+    "hinweis": "Wahrscheinlichkeit und Schwere sind Einschätzungen, nicht gemessen. Rechtliches ist Lernübung und keine Rechtsberatung."
+  },
+  "stati": [
+    "offen",
+    "in Umsetzung",
+    "umgesetzt",
+    "getestet"
+  ],
+  "wirksam_ab": "getestet",
+  "risiken": [
+    {
+      "id": "O1",
+      "art": "risiko",
+      "titel": "Start ohne vollständigen Auftragsverarbeitungsvertrag",
+      "naht": null,
+      "w": 3,
+      "s": 5,
+      "klasse": 15,
+      "w2": 1,
+      "s2": 5,
+      "rest": 5,
+      "massnahme": "O1"
+    },
+    {
+      "id": "O2",
+      "art": "risiko",
+      "titel": "Rollen- und Berechtigungskonzept unklar",
+      "naht": null,
+      "w": 3,
+      "s": 4,
+      "klasse": 12,
+      "w2": 2,
+      "s2": 4,
+      "rest": 8,
+      "massnahme": "O2"
+    },
+    {
+      "id": "O3",
+      "art": "risiko",
+      "titel": "Kein Verfahren für Datenpannen",
+      "naht": null,
+      "w": 3,
+      "s": 4,
+      "klasse": 12,
+      "w2": 3,
+      "s2": 3,
+      "rest": 9,
+      "massnahme": "O3"
+    },
+    {
+      "id": "O4",
+      "art": "risiko",
+      "titel": "Umgehung durch private Geräte und Zettel",
+      "naht": null,
+      "w": 3,
+      "s": 4,
+      "klasse": 12,
+      "w2": 2,
+      "s2": 4,
+      "rest": 8,
+      "massnahme": "O4"
+    },
+    {
+      "id": "O5",
+      "art": "risiko",
+      "titel": "Schulung reicht nicht",
+      "naht": null,
+      "w": 4,
+      "s": 3,
+      "klasse": 12,
+      "w2": 3,
+      "s2": 3,
+      "rest": 9,
+      "massnahme": "O5"
+    },
+    {
+      "id": "O6",
+      "art": "risiko",
+      "titel": "Leistungskontrolle ohne Betriebsvereinbarung",
+      "naht": null,
+      "w": 4,
+      "s": 3,
+      "klasse": 12,
+      "w2": 2,
+      "s2": 3,
+      "rest": 6,
+      "massnahme": "O6"
+    },
+    {
+      "id": "O7",
+      "art": "risiko",
+      "titel": "Betrieb hängt an einem Admin",
+      "naht": null,
+      "w": 4,
+      "s": 3,
+      "klasse": 12,
+      "w2": 2,
+      "s2": 3,
+      "rest": 6,
+      "massnahme": "O7"
+    },
+    {
+      "id": "O8",
+      "art": "risiko",
+      "titel": "Niemand zuständig für Löschfristen",
+      "naht": null,
+      "w": 3,
+      "s": 3,
+      "klasse": 9,
+      "w2": 2,
+      "s2": 3,
+      "rest": 6,
+      "massnahme": "O8"
+    },
+    {
+      "id": "O9",
+      "art": "risiko",
+      "titel": "Anbieter fällt aus oder wechselt Bedingungen",
+      "naht": null,
+      "w": 3,
+      "s": 3,
+      "klasse": 9,
+      "w2": 2,
+      "s2": 3,
+      "rest": 6,
+      "massnahme": "O9"
+    },
+    {
+      "id": "Ü1",
+      "art": "uebergang",
+      "titel": "Ausgeschiedene Mitarbeitende behalten Zugang",
+      "naht": "Organisatorisch ↔ Technisch",
+      "w": 4,
+      "s": 4,
+      "klasse": 16,
+      "w2": 2,
+      "s2": 4,
+      "rest": 8,
+      "massnahme": "Ü1"
+    },
+    {
+      "id": "Ü2",
+      "art": "uebergang",
+      "titel": "Die Löschvorgabe läuft ins Leere",
+      "naht": "Organisatorisch ↔ Technisch",
+      "w": 3,
+      "s": 4,
+      "klasse": 12,
+      "w2": 2,
+      "s2": 4,
+      "rest": 8,
+      "massnahme": "Ü2"
+    },
+    {
+      "id": "Ü3",
+      "art": "uebergang",
+      "titel": "Auskunfts- und Löschwünsche versanden",
+      "naht": "Organisatorisch ↔ Betroffenenrechte",
+      "w": 4,
+      "s": 3,
+      "klasse": 12,
+      "w2": 2,
+      "s2": 3,
+      "rest": 6,
+      "massnahme": "Ü3"
+    },
+    {
+      "id": "Ü4",
+      "art": "uebergang",
+      "titel": "Ein Widerspruch wird nicht umgesetzt",
+      "naht": "Betroffenenrechte ↔ Organisatorisch ↔ Technisch",
+      "w": 3,
+      "s": 4,
+      "klasse": 12,
+      "w2": 2,
+      "s2": 4,
+      "rest": 8,
+      "massnahme": "Ü4"
+    }
+  ],
+  "massnahmen": [
+    {
+      "id": "O1",
+      "kurz": "Go-Live-Sperre: Auftragsverarbeitungsvertrag geprüft und unterschrieben",
+      "text": "Go-Live-Sperre: Kein Echtbetrieb ohne unterschriebenen Auftragsverarbeitungsvertrag (Art. 28 Abs. 3: Weisung, Unterauftragnehmer, Löschung, kein Training mit Heimdaten, Kontrollrechte). Dazu Verpflichtung auf die Schweigepflicht (§ 203 StGB) und eine Liste aller Unterauftragnehmer mit Standort. Schriftliche Freigabe durch die Heimleitung nach Prüfung durch den Datenschutzbeauftragten. Termine und Pressetermin folgen der Freigabe.",
+      "verantwortlich": "Heimleitung (Entscheidung), Datenschutzbeauftragter (Prüfung)",
+      "aufwand": "mittel",
+      "tom": "TOM-A",
+      "intervall_monate": null,
+      "intervall_quelle": null
+    },
+    {
+      "id": "O2",
+      "kurz": "Berechtigungskonzept schriftlich, Vier-Augen für Admin, Zugriffsprüfung",
+      "text": "Berechtigungskonzept schriftlich (wer sieht was, je Rolle und Wohnbereich). Vier-Augen-Prinzip für Admin-Rechte. Quartalsweise Überprüfung der Zugriffe durch Pflegedienstleitung und Datenschutzbeauftragten. Zugriffsprotokolle mit festem Verantwortlichen für die Auswertung.",
+      "verantwortlich": "Pflegedienstleitung, Datenschutzbeauftragter",
+      "aufwand": "mittel",
+      "tom": "TOM-B",
+      "intervall_monate": 3,
+      "intervall_quelle": "DSFA"
+    },
+    {
+      "id": "O3",
+      "kurz": "Datenpannen-Verfahren mit Meldekette und Nachtbereitschaft",
+      "text": "Datenpannen-Verfahren: Meldekette mit Zuständigem pro Schicht und Rufbereitschaft für die Nacht, einseitiger Ablauf zum Aushängen, Vorlage für die Meldung an die Aufsicht (Art. 33) und die Information der Betroffenen (Art. 34), einmal jährlich geübt. Das senkt die Schwere, weil früher reagiert wird.",
+      "verantwortlich": "Heimleitung, Datenschutzbeauftragter",
+      "aufwand": "gering",
+      "tom": "TOM-E",
+      "intervall_monate": 12,
+      "intervall_quelle": "DSFA"
+    },
+    {
+      "id": "O4",
+      "kurz": "Dienstanweisung und Rückfallprozess bei Ausfall",
+      "text": "Dienstanweisung: nur Heim-Tablets, keine privaten Geräte. Rückfallprozess bei Ausfall (Tippen oder Papier, mit Regel zur Vernichtung der Zettel). Die Nachtschicht bekommt einen eigenen Weg (Einweisung in der Dienstzeit). Pilot in Wohnbereich 2 erst nach WLAN-Messung (technische Seite).",
+      "verantwortlich": "Pflegedienstleitung, Haustechnik",
+      "aufwand": "gering",
+      "tom": null,
+      "intervall_monate": null,
+      "intervall_quelle": null
+    },
+    {
+      "id": "O5",
+      "kurz": "Schulungskonzept mit Diktierregeln und Stichproben",
+      "text": "Schulungskonzept: kurze Einheiten in der Arbeitszeit mit Nachfassen (nicht nach Dienstende), geleitet von der Praxisanleiterin. Schriftliche Diktierregeln (nichts über Dritte, nur Nötiges). Pflicht-Freigabe jedes Transkripts. Stichproben freigegebener Einträge. Teilnahme am Pilot freiwillig, Wirksamkeit wird vor der Ausweitung gemessen.",
+      "verantwortlich": "Qualitätsmanagement und Praxisanleitung",
+      "aufwand": "mittel",
+      "tom": "TOM-D",
+      "intervall_monate": 3,
+      "intervall_quelle": "Vorschlag"
+    },
+    {
+      "id": "O6",
+      "kurz": "Betriebsvereinbarung vor dem Start",
+      "text": "Betriebsvereinbarung vor Start: Zweck ausdrücklich ohne Leistungskontrolle, Auswertung nur gebündelt und nicht pro Person, festgelegter Zugriff auf Protokolle, Mitsprache des Betriebsrats bei Änderungen. Der Betriebsrat wird als Erster persönlich informiert, nicht über den Pausenraum.",
+      "verantwortlich": "Heimleitung, Betriebsrat",
+      "aufwand": "mittel",
+      "tom": "TOM-C",
+      "intervall_monate": null,
+      "intervall_quelle": null
+    },
+    {
+      "id": "O7",
+      "kurz": "Nachfolge- und Vertretungsplan für den Admin",
+      "text": "Nachfolge- und Vertretungsplan: Betriebsdokumentation (Zugänge, Updates, Abläufe), Vertretung durch einen externen IT-Dienstleister mit Auftragsverarbeitungsvertrag, Notfallverfahren für Zugangsdaten. Nachfolge-Entscheidung vor Ende der 18 Monate.",
+      "verantwortlich": "Heimleitung, Haustechnik",
+      "aufwand": "mittel",
+      "tom": null,
+      "intervall_monate": null,
+      "intervall_quelle": null
+    },
+    {
+      "id": "O8",
+      "kurz": "Löschkonzept mit benanntem Verantwortlichen",
+      "text": "Löschkonzept mit benanntem Verantwortlichen (die Heimleitung benennt eine Person). Fristenkalender, Löschung nach Vier-Augen-Prinzip mit Protokoll, jährliche Stichprobe, Löschbestätigung des Anbieters als Vertragspflicht.",
+      "verantwortlich": "Heimleitung (Benennung), benannte Person",
+      "aufwand": "gering",
+      "tom": null,
+      "intervall_monate": 12,
+      "intervall_quelle": "DSFA"
+    },
+    {
+      "id": "O9",
+      "kurz": "Ausstiegs- und Rückfallplan für den Anbieter",
+      "text": "Ausstiegs- und Rückfallplan: Vertragsklauseln für Datenrückgabe, Löschbestätigung und Kündigungsfrist, Benachrichtigung bei Wechsel von Unterauftragnehmern, jährliche Anbieterbewertung, Rückfall auf Tippen jährlich geübt.",
+      "verantwortlich": "Heimleitung, Datenschutzbeauftragter",
+      "aufwand": "gering",
+      "tom": null,
+      "intervall_monate": 12,
+      "intervall_quelle": "DSFA"
+    },
+    {
+      "id": "Ü1",
+      "kurz": "Eintritt-Wechsel-Austritt-Verfahren",
+      "text": "Eintritt-Wechsel-Austritt-Verfahren: Die Personalstelle meldet jede Änderung am gleichen Tag an die Verantwortlichen, Sperre am letzten Arbeitstag, monatlicher Abgleich der Kontenliste mit der Mitarbeiterliste. Zeitarbeit und Praktikanten sind eingeschlossen.",
+      "verantwortlich": "Heimleitung, Personalstelle, Haustechnik",
+      "aufwand": "gering",
+      "tom": "TOM-B",
+      "intervall_monate": 1,
+      "intervall_quelle": "DSFA"
+    },
+    {
+      "id": "Ü2",
+      "kurz": "Löschkette mit Nachweis",
+      "text": "Löschkette mit Nachweis: Die Technik liefert ein Löschprotokoll über Hauptbestand, Backups und Anbieter. Die benannte Person prüft jährlich stichprobenartig. Das Löschprotokoll des Anbieters ist Vertragspflicht. Backups folgen einem Löschplan.",
+      "verantwortlich": "Benannter Verantwortlicher, Haustechnik, Anbieter",
+      "aufwand": "mittel",
+      "tom": null,
+      "intervall_monate": 12,
+      "intervall_quelle": "DSFA"
+    },
+    {
+      "id": "Ü3",
+      "kurz": "Zentrale Anfragestelle für Betroffenenrechte",
+      "text": "Zentrale Anfragestelle: Eine benannte Person nimmt alle Anfragen an. Pflegekräfte bekommen eine Kurzkarte ('Anfrage aufnehmen, am selben Tag weiterleiten'). Der Anbieter verpflichtet sich im Vertrag zur Mitwirkung in kurzer Frist*. Fristenregister mit Wiedervorlage.",
+      "verantwortlich": "Heimleitung, Datenschutzbeauftragter",
+      "aufwand": "gering",
+      "tom": null,
+      "intervall_monate": null,
+      "intervall_quelle": null
+    },
+    {
+      "id": "Ü4",
+      "kurz": "Widerspruchs-Vermerk sichtbar vor der Aufnahme",
+      "text": "Widerspruchs-Vermerk sichtbar vor der Aufnahme (technisch im Bewohnerdatensatz, organisatorisch in der Dienstanweisung). Diktieren nur im Dienstzimmer, nicht im Doppelzimmer. Stichprobe der Einhaltung.",
+      "verantwortlich": "Pflegedienstleitung, Haustechnik",
+      "aufwand": "mittel",
+      "tom": null,
+      "intervall_monate": 3,
+      "intervall_quelle": "Vorschlag"
+    }
+  ],
+  "gates": [
+    {
+      "id": "G1",
+      "kurz": "Auftragsverarbeitungsvertrag",
+      "text": "Auftragsverarbeitungsvertrag geprüft und unterschrieben",
+      "typ": "massnahme",
+      "massnahme": "O1"
+    },
+    {
+      "id": "G2",
+      "kurz": "Betriebsvereinbarung",
+      "text": "Betriebsvereinbarung geschlossen",
+      "typ": "massnahme",
+      "massnahme": "O6"
+    },
+    {
+      "id": "G3",
+      "kurz": "Schulung und Diktierregeln",
+      "text": "Schulung durchgeführt, Diktierregeln in Kraft",
+      "typ": "massnahme",
+      "massnahme": "O5"
+    },
+    {
+      "id": "G4",
+      "kurz": "Datenpannen-Verfahren",
+      "text": "Datenpannen-Verfahren festgelegt",
+      "typ": "massnahme",
+      "massnahme": "O3"
+    },
+    {
+      "id": "G5",
+      "kurz": "Datenschutz eingebunden",
+      "text": "Datenschutzbeauftragter eingebunden (Art. 35 Abs. 2)",
+      "typ": "manuell"
+    },
+    {
+      "id": "G6",
+      "kurz": "Kein rotes Risiko",
+      "text": "Kein Risiko mit wirksamem Wert ab der Schwelle",
+      "typ": "kein_rot"
+    },
+    {
+      "id": "G7",
+      "kurz": "Restrisiko von O1 akzeptiert",
+      "text": "Heimleitung hat das Restrisiko von O1 (Schwere 5) schriftlich akzeptiert",
+      "typ": "manuell"
+    },
+    {
+      "id": "G8",
+      "kurz": "Neubewertung geklärt",
+      "text": "Es steht keine Neubewertung der DSFA aus (Art. 35 Abs. 11)",
+      "typ": "neubewertung"
+    }
+  ],
+  "aenderungs_trigger": [
+    "Der Sprache-zu-Text-Anbieter oder ein Unterauftragnehmer wechselt.",
+    "Das Hosting zieht in ein anderes Land oder zu einem anderen Betreiber.",
+    "Es kommt eine neue Funktion hinzu (zum Beispiel Auswertung, Zusammenfassung, neue Schnittstelle).",
+    "Es werden andere oder zusätzliche Datenkategorien verarbeitet.",
+    "Es gab einen Sicherheitsvorfall oder eine Datenpanne.",
+    "Das Betriebsmodell von Vivendi NG ändert sich (Cloud, Fernwartung, Hoster).",
+    "Die Rechtslage oder eine Vorgabe der Aufsicht ändert sich."
+  ],
+  "fristen": {
+    "panne_stunden": 72,
+    "panne_text": "Meldung an die Aufsicht unverzüglich und möglichst binnen 72 Stunden nach Kenntnis (Art. 33 Abs. 1 DSGVO).",
+    "anfrage_monate": 1,
+    "anfrage_text": "Antwort auf Betroffenenanfragen binnen eines Monats nach Eingang (Art. 12 Abs. 3 DSGVO). Verlängerung bei Komplexität ist möglich und muss begründet werden.",
+    "hinweis": "Wochenenden und Feiertage sind im Rechner nicht berücksichtigt. Das Fristende ist im Zweifel früher zu legen. Nicht neu am Gesetzestext geprüft."
+  }
+}</script>
+<script>
+/* Rechenlogik des DSFA-Betriebschecks. Wird in index.html eingebettet und von test_betrieb.py gegen Python geprüft.
+
+   Regeln:
+   - Ein Risiko zählt mit dem Restwert (w2 x s2) nur, wenn seine Maßnahme den Status "getestet" hat.
+     Sonst gilt der Wert vor der Maßnahme (w x s). Grundlage: DSK-Kurzpapier Nr. 5, Schritte 11 und 12.
+   - Ist die Wiederholungsprüfung einer Maßnahme überfällig, verliert sie ihre Wirkung: das Risiko gilt wieder
+     mit dem Wert vor der Maßnahme (Entscheidung von Erik, 27.11.2026).
+   - Rot ab Schwelle (Team-Regel).
+   - Go-Live ist frei, wenn alle Gates erfüllt sind. Ein Gate ist eine Maßnahme (Status getestet und Prüfung nicht
+     überfällig), ein manueller Haken, die berechnete Bedingung "kein rotes Risiko" oder "keine offene
+     Neubewertung" (Entscheidung von Erik, 27.11.2026).
+   - Alle Datumsrechnungen in UTC, damit Zeitzone und Sommerzeit nichts verschieben. */
+(function (root) {
+  "use strict";
+
+  /* ---------- Risiko-Lage ---------- */
+  function statusVon(stand, id) {
+    var m = stand && stand.massnahmen && stand.massnahmen[id];
+    return (m && m.status) || "offen";
+  }
+
+  function wirksam(risiko, status, wirksamAb) {
+    if (status === wirksamAb) {
+      return { w: risiko.w2, s: risiko.s2, klasse: risiko.w2 * risiko.s2, modus: "nachher" };
+    }
+    return { w: risiko.w, s: risiko.s, klasse: risiko.w * risiko.s, modus: "vorher" };
+  }
+
+  /* Ist die Wiederholungsprüfung einer Maßnahme überfällig? Nur mit Prüfintervall, Status "umgesetzt" oder
+     "getestet", eingetragenem Datum und gegebenem Heute. Ohne Heute wird nicht geprüft. */
+  function pruefungUeberfaellig(katalog, stand, massnahmeId, heuteIso) {
+    if (!heuteIso) return false;
+    var m = null;
+    for (var i = 0; i < katalog.massnahmen.length; i++) if (katalog.massnahmen[i].id === massnahmeId) m = katalog.massnahmen[i];
+    if (!m || !m.intervall_monate) return false;
+    var st = statusVon(stand, massnahmeId);
+    if (st !== "umgesetzt" && st !== "getestet") return false;
+    var d = stand && stand.massnahmen && stand.massnahmen[massnahmeId] && stand.massnahmen[massnahmeId].datum;
+    if (!d) return false;
+    return faelligkeit(d, m.intervall_monate, heuteIso).zustand === "ueberfaellig";
+  }
+
+  /* Wirksamer Wert je Risiko. Eine überfällige Wiederholungsprüfung entzieht der Maßnahme die Wirkung:
+     das Risiko gilt dann wieder mit dem Wert vor der Maßnahme. */
+  function lage(katalog, stand, heuteIso) {
+    var schwelle = katalog.meta.schwelle;
+    var liste = [];
+    var rotIds = [];
+    for (var i = 0; i < katalog.risiken.length; i++) {
+      var r = katalog.risiken[i];
+      var st = statusVon(stand, r.massnahme);
+      var abl = pruefungUeberfaellig(katalog, stand, r.massnahme, heuteIso);
+      var wk = wirksam(r, abl ? katalog.stati[0] : st, katalog.wirksam_ab);
+      var rot = wk.klasse >= schwelle;
+      if (rot) rotIds.push(r.id);
+      liste.push({ id: r.id, status: st, w: wk.w, s: wk.s, klasse: wk.klasse, modus: wk.modus, rot: rot, ueberfaellig: abl && st === katalog.wirksam_ab });
+    }
+    return { rot: rotIds.length, rotIds: rotIds, liste: liste };
+  }
+
+  /* ---------- Go-Live ---------- */
+  function gates(katalog, stand, heuteIso) {
+    var l = lage(katalog, stand, heuteIso);
+    var out = [];
+    for (var i = 0; i < katalog.gates.length; i++) {
+      var g = katalog.gates[i];
+      var ok, grund = null;
+      if (g.typ === "massnahme") {
+        var getestet = statusVon(stand, g.massnahme) === katalog.wirksam_ab;
+        var abl = pruefungUeberfaellig(katalog, stand, g.massnahme, heuteIso);
+        ok = getestet && !abl;
+        if (!ok) grund = getestet && abl ? "ueberfaellig" : "status";
+      } else if (g.typ === "kein_rot") {
+        ok = l.rot === 0;
+        if (!ok) grund = "rot";
+      } else if (g.typ === "neubewertung") {
+        var a = stand && stand.aenderung;
+        ok = aenderung(a && a.t ? a.t : [], (a && a.erledigt) || "").zustand !== "noetig";
+        if (!ok) grund = "neubewertung";
+      } else {
+        ok = !!(stand && stand.gates && stand.gates[g.id] === true);
+        if (!ok) grund = "haken";
+      }
+      out.push({ id: g.id, ok: ok, grund: grund });
+    }
+    return out;
+  }
+
+  function goLive(katalog, stand, heuteIso) {
+    var g = gates(katalog, stand, heuteIso);
+    var offen = [];
+    for (var i = 0; i < g.length; i++) if (!g[i].ok) offen.push(g[i].id);
+    return { frei: offen.length === 0, offen: offen, gates: g };
+  }
+
+  /* ---------- Datum ---------- */
+  function teile(iso) {
+    return [parseInt(iso.slice(0, 4), 10), parseInt(iso.slice(5, 7), 10), parseInt(iso.slice(8, 10), 10)];
+  }
+  function tageImMonat(j, m) {
+    return new Date(Date.UTC(j, m, 0)).getUTCDate(); // m ist 1..12, Tag 0 des Folgemonats
+  }
+  function pad(n, l) { n = String(n); while (n.length < l) n = "0" + n; return n; }
+  function tagNr(iso) { var t = teile(iso); return Math.round(Date.UTC(t[0], t[1] - 1, t[2]) / 86400000); }
+
+  /* Addiert Monate. Gibt es den Tag im Zielmonat nicht, gilt der letzte Tag des Zielmonats. */
+  function addMonate(iso, n) {
+    var t = teile(iso);
+    var gesamt = t[0] * 12 + (t[1] - 1) + n;
+    var j = Math.floor(gesamt / 12);
+    var m = (gesamt % 12) + 1;
+    var tag = Math.min(t[2], tageImMonat(j, m));
+    return pad(j, 4) + "-" + pad(m, 2) + "-" + pad(tag, 2);
+  }
+
+  /* Nächste Prüfung und Zustand. Zustände: ohne_datum, ueberfaellig, heute, bald (bis 14 Tage), ok */
+  function faelligkeit(letzteIso, monate, heuteIso) {
+    if (!letzteIso) return { naechste: null, tage: null, zustand: "ohne_datum" };
+    var naechste = addMonate(letzteIso, monate);
+    var tage = tagNr(naechste) - tagNr(heuteIso);
+    var zustand = tage < 0 ? "ueberfaellig" : tage === 0 ? "heute" : tage <= 14 ? "bald" : "ok";
+    return { naechste: naechste, tage: tage, zustand: zustand };
+  }
+
+  /* ---------- Fristen ---------- */
+  /* Meldefrist Datenpanne: Zeitpunkte im Format 2026-11-27T14:30:00Z. Rest in ganzen Minuten (abgerundet). */
+  function fristPanne(kenntnisZ, jetztZ, stunden) {
+    var ende = Date.parse(kenntnisZ) + stunden * 3600000;
+    var restMs = ende - Date.parse(jetztZ);
+    var restMin = Math.floor(restMs / 60000);
+    var d = new Date(ende);
+    var endeIso = d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1, 2) + "-" + pad(d.getUTCDate(), 2) + "T" +
+      pad(d.getUTCHours(), 2) + ":" + pad(d.getUTCMinutes(), 2) + ":" + pad(d.getUTCSeconds(), 2) + "Z";
+    return { ende: endeIso, restMinuten: restMin, abgelaufen: restMs < 0 };
+  }
+
+  /* Antwortfrist auf Anfragen: Eingangstag plus Monate, Rest in Tagen */
+  function fristAnfrage(eingangIso, heuteIso, monate) {
+    var ende = addMonate(eingangIso, monate);
+    var tage = tagNr(ende) - tagNr(heuteIso);
+    return { ende: ende, tage: tage, abgelaufen: tage < 0 };
+  }
+
+  /* ---------- Prüftermine ----------
+     Nur Maßnahmen mit Prüfintervall und Status "umgesetzt" oder "getestet" haben einen Termin.
+     Reihenfolge: überfällig (am längsten zuerst), heute, bald, ok, ohne Datum. */
+  var REIHE = { ueberfaellig: 0, heute: 1, bald: 2, ok: 3, ohne_datum: 4 };
+
+  function termine(katalog, stand, heuteIso) {
+    var aktiv = [], wartend = [];
+    for (var i = 0; i < katalog.massnahmen.length; i++) {
+      var m = katalog.massnahmen[i];
+      if (!m.intervall_monate) continue;
+      var st = statusVon(stand, m.id);
+      if (st === "umgesetzt" || st === "getestet") {
+        var d = null;
+        if (stand && stand.massnahmen && stand.massnahmen[m.id] && stand.massnahmen[m.id].datum) d = stand.massnahmen[m.id].datum;
+        var f = faelligkeit(d, m.intervall_monate, heuteIso);
+        aktiv.push({ id: m.id, zustand: f.zustand, tage: f.tage, naechste: f.naechste, idx: i });
+      } else {
+        wartend.push(m.id);
+      }
+    }
+    aktiv.sort(function (a, b) {
+      var r = REIHE[a.zustand] - REIHE[b.zustand];
+      if (r) return r;
+      if (a.tage !== null && b.tage !== null && a.tage !== b.tage) return a.tage - b.tage;
+      return a.idx - b.idx;
+    });
+    var ueb = 0, bald = 0;
+    var out = aktiv.map(function (x) {
+      if (x.zustand === "ueberfaellig") ueb++;
+      if (x.zustand === "heute" || x.zustand === "bald") bald++;
+      return { id: x.id, zustand: x.zustand, tage: x.tage, naechste: x.naechste };
+    });
+    return { aktiv: out, wartend: wartend, ueberfaellig: ueb, bald: bald };
+  }
+
+  /* ---------- Neubewertung (Art. 35 Abs. 11) ----------
+     angekreuzt: Liste mit true/false je Auslöser. Zustände: kein, noetig, erledigt */
+  function aenderung(angekreuzt, erledigtIso) {
+    var n = 0;
+    for (var i = 0; i < angekreuzt.length; i++) if (angekreuzt[i] === true) n++;
+    if (n === 0) return { zustand: "kein", n: 0 };
+    return { zustand: erledigtIso ? "erledigt" : "noetig", n: n };
+  }
+
+  var api = {
+    statusVon: statusVon, wirksam: wirksam, pruefungUeberfaellig: pruefungUeberfaellig, lage: lage, gates: gates, goLive: goLive,
+    addMonate: addMonate, faelligkeit: faelligkeit, fristPanne: fristPanne, fristAnfrage: fristAnfrage,
+    termine: termine, aenderung: aenderung
+  };
+
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.Betrieb = api;
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var K = JSON.parse(document.getElementById("katalog").textContent);
+  var B = window.Betrieb;
+  var STATI = K.stati;
+  var KEY = "showcase:dsfa-betriebscheck-stand-v1";
+  var SKALA = 25; // höchster Wert W x S
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var g = window.gsap;
+  var speicherOk = true;
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function dur(x) { return reduce || !g ? 0 : x; }
+
+  function h(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  /* Gezeichnete Symbole, eine Strichstärke */
+  var PFADE = {
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    kreis: '<circle cx="12" cy="12" r="8.25"/>',
+    kreisCheck: '<circle cx="12" cy="12" r="8.25"/><path d="M8.2 12.4l2.7 2.7 5-5.4"/>',
+    schloss: '<rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/>',
+    offen: '<rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 016.6-1.6"/>',
+    pfeil: '<path d="M9 6l6 6-6 6"/>',
+    warnung: '<path d="M12 4.5l8.5 15h-17z"/><path d="M12 10.5v4"/><path d="M12 17.3v.01"/>'
+  };
+  function icon(name) {
+    var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox", "0 0 24 24");
+    s.setAttribute("class", "ic");
+    s.setAttribute("aria-hidden", "true");
+    s.innerHTML = PFADE[name];
+    return s;
+  }
+
+  /* ---------- Stand laden und speichern ---------- */
+  var NAUSL = K.aenderungs_trigger.length;
+  function leer() {
+    var t = [];
+    for (var i = 0; i < NAUSL; i++) t.push(false);
+    return { massnahmen: {}, gates: {}, aenderung: { t: t, erledigt: "", notiz: "" }, fristen: { panne: "", anfrage: "" } };
+  }
+  function istDatum(x) { return /^\d{4}-\d{2}-\d{2}$/.test(x || ""); }
+  function istZeit(x) { return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(x || ""); }
+
+  function bereinigen(roh) {
+    var out = leer();
+    if (!roh || typeof roh !== "object") return out;
+    if (roh.fristen && typeof roh.fristen === "object") {
+      out.fristen.panne = istZeit(roh.fristen.panne) ? roh.fristen.panne : "";
+      out.fristen.anfrage = istDatum(roh.fristen.anfrage) ? roh.fristen.anfrage : "";
+    }
+    var a = roh.aenderung;
+    if (a && typeof a === "object") {
+      for (var i = 0; i < NAUSL; i++) out.aenderung.t[i] = !!(a.t && a.t[i] === true);
+      out.aenderung.erledigt = istDatum(a.erledigt) ? a.erledigt : "";
+      out.aenderung.notiz = String(a.notiz || "").slice(0, 200);
+    }
+    var m = roh.massnahmen || {};
+    K.massnahmen.forEach(function (ma) {
+      var x = m[ma.id];
+      if (!x || typeof x !== "object") return;
+      out.massnahmen[ma.id] = {
+        status: STATI.indexOf(x.status) >= 0 ? x.status : STATI[0],
+        verantwortlich: String(x.verantwortlich || "").slice(0, 120),
+        datum: /^\d{4}-\d{2}-\d{2}$/.test(x.datum || "") ? x.datum : "",
+        nachweis: String(x.nachweis || "").slice(0, 200)
+      };
+    });
+    K.gates.forEach(function (ga) {
+      if (ga.typ === "manuell" && roh.gates && roh.gates[ga.id] === true) out.gates[ga.id] = true;
+    });
+    return out;
+  }
+
+  function laden() {
+    try {
+      var s = window.localStorage.getItem(KEY);
+      if (s) return bereinigen(JSON.parse(s));
+    } catch (e) { speicherOk = false; }
+    return leer();
+  }
+
+  var DEMO = /[?&]demo(&|$)/.test(location.search);
+  var DRUCK = /[?&]print(&|$)/.test(location.search);
+
+  /* Beispielstand für Vorführung und PDF-Muster: zeigt beide Regeln (überfällige Prüfung, offene Neubewertung) */
+  function demoStand() {
+    var s = leer();
+    var d = new Date();
+    function tag(off) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + off); return x.getFullYear() + "-" + pad2(x.getMonth() + 1) + "-" + pad2(x.getDate()); }
+    function m(st, off, wer, nach) { return { status: st, verantwortlich: wer, datum: off == null ? "" : tag(off), nachweis: nach || "" }; }
+    s.massnahmen.O1 = m("getestet", -10, "Heimleitung", "Vertrag unterschrieben, Prüfung durch Datenschutz am Stichtag");
+    s.massnahmen.O2 = m("getestet", -40, "PDL", "Rollenkonzept Version 1, Zugriffsprüfung Q3");
+    s.massnahmen.O3 = m("getestet", -400, "Heimleitung", "Meldekette geübt");
+    s.massnahmen.O5 = m("umgesetzt", -60, "QM", "");
+    s.massnahmen.O6 = m("in Umsetzung", null, "Heimleitung", "");
+    s.massnahmen["Ü1"] = m("getestet", -10, "Personalstelle", "Kontenabgleich November");
+    s.gates.G5 = true;
+    s.aenderung.t[0] = true;
+    s.aenderung.notiz = "Anbieterwechsel geprüft";
+    var jetzt = new Date(d.getTime() - 20 * 3600 * 1000);
+    s.fristen.panne = jetzt.getFullYear() + "-" + pad2(jetzt.getMonth() + 1) + "-" + pad2(jetzt.getDate()) + "T" + pad2(jetzt.getHours()) + ":" + pad2(jetzt.getMinutes());
+    s.fristen.anfrage = tag(-10);
+    return s;
+  }
+
+  var stand = DEMO ? demoStand() : laden();
+  var speicherTimer = null;
+  function speichern() {
+    if (DEMO) return;
+    clearTimeout(speicherTimer);
+    speicherTimer = setTimeout(function () {
+      try { window.localStorage.setItem(KEY, JSON.stringify(stand)); speicherOk = true; }
+      catch (e) { speicherOk = false; }
+      fussText();
+    }, 250);
+  }
+
+  function ms(id) {
+    if (!stand.massnahmen[id]) stand.massnahmen[id] = { status: STATI[0], verantwortlich: "", datum: "", nachweis: "" };
+    return stand.massnahmen[id];
+  }
+
+  /* ---------- Aufbau ---------- */
+  var risikoVon = {};
+  K.risiken.forEach(function (r) { risikoVon[r.massnahme] = r; });
+
+  var lageStatus = $("#lage-status"), lageSatz = $("#lage-satz"), lageKlein = $("#lage-klein");
+  var gatesEl = $("#gates"), mliste = $("#mliste"), balken = $("#balken");
+
+  $("#beispiel").textContent = "Beispielkatalog: " + K.meta.beispiel;
+
+  function baueGates() {
+    K.gates.forEach(function (ga) {
+      var li = h("li");
+      var b = h("button", "gate");
+      b.type = "button";
+      b.dataset.id = ga.id;
+      b.title = ga.text;
+      var z = h("span", "zustand");
+      var t = h("span", "text", ga.kurz || ga.text);
+      var w = h("span", "wort");
+      b.appendChild(z); b.appendChild(t); b.appendChild(w);
+      if (ga.typ === "manuell") b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function () {
+        if (ga.typ === "manuell") {
+          if (stand.gates[ga.id]) delete stand.gates[ga.id]; else stand.gates[ga.id] = true;
+          speichern(); update(false, ga.id);
+        } else if (ga.typ === "massnahme") {
+          oeffne(ga.massnahme, true);
+        } else if (ga.typ === "neubewertung") {
+          var n = $("#neu-s");
+          n.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+        } else {
+          var p = $("#restrisiko");
+          p.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+          p.focus({ preventScroll: true });
+        }
+      });
+      li.appendChild(b);
+      gatesEl.appendChild(li);
+    });
+  }
+
+  function baueZeilen() {
+    K.massnahmen.forEach(function (m) {
+      var r = risikoVon[m.id];
+      var li = h("li", "zeile");
+      li.id = "m-" + m.id;
+      li.dataset.id = m.id;
+
+      var kz = h("div", "kopfzeile");
+      var auf = h("button", "auf");
+      auf.type = "button";
+      auf.setAttribute("aria-expanded", "false");
+      auf.setAttribute("aria-controls", "d-" + m.id);
+      var chip = h("span", "idchip", m.id);
+      var mitte = h("span");
+      mitte.appendChild(h("span", "titel", m.kurz));
+      var meta = h("span", "meta");
+      var badge = h("span", "badge"); badge.dataset.rolle = "risiko";
+      var wer = h("span", null, m.verantwortlich);
+      var warn = h("span", "badge warn", "Nachweis oder Datum fehlt"); warn.dataset.rolle = "warn"; warn.hidden = true;
+      var abl = h("span", "badge warn", "Prüfung überfällig, Wirkung ausgesetzt"); abl.dataset.rolle = "abl"; abl.hidden = true;
+      meta.appendChild(badge); meta.appendChild(abl); meta.appendChild(wer); meta.appendChild(warn);
+      mitte.appendChild(meta);
+      var pf = h("span", "pfeil"); pf.appendChild(icon("pfeil"));
+      auf.appendChild(chip); auf.appendChild(mitte); auf.appendChild(pf);
+      auf.addEventListener("click", function () { toggle(li); });
+
+      var seg = h("div", "seg");
+      seg.setAttribute("role", "radiogroup");
+      seg.setAttribute("aria-label", "Status von " + m.id);
+      STATI.forEach(function (st, i) {
+        var bt = h("button");
+        bt.type = "button";
+        bt.setAttribute("role", "radio");
+        bt.dataset.status = st;
+        bt.dataset.lv = String(i);
+        if (i === STATI.length - 1) bt.appendChild(icon("check"));
+        bt.appendChild(document.createTextNode(st.charAt(0).toUpperCase() + st.slice(1)));
+        bt.addEventListener("click", function () { setzeStatus(m.id, st); });
+        bt.addEventListener("keydown", function (e) {
+          var d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+          if (!d) return;
+          e.preventDefault();
+          var n = Math.max(0, Math.min(STATI.length - 1, i + d));
+          setzeStatus(m.id, STATI[n]);
+          $$("button", seg)[n].focus();
+        });
+        seg.appendChild(bt);
+      });
+
+      kz.appendChild(auf); kz.appendChild(seg);
+
+      var detail = h("div", "detail");
+      detail.id = "d-" + m.id;
+      var aussen = h("div");
+      var inn = h("div", "detail-in");
+      if (r) {
+        var rp = h("p", "klein");
+        rp.textContent = "Risiko " + r.id + ": " + r.titel + ". Vor der Maßnahme " + r.klasse + " (W " + r.w + " × S " + r.s +
+          "), danach " + r.rest + " (W " + r.w2 + " × S " + r.s2 + "). Einschätzung, nicht gemessen.";
+        inn.appendChild(rp);
+      }
+      inn.appendChild(h("p", null, m.text));
+      var zusatz = [];
+      if (m.tom) zusatz.push("Kurz-TOM: " + m.tom);
+      zusatz.push("Aufwand: " + m.aufwand);
+      if (m.intervall_monate) zusatz.push("Prüfung alle " + m.intervall_monate + (m.intervall_monate === 1 ? " Monat" : " Monate") +
+        (m.intervall_quelle === "Vorschlag" ? " (Vorschlag)" : ""));
+      inn.appendChild(h("p", "klein", zusatz.join(" · ")));
+
+      var felder = h("div", "felder");
+      felder.appendChild(feld("v", m.id, "Zuständig (Rolle oder Kürzel)", "text", "", "Keine Klarnamen", 120));
+      felder.appendChild(feld("d", m.id, "Letzte Prüfung", "date", "", "", 10));
+      felder.appendChild(feld("n", m.id, "Nachweis (kurz)", "text", "", "Zum Beispiel: Protokoll vom 12.01.", 200));
+      inn.appendChild(felder);
+      aussen.appendChild(inn);
+      detail.appendChild(aussen);
+
+      li.appendChild(kz); li.appendChild(detail);
+      mliste.appendChild(li);
+    });
+  }
+
+  function feld(art, id, label, typ, wert, platzhalter, max) {
+    var w = h("div", "feld");
+    var l = h("label", null, label);
+    var i = h("input");
+    i.type = typ;
+    i.id = "f-" + art + "-" + id;
+    l.htmlFor = i.id;
+    i.placeholder = platzhalter;
+    if (max && typ === "text") i.maxLength = max;
+    i.autocomplete = "off";
+    i.addEventListener("input", function () {
+      var m = ms(id);
+      if (art === "v") m.verantwortlich = i.value;
+      else if (art === "d") m.datum = i.value;
+      else m.nachweis = i.value;
+      speichern(); update(false);
+    });
+    w.appendChild(l); w.appendChild(i);
+    return w;
+  }
+
+  function baueBalken() {
+    K.risiken.forEach(function (r) {
+      var li = h("li");
+      var b = h("button", "brow");
+      b.type = "button";
+      b.dataset.id = r.id;
+      b.title = r.titel;
+      var id = h("span", "bid", r.id);
+      var spur = h("span", "spur");
+      var vor = h("span", "vorher");
+      var fu = h("span", "fuell");
+      var sw = h("span", "schwelle");
+      sw.style.left = (K.meta.schwelle / SKALA * 100) + "%";
+      spur.appendChild(vor); spur.appendChild(fu); spur.appendChild(sw);
+      var wert = h("span", "bwert");
+      b.appendChild(id); b.appendChild(spur); b.appendChild(wert);
+      b.setAttribute("aria-label", r.id + ", " + r.titel);
+      b.addEventListener("click", function () { oeffne(r.massnahme, true); });
+      li.appendChild(b);
+      balken.appendChild(li);
+    });
+    $("#legende").innerHTML = "";
+    [["l-rot", "rot ab " + K.meta.schwelle], ["l-ok", "unter " + K.meta.schwelle + ", akzeptiert"], ["l-vor", "Wert vor der Maßnahme"], ["l-sch", "Schwelle " + K.meta.schwelle]].forEach(function (x) {
+      var s = h("span"); s.appendChild(h("i", x[0])); s.appendChild(document.createTextNode(x[1]));
+      $("#legende").appendChild(s);
+    });
+  }
+
+  /* ---------- Handlungen ---------- */
+  function setzeStatus(id, st) {
+    ms(id).status = st;
+    speichern();
+    update(false, id);
+  }
+
+  function toggle(li, an) {
+    var offen = an != null ? an : !li.classList.contains("offen");
+    li.classList.toggle("offen", offen);
+    $(".auf", li).setAttribute("aria-expanded", String(offen));
+  }
+
+  function oeffne(id, fokus) {
+    var li = $("#m-" + id);
+    if (!li) return;
+    toggle(li, true);
+    li.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    if (fokus) {
+      var aktiv = $('.seg [aria-checked="true"]', li) || $(".seg button", li);
+      if (aktiv) aktiv.focus({ preventScroll: true });
+    }
+  }
+
+  /* ---------- Prüftermine und Neubewertung ---------- */
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function heuteIso() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+  function deDatum(iso) { return iso.slice(8, 10) + "." + iso.slice(5, 7) + "." + iso.slice(0, 4); }
+  function tageText(n) { return n === 1 ? "1 Tag" : n + " Tagen"; }
+  function tageNom(n) { return n === 1 ? "1 Tag" : n + " Tage"; }
+  function massnahmeVon(id) { return K.massnahmen.filter(function (x) { return x.id === id; })[0]; }
+
+  var ZUSTAND = {
+    ueberfaellig: function (t) { return ["rot", "überfällig seit " + tageText(-t.tage)]; },
+    heute: function () { return ["warn", "heute fällig"]; },
+    bald: function (t) { return ["warn", "in " + tageText(t.tage)]; },
+    ok: function (t) { return ["neutral", "in " + tageText(t.tage)]; },
+    ohne_datum: function () { return ["warn", "Datum der letzten Prüfung fehlt"]; }
+  };
+
+  var nTermine = 0;
+  function updateTermine() {
+    var T = B.termine(K, stand, heuteIso());
+    var liste = $("#tliste");
+    var fokus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.tid : null;
+    liste.textContent = "";
+    T.aktiv.forEach(function (t) {
+      var m = massnahmeVon(t.id);
+      var d = ms(t.id);
+      var li = h("li", "trow");
+      li.appendChild(h("span", "idchip", t.id));
+      var mitte = h("div");
+      mitte.appendChild(h("span", "titel", m.kurz));
+      var iv = "alle " + (m.intervall_monate === 1 ? "Monat" : m.intervall_monate + " Monate") + (m.intervall_quelle === "Vorschlag" ? " (Vorschlag)" : "");
+      var meta = h("span", "meta");
+      meta.appendChild(h("span", null, iv));
+      meta.appendChild(h("span", null, d.datum ? "letzte Prüfung " + deDatum(d.datum) : "noch keine Prüfung eingetragen"));
+      if (t.naechste) meta.appendChild(h("span", null, "nächste " + deDatum(t.naechste)));
+      mitte.appendChild(meta);
+      li.appendChild(mitte);
+      var z = ZUSTAND[t.zustand](t);
+      var wann = h("span", "wann");
+      wann.appendChild(h("span", "badge " + z[0], z[1]));
+      li.appendChild(wann);
+      var bt = h("button", "knopf", "Heute geprüft");
+      bt.type = "button";
+      bt.dataset.tid = t.id;
+      bt.setAttribute("aria-label", "Heute geprüft: " + m.kurz);
+      bt.addEventListener("click", function () { ms(t.id).datum = heuteIso(); speichern(); update(false); });
+      li.appendChild(bt);
+      liste.appendChild(li);
+    });
+    if (fokus) { var f = $('[data-tid="' + fokus + '"]', liste); if (f) f.focus({ preventScroll: true }); }
+
+    var sum = $("#term-summe");
+    sum.textContent = "";
+    if (!T.aktiv.length) {
+      sum.textContent = "Noch keine Maßnahme mit Prüftermin ist umgesetzt.";
+    } else if (!T.ueberfaellig && !T.bald) {
+      sum.textContent = "Keine Prüfung fällig.";
+    } else {
+      if (T.ueberfaellig) { var r = h("span", "rot-text", T.ueberfaellig + (T.ueberfaellig === 1 ? " Prüfung überfällig" : " Prüfungen überfällig")); sum.appendChild(r); }
+      if (T.ueberfaellig && T.bald) sum.appendChild(document.createTextNode(" · "));
+      if (T.bald) sum.appendChild(document.createTextNode(T.bald + (T.bald === 1 ? " bald fällig" : " bald fällig")));
+    }
+    $("#twartend").textContent = T.wartend.length
+      ? "Noch nicht umgesetzt, deshalb ohne Termin: " + T.wartend.join(", ") + "."
+      : "";
+    var nav = $("#nav-termine");
+    nav.hidden = !T.ueberfaellig;
+    nav.textContent = String(T.ueberfaellig);
+    nTermine = T.ueberfaellig;
+    return T;
+  }
+
+  function baueAenderung() {
+    var ul = $("#ausloeser");
+    K.aenderungs_trigger.forEach(function (text, i) {
+      var li = h("li");
+      var l = h("label");
+      var c = h("input");
+      c.type = "checkbox";
+      c.addEventListener("change", function () { stand.aenderung.t[i] = c.checked; speichern(); update(false); });
+      l.appendChild(c); l.appendChild(h("span", null, text));
+      li.appendChild(l);
+      ul.appendChild(li);
+    });
+    $("#neu-datum").addEventListener("input", function (e) { stand.aenderung.erledigt = e.target.value; speichern(); update(false); });
+    $("#neu-notiz").addEventListener("input", function (e) { stand.aenderung.notiz = e.target.value; speichern(); });
+  }
+
+  function updateAenderung() {
+    var a = stand.aenderung;
+    var r = B.aenderung(a.t, a.erledigt);
+    $$("#ausloeser input").forEach(function (c, i) { c.checked = !!a.t[i]; });
+    if (document.activeElement !== $("#neu-datum")) $("#neu-datum").value = a.erledigt;
+    if (document.activeElement !== $("#neu-notiz")) $("#neu-notiz").value = a.notiz;
+    var box = $("#neu-ergebnis");
+    var neu = "ergebnis " + r.zustand;
+    var text, ic;
+    if (r.zustand === "kein") { text = "Kein Auslöser eingetragen. Die DSFA bleibt gültig, solange sich das Risiko nicht ändert."; ic = "kreisCheck"; }
+    else if (r.zustand === "noetig") { text = "DSFA neu bewerten. " + r.n + (r.n === 1 ? " Auslöser" : " Auslöser") + " eingetragen. Trage das Datum ein, wenn die Neubewertung erledigt ist."; ic = "warnung"; }
+    else { text = "Neubewertung am " + deDatum(a.erledigt) + " erledigt. Die " + r.n + (r.n === 1 ? " Auslöser bleibt" : " Auslöser bleiben") + " zur Nachvollziehbarkeit gespeichert."; ic = "kreisCheck"; }
+    if (box.className !== neu || box.textContent !== text) {
+      box.className = neu;
+      box.textContent = "";
+      box.appendChild(icon(ic));
+      box.appendChild(h("span", null, text));
+    }
+    var nav = $("#nav-neu");
+    nav.hidden = r.zustand !== "noetig";
+    nav.textContent = "nötig";
+    nav.className = "zaehl";
+    return r;
+  }
+
+  /* ---------- Anzeige aktualisieren ---------- */
+  var gezeigtRot = null;
+  var vorigeKlasse = {};
+  var vorigeGates = {};
+
+  function update(erstmals, ausloeser) {
+    var heute = heuteIso();
+    var l = B.lage(K, stand, heute);
+    var gl = B.goLive(K, stand, heute);
+    var nRisiken = K.risiken.length, nGates = K.gates.length;
+    var T = updateTermine();
+    updateAenderung();
+    updateFristen();
+
+    /* Lage */
+    var frei = gl.frei;
+    lageStatus.className = "lage-status " + (frei ? "frei" : "gesperrt");
+    lageStatus.textContent = "";
+    lageStatus.appendChild(icon(frei ? "offen" : "schloss"));
+    lageStatus.appendChild(document.createTextNode(frei ? "Go-Live frei" : "Go-Live gesperrt"));
+
+    var offenN = gl.offen.length;
+    lageSatz.textContent = "";
+    var zahl = h("b", null, String(gezeigtRot == null ? l.rot : gezeigtRot));
+    zahl.id = "rotzahl";
+    lageSatz.appendChild(zahl);
+    lageSatz.appendChild(document.createTextNode(" von " + nRisiken + " Risiken sind rot · " + offenN + " von " + nGates + " Punkten offen"));
+    if (T.ueberfaellig) {
+      lageSatz.appendChild(h("span", "rot-text", T.ueberfaellig + (T.ueberfaellig === 1 ? " Prüfung überfällig" : " Prüfungen überfällig")));
+    }
+    if (gezeigtRot !== l.rot) {
+      if (gezeigtRot == null || !g || reduce) { zahl.textContent = String(l.rot); }
+      else {
+        var o = { v: gezeigtRot };
+        g.to(o, { v: l.rot, duration: 0.6, ease: "power3.out", snap: { v: 1 }, onUpdate: function () { zahl.textContent = String(o.v); } });
+        g.fromTo(zahl, { scale: 1.12 }, { scale: 1, duration: 0.6, ease: "expo.out" });
+        /* Sicherheitsnetz: steht die Animation still (Tab im Hintergrund), zeigt die Zahl trotzdem den richtigen Wert */
+        setTimeout(function () { var z = document.getElementById("rotzahl"); if (z) z.textContent = String(gezeigtRot); }, 900);
+      }
+      gezeigtRot = l.rot;
+    }
+    lageKlein.textContent = frei ? "Alle Punkte sind erfüllt und kein Risiko ist rot. Die Freigabe gilt für diesen Stand." : "";
+    lageKlein.hidden = !frei;
+
+    /* Gates */
+    gl.gates.forEach(function (x) {
+      var ga = K.gates.filter(function (y) { return y.id === x.id; })[0];
+      var b = $('.gate[data-id="' + x.id + '"]', gatesEl);
+      b.dataset.ok = String(x.ok);
+      var z = $(".zustand", b);
+      z.textContent = "";
+      z.appendChild(icon(x.ok ? "kreisCheck" : "kreis"));
+      var wort = x.ok ? "erfüllt" : x.grund === "ueberfaellig" ? "Prüfung überfällig" : x.grund === "neubewertung" ? "Neubewertung nötig" : "offen";
+      $(".wort", b).textContent = wort;
+      b.dataset.grund = x.grund || "";
+      if (ga.typ === "manuell") {
+        b.setAttribute("aria-pressed", String(x.ok));
+        b.setAttribute("aria-label", ga.text + ", " + wort + ". Zum Umschalten drücken.");
+      } else {
+        b.setAttribute("aria-label", ga.text + ", " + wort + ". Springt zur Stelle.");
+      }
+      if (!erstmals && vorigeGates[x.id] !== x.ok && g && !reduce) {
+        g.fromTo(z, { scale: 0.6 }, { scale: 1, duration: 0.5, ease: "back.out(2)" });
+      }
+      vorigeGates[x.id] = x.ok;
+    });
+
+    /* Zeilen */
+    K.massnahmen.forEach(function (m) {
+      var li = $("#m-" + m.id);
+      var st = B.statusVon(stand, m.id);
+      var lv = STATI.indexOf(st);
+      $$(".seg button", li).forEach(function (bt) {
+        var an = bt.dataset.status === st;
+        bt.setAttribute("aria-checked", String(an));
+        bt.tabIndex = an ? 0 : -1;
+      });
+      var e = l.liste.filter(function (x) { return x.id === (risikoVon[m.id] || {}).id; })[0];
+      var badge = $('[data-rolle="risiko"]', li);
+      if (e) {
+        var rr = risikoVon[m.id];
+        var neuText = "Risiko " + (e.modus === "nachher" ? rr.klasse + " → " + e.klasse : e.klasse) + (e.rot ? " rot" : " akzeptiert");
+        badge.className = "badge " + (e.rot ? "rot" : "ok");
+        if (badge.textContent !== neuText) {
+          var hatteText = badge.textContent !== "";
+          badge.textContent = neuText;
+          if (hatteText && !erstmals && g && !reduce) g.fromTo(badge, { scale: 0.9 }, { scale: 1, duration: 0.5, ease: "back.out(2)" });
+        }
+        var ablB = $('[data-rolle="abl"]', li);
+        ablB.className = "badge rot";
+        ablB.hidden = !e.ueberfaellig;
+      }
+      var d = ms(m.id);
+      var warn = $('[data-rolle="warn"]', li);
+      warn.hidden = !(lv === STATI.length - 1 && (!d.datum || !d.nachweis.trim()));
+      var fv = $("#f-v-" + m.id), fd = $("#f-d-" + m.id), fn = $("#f-n-" + m.id);
+      if (document.activeElement !== fv) fv.value = d.verantwortlich;
+      if (document.activeElement !== fd) fd.value = d.datum;
+      if (document.activeElement !== fn) fn.value = d.nachweis;
+    });
+
+    /* Balken */
+    l.liste.forEach(function (e) {
+      var r = K.risiken.filter(function (x) { return x.id === e.id; })[0];
+      var b = $('.brow[data-id="' + e.id + '"]', balken);
+      var fu = $(".fuell", b), vor = $(".vorher", b), wert = $(".bwert", b);
+      var ziel = e.klasse / SKALA;
+      var vorWert = r.klasse / SKALA;
+      fu.classList.toggle("rot", e.rot);
+      wert.className = "bwert " + (e.rot ? "rot" : "ok");
+      wert.textContent = e.modus === "nachher" ? r.klasse + " → " + e.klasse : String(e.klasse);
+      b.setAttribute("aria-label", r.id + ", " + r.titel + ", wirksam " + e.klasse + (e.rot ? ", rot" : ", akzeptiert") +
+        (e.modus === "nachher" ? ", vorher " + r.klasse : "") + (e.ueberfaellig ? ", Prüfung überfällig, Wirkung ausgesetzt" : ""));
+      b.title = r.titel + (e.ueberfaellig ? " (Prüfung überfällig, Wirkung ausgesetzt)" : "");
+      if (erstmals && g && !reduce) {
+        g.fromTo(fu, { scaleX: 0 }, { scaleX: ziel, duration: 0.9, delay: 0.25 + K.risiken.indexOf(r) * 0.04, ease: "expo.out" });
+        g.fromTo(vor, { scaleX: 0 }, { scaleX: vorWert, duration: 0.9, delay: 0.25 + K.risiken.indexOf(r) * 0.04, ease: "expo.out" });
+      } else if (g) {
+        var lang = vorigeKlasse[e.id] != null && e.klasse < K.meta.schwelle && vorigeKlasse[e.id] >= K.meta.schwelle;
+        g.to(fu, { scaleX: ziel, duration: dur(lang ? 0.9 : 0.55), ease: "power3.out" });
+        g.set(vor, { scaleX: vorWert });
+      } else {
+        fu.style.transform = "scaleX(" + ziel + ")";
+        vor.style.transform = "scaleX(" + vorWert + ")";
+      }
+      vorigeKlasse[e.id] = e.klasse;
+    });
+  }
+
+  function fussText() {
+    $("#fuss-text").textContent = K.meta.hinweis + " Keine echten Personendaten eintragen, nur Rollen und Kürzel. " +
+      (DEMO ? "Demo: Es wird nichts gespeichert."
+        : speicherOk ? "Der Stand wird automatisch in diesem Browser gespeichert. Mit „Stand speichern“ legst du ihn zusätzlich als Datei ab."
+        : "Speichern im Browser ist nicht möglich, der Stand geht beim Schließen verloren. „Stand speichern“ legt ihn als Datei ab.");
+  }
+
+  /* Hinweis unten mit optionalem Rückgängig, statt Bestätigungsdialog */
+  var toastTimer = null;
+  function hinweis(text, rueckgaengig) {
+    var t = $("#toast");
+    $("#toast-text").textContent = text;
+    var u = $("#toast-undo");
+    u.hidden = !rueckgaengig;
+    u.onclick = function () { if (rueckgaengig) rueckgaengig(); t.hidden = true; clearTimeout(toastTimer); };
+    t.hidden = false;
+    if (g && !reduce) g.fromTo(t, { y: 16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, ease: "power3.out" });
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 8000);
+  }
+
+  function ersetzeStand(neu, text) {
+    var alt = JSON.parse(JSON.stringify(stand));
+    stand = neu;
+    speichern(); update(false);
+    hinweis(text, function () { stand = bereinigen(alt); speichern(); update(false); });
+  }
+
+  $("#reset").addEventListener("click", function () { ersetzeStand(leer(), "Stand zurückgesetzt."); });
+
+  /* ---------- Fristenrechner ---------- */
+  function utcZ(d) { return d.toISOString().replace(/\.\d{3}Z$/, "Z"); }
+  function lokalZeit(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "T" + pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
+  function dauerText(min) {
+    var t = Math.floor(min / 1440), s = Math.floor((min % 1440) / 60), m = min % 60, teile = [];
+    if (t) teile.push(t + (t === 1 ? " Tag" : " Tage"));
+    if (t || s) teile.push(s + " Std");
+    teile.push(m + " Min");
+    return teile.join(" ");
+  }
+  function zeile(klasse, haupt, klein) {
+    var f = document.createDocumentFragment();
+    f.appendChild(h("span", klasse, haupt));
+    if (klein) f.appendChild(h("small", null, klein));
+    return f;
+  }
+
+  function updateFristen() {
+    var fr = K.fristen, s = stand.fristen;
+    var p = $("#fr-panne-erg"); p.textContent = "";
+    if (!istZeit(s.panne)) {
+      p.className = "fr-ergebnis leer"; p.textContent = "Noch keine Zeit eingetragen.";
+    } else {
+      p.className = "fr-ergebnis";
+      var r = B.fristPanne(utcZ(new Date(s.panne)), utcZ(new Date()), fr.panne_stunden);
+      var ende = new Date(Date.parse(r.ende)).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      var m = Math.abs(r.restMinuten);
+      if (r.abgelaufen) p.appendChild(zeile("rot-text", "Frist abgelaufen vor " + dauerText(m), "Das Ende war am " + ende + " Uhr."));
+      else p.appendChild(zeile(r.restMinuten < 1440 ? "warn-text" : "ok-text", "Noch " + dauerText(m), "Meldung bis " + ende + " Uhr."));
+    }
+    var a = $("#fr-anfrage-erg"); a.textContent = "";
+    if (!istDatum(s.anfrage)) {
+      a.className = "fr-ergebnis leer"; a.textContent = "Noch kein Eingang eingetragen.";
+    } else {
+      a.className = "fr-ergebnis";
+      var q = B.fristAnfrage(s.anfrage, heuteIso(), fr.anfrage_monate);
+      if (q.abgelaufen) a.appendChild(zeile("rot-text", "Frist abgelaufen vor " + tageText(-q.tage), "Das Ende war am " + deDatum(q.ende) + "."));
+      else if (q.tage === 0) a.appendChild(zeile("warn-text", "Heute ist der letzte Tag", "Antwort bis " + deDatum(q.ende) + "."));
+      else a.appendChild(zeile(q.tage <= 7 ? "warn-text" : "ok-text", "Noch " + tageNom(q.tage), "Antwort bis " + deDatum(q.ende) + "."));
+    }
+    if (document.activeElement !== $("#fr-panne")) $("#fr-panne").value = s.panne;
+    if (document.activeElement !== $("#fr-anfrage")) $("#fr-anfrage").value = s.anfrage;
+  }
+
+  function baueFristen() {
+    var fr = K.fristen;
+    $("#fr-panne-text").textContent = fr.panne_text;
+    $("#fr-anfrage-text").textContent = fr.anfrage_text;
+    $("#fr-hinweis").textContent = fr.hinweis;
+    $("#fr-panne").addEventListener("input", function (e) { stand.fristen.panne = e.target.value; speichern(); updateFristen(); });
+    $("#fr-anfrage").addEventListener("input", function (e) { stand.fristen.anfrage = e.target.value; speichern(); updateFristen(); });
+    $("#fr-panne-jetzt").addEventListener("click", function () { stand.fristen.panne = lokalZeit(new Date()); speichern(); updateFristen(); });
+    $("#fr-anfrage-heute").addEventListener("click", function () { stand.fristen.anfrage = heuteIso(); speichern(); updateFristen(); });
+    setInterval(updateFristen, 30000);
+  }
+
+  /* ---------- Stand als Datei speichern und laden ---------- */
+  function standSpeichern() {
+    var daten = { tool: "showcase:dsfa-betriebscheck", version: 1, katalog: K.meta.beispiel, gespeichert: new Date().toISOString(), stand: stand };
+    var blob = new Blob([JSON.stringify(daten, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "showcase:dsfa-betriebscheck-stand-" + heuteIso() + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    hinweis("Stand als Datei gespeichert: " + a.download);
+  }
+
+  function standLaden(datei) {
+    if (!datei) return;
+    if (datei.size > 1024 * 1024) { hinweis("Die Datei ist zu groß für einen Stand."); return; }
+    var rd = new FileReader();
+    rd.onload = function () {
+      var d;
+      try { d = JSON.parse(String(rd.result)); } catch (e) { d = null; }
+      if (!d || d.tool !== "showcase:dsfa-betriebscheck" || !d.stand || typeof d.stand !== "object") {
+        hinweis("Die Datei ist kein Stand des DSFA-Betriebschecks.");
+        return;
+      }
+      ersetzeStand(bereinigen(d.stand), "Stand geladen" + (d.gespeichert ? " (gespeichert am " + deDatum(String(d.gespeichert).slice(0, 10)) + ")." : "."));
+    };
+    rd.onerror = function () { hinweis("Die Datei konnte nicht gelesen werden."); };
+    rd.readAsText(datei);
+  }
+
+  $("#akt-speichern").addEventListener("click", standSpeichern);
+  $("#akt-laden").addEventListener("click", function () { $("#datei").click(); });
+  $("#datei").addEventListener("change", function (e) { standLaden(e.target.files[0]); e.target.value = ""; });
+
+  /* ---------- Bericht (nur im Druck sichtbar) ---------- */
+  function tabelle(kopf, zeilen) {
+    var t = h("table"), th = h("thead"), tr = h("tr"), tb = h("tbody");
+    kopf.forEach(function (k) { tr.appendChild(h("th", null, k)); });
+    th.appendChild(tr); t.appendChild(th);
+    zeilen.forEach(function (z) {
+      var r = h("tr");
+      z.forEach(function (c) {
+        var td = h("td");
+        if (c && typeof c === "object") { td.className = c.k; td.textContent = c.t; } else td.textContent = c;
+        r.appendChild(td);
+      });
+      tb.appendChild(r);
+    });
+    t.appendChild(tb);
+    return t;
+  }
+
+  function baueBericht() {
+    var heute = heuteIso();
+    var l = B.lage(K, stand, heute), gl = B.goLive(K, stand, heute), T = B.termine(K, stand, heute);
+    var aen = B.aenderung(stand.aenderung.t, stand.aenderung.erledigt);
+    var b = $("#bericht");
+    b.textContent = "";
+    b.appendChild(h("h2", null, "Prüfbericht"));
+    b.appendChild(h("p", "stand", "Stand vom " + deDatum(heute) + " · Beispielkatalog: " + K.meta.beispiel + " · " + K.meta.quelle));
+    b.appendChild(h("p", "status " + (gl.frei ? "frei" : "gesperrt"), gl.frei ? "Go-Live frei" : "Go-Live gesperrt"));
+    b.appendChild(h("p", null, l.rot + " von " + K.risiken.length + " Risiken sind rot. " + gl.offen.length + " von " + K.gates.length + " Go-Live-Punkten sind offen." +
+      (T.ueberfaellig ? " " + T.ueberfaellig + (T.ueberfaellig === 1 ? " Wiederholungsprüfung ist überfällig." : " Wiederholungsprüfungen sind überfällig.") : "")));
+
+    b.appendChild(h("h3", null, "Go-Live-Punkte"));
+    b.appendChild(tabelle(["Punkt", "Stand"], gl.gates.map(function (x) {
+      var ga = K.gates.filter(function (y) { return y.id === x.id; })[0];
+      var wort = x.ok ? "erfüllt" : x.grund === "ueberfaellig" ? "Prüfung überfällig" : x.grund === "neubewertung" ? "Neubewertung nötig" : "offen";
+      return [ga.text, { k: x.ok ? "ok-text" : "rot-text", t: wort }];
+    })));
+
+    b.appendChild(h("h3", null, "Maßnahmen und Restrisiko"));
+    b.appendChild(tabelle(["Nr.", "Maßnahme", "Status", "Zuständig", "Letzte Prüfung", "Nachweis", "Risiko"], K.massnahmen.map(function (m) {
+      var d = stand.massnahmen[m.id] || {};
+      var r = risikoVon[m.id];
+      var e = l.liste.filter(function (x) { return x.id === (r || {}).id; })[0];
+      var risiko = e ? (e.modus === "nachher" ? r.klasse + " → " + e.klasse : String(e.klasse)) + (e.rot ? " rot" : " akzeptiert") + (e.ueberfaellig ? ", Wirkung ausgesetzt" : "") : "";
+      return [m.id, m.kurz, d.status || "offen", d.verantwortlich || "", d.datum ? deDatum(d.datum) : "", d.nachweis || "", e ? { k: e.rot ? "rot-text" : "ok-text", t: risiko } : ""];
+    })));
+
+    b.appendChild(h("h3", null, "Prüftermine"));
+    if (!T.aktiv.length) b.appendChild(h("p", null, "Keine Maßnahme mit Prüftermin ist umgesetzt."));
+    else b.appendChild(tabelle(["Nr.", "Maßnahme", "Nächste Prüfung", "Stand"], T.aktiv.map(function (t) {
+      var m = massnahmeVon(t.id);
+      var z = ZUSTAND[t.zustand](t);
+      return [t.id, m.kurz, t.naechste ? deDatum(t.naechste) : "kein Datum", { k: z[0] === "rot" ? "rot-text" : z[0] === "warn" ? "warn-text" : "ok-text", t: z[1] }];
+    })));
+    if (T.wartend.length) b.appendChild(h("p", "stand", "Noch nicht umgesetzt, ohne Termin: " + T.wartend.join(", ") + "."));
+
+    b.appendChild(h("h3", null, "Neubewertung der DSFA (Art. 35 Abs. 11)"));
+    var text = aen.zustand === "kein" ? "Kein Auslöser eingetragen." : aen.zustand === "noetig" ? "DSFA neu bewerten, " + aen.n + " Auslöser eingetragen." : "Neubewertung am " + deDatum(stand.aenderung.erledigt) + " erledigt.";
+    b.appendChild(h("p", aen.zustand === "noetig" ? "rot-text" : "", text));
+    var ul = h("ul");
+    K.aenderungs_trigger.forEach(function (tx, i) { if (stand.aenderung.t[i]) ul.appendChild(h("li", null, tx)); });
+    if (ul.children.length) b.appendChild(ul);
+    if (stand.aenderung.notiz) b.appendChild(h("p", null, "Notiz: " + stand.aenderung.notiz));
+
+    b.appendChild(h("h3", null, "Fristen"));
+    var fz = [];
+    if (istZeit(stand.fristen.panne)) {
+      var rp = B.fristPanne(utcZ(new Date(stand.fristen.panne)), utcZ(new Date()), K.fristen.panne_stunden);
+      fz.push(["Datenpanne, Kenntnis am " + new Date(stand.fristen.panne).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " Uhr",
+        { k: rp.abgelaufen ? "rot-text" : "ok-text", t: (rp.abgelaufen ? "abgelaufen vor " : "noch ") + dauerText(Math.abs(rp.restMinuten)) }]);
+    }
+    if (istDatum(stand.fristen.anfrage)) {
+      var rq = B.fristAnfrage(stand.fristen.anfrage, heute, K.fristen.anfrage_monate);
+      fz.push(["Anfrage, Eingang am " + deDatum(stand.fristen.anfrage) + ", Antwort bis " + deDatum(rq.ende),
+        { k: rq.abgelaufen ? "rot-text" : "ok-text", t: rq.abgelaufen ? "abgelaufen vor " + tageText(-rq.tage) : "noch " + tageNom(rq.tage) }]);
+    }
+    if (fz.length) b.appendChild(tabelle(["Frist", "Stand zum Druckzeitpunkt"], fz));
+    else b.appendChild(h("p", null, "Keine Frist eingetragen."));
+
+    var hw = h("div", "hinweise");
+    hw.appendChild(h("p", null, K.meta.hinweis + " Fristen ohne Wochenenden und Feiertage. Keine echten Personendaten eintragen."));
+    hw.appendChild(h("p", null, "Regeln: Ein Risiko zählt mit dem Wert nach der Maßnahme nur, wenn die Maßnahme getestet und ihre Wiederholungsprüfung nicht überfällig ist. Rot ab " + K.meta.schwelle + ". Go-Live nur, wenn alle Punkte erfüllt sind."));
+    b.appendChild(hw);
+    var us = h("div", "unterschriften");
+    us.appendChild(h("div", null, "Datum, Unterschrift Heimleitung"));
+    us.appendChild(h("div", null, "Datum, Unterschrift Datenschutzbeauftragter"));
+    b.appendChild(us);
+  }
+
+  $("#akt-bericht").addEventListener("click", function () { baueBericht(); window.print(); });
+  window.addEventListener("beforeprint", baueBericht);
+
+  baueGates();
+  baueZeilen();
+  baueBalken();
+  baueAenderung();
+  baueFristen();
+  fussText();
+  update(true);
+  if (DEMO) { $("#demo-hinweis").hidden = false; }
+  if (DRUCK || DEMO) baueBericht();
+
+  /* Einstieg: ein ruhiger Auftritt der Zeilen */
+  if (g && !reduce) {
+    g.from(".zeile", { y: 14, autoAlpha: 0, duration: 0.7, ease: "expo.out", stagger: 0.035, clearProps: "all" });
+    g.from(".lage", { y: 10, autoAlpha: 0, duration: 0.8, ease: "expo.out", clearProps: "all" });
+  }
+
+  /* Für Tests im Browser erreichbar */
+  window.__betriebscheck = { stand: function () { return stand; }, setze: setzeStatus, update: update };
+})();
+
+</script>
+</body>
+</html>

@@ -10,7 +10,9 @@
 
 Ein zweites Teammitglied sollte einen Workflow-Schritt ohne zusätzliche Erklärung nachvollziehen können.
 
-## Vorführung
+## Öffentliche Funktionsprobe
+
+Die Vorführung erzeugt einen Notizzettel aus eigenen Testwerten. Kurs-Workflows bleiben in der privaten Fassung.
 
 Erstelle eine Dokumentationsnotiz für einen frei erfundenen Workflow-Schritt.
 
@@ -19,7 +21,7 @@ Erstelle eine Dokumentationsnotiz für einen frei erfundenen Workflow-Schritt.
 
 **Erwartung.** Die erzeugte Story des Knotens nennt Eingang, Aufgabe und nachfolgenden Datenstand.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/n8n-notizzettel.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/n8n-notizzettel.html#demo)
 
 ## Rahmen und Ausbau
 

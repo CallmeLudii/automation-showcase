@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; media-src blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glücks Galaxy — Baukasten</title>
+
+
+<style>
+  :root {
+    --bg-deep: #0A0E27;
+    --bg-panel: #10163A;
+    --bg-panel-raised: #161D48;
+    --text-primary: #E8E6F0;
+    --text-muted: #8A8FB8;
+    --line: #262C57;
+    --positive: #5EEAD4;
+    --neutral: #A78BFA;
+    --critical: #F97362;
+    --gold: #FBBF60;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: 'IBM Plex Sans', sans-serif;
+    overflow: hidden;
+  }
+
+  body {
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1px 1px at 70% 15%, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1px 1px at 85% 60%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1px 1px at 40% 80%, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1px 1px at 10% 65%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1px 1px at 55% 45%, rgba(255,255,255,0.25), transparent),
+      radial-gradient(1px 1px at 92% 85%, rgba(255,255,255,0.35), transparent);
+    background-size: 100% 100%;
+  }
+
+  .app { position: relative; width: 100%; height: 100vh; display: flex; flex-direction: column; }
+
+  .body-row { flex: 1; display: flex; min-height: 0; }
+
+  /* ---------- Header / toolbar ---------- */
+  .header {
+    padding: 20px 28px 14px;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .header .titles { max-width: 60%; }
+  .header .eyebrow-row {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .header .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .process-switch-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    background: none;
+    border: 1px solid rgba(251,191,96,0.35);
+    border-radius: 20px;
+    padding: 2px 9px;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .process-switch-btn:hover { background: rgba(251,191,96,0.1); }
+  .process-score-badge {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text-muted);
+    background: var(--bg-panel); border: 1px solid var(--line); border-radius: 20px;
+    padding: 2px 10px; pointer-events: auto;
+  }
+  .header h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 26px;
+    margin-top: 4px;
+  }
+  .header p {
+    margin-top: 6px;
+    max-width: 440px;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .toolbar button, .toolbar label.file-btn {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12.5px;
+    padding: 8px 13px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1px solid var(--line);
+    background: var(--bg-panel);
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+  .toolbar button:hover, .toolbar label.file-btn:hover { border-color: #3B4380; }
+  .toolbar button.mode-toggle { background: var(--gold); border-color: var(--gold); color: #1A1200; font-weight: 500; }
+  .toolbar button.mode-toggle.build { background: var(--bg-panel); border-color: var(--gold); color: var(--gold); }
+  .toolbar input[type=file] { display: none; }
+
+  .legend {
+    position: absolute; bottom: 24px; left: 28px;
+    display: flex; gap: 20px; z-index: 5;
+    font-size: 12px; color: var(--text-muted);
+  }
+  .legend .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
+
+  .add-node-btn {
+    position: absolute; bottom: 24px; right: 28px; z-index: 5;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px; padding: 11px 18px; border-radius: 8px;
+    background: var(--gold); color: #1A1200; font-weight: 500;
+    border: none; cursor: pointer; display: none;
+  }
+  .add-node-btn.show { display: inline-flex; align-items: center; gap: 6px; }
+  .add-node-btn:hover { filter: brightness(1.08); }
+
+  .canvas-wrap { flex: 1; position: relative; }
+  svg#galaxy { width: 100%; height: 100%; display: block; }
+
+  .flow-line { stroke: #333B6E; stroke-width: 1.5; fill: none; stroke-dasharray: 4 6; }
+
+  .empty-canvas {
+    position: absolute; inset: 0;
+    display: none;
+    flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; pointer-events: none;
+  }
+  .empty-canvas.show { display: flex; }
+  .empty-canvas p { color: var(--text-muted); font-size: 13.5px; max-width: 260px; margin-top: 8px; }
+  .empty-canvas .big { font-family: 'Fraunces', serif; font-size: 20px; color: var(--text-primary); }
+
+  .node-glow { filter: blur(14px); opacity: 0.55; }
+  .node { cursor: pointer; }
+  .node.draggable { cursor: grab; }
+  .node.dragging { cursor: grabbing; }
+  .node circle.core { transition: filter 180ms ease; }
+  .node:hover circle.core { filter: brightness(1.25); }
+  .node.selected circle.ring { opacity: 1; }
+  .node circle.ring { fill: none; stroke: var(--gold); stroke-width: 1.5; opacity: 0; transition: opacity 200ms ease; }
+
+  .node-label { font-family: 'IBM Plex Sans', sans-serif; font-size: 12.5px; fill: var(--text-primary); text-anchor: middle; pointer-events: none; }
+  .node-sub { font-family: 'IBM Plex Mono', monospace; font-size: 10px; fill: var(--text-muted); text-anchor: middle; pointer-events: none; }
+
+  .alert-badge { animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 0.35; r: 20; } 50% { opacity: 0; r: 30; } }
+
+  .build-hint {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11.5px;
+    color: var(--text-muted); background: rgba(16,22,58,0.7);
+    padding: 8px 28px; border-bottom: 1px solid var(--line);
+    display: none;
+  }
+  .build-hint.show { display: block; }
+
+  /* ---------- Side panel ---------- */
+  .panel {
+    width: 420px; max-width: 92vw; height: 100%;
+    background: var(--bg-panel);
+    border-left: 1px solid var(--line);
+    position: relative; z-index: 10;
+    transform: translateX(100%);
+    transition: transform 260ms cubic-bezier(.2,.8,.2,1);
+    overflow-y: auto; flex-shrink: 0;
+  }
+  .panel.open { transform: translateX(0); }
+  .panel-inner { padding: 28px 26px 60px; }
+
+  .panel-close { position: absolute; top: 22px; right: 22px; background: none; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; line-height: 1; }
+  .panel-close:hover { color: var(--text-primary); }
+
+  .panel-status { display: inline-flex; align-items: center; gap: 7px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; padding: 5px 10px; border-radius: 20px; margin-bottom: 16px; }
+  .panel-status .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .panel-status select { background: none; border: none; color: inherit; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; cursor: pointer; }
+  .panel-status select option { background: var(--bg-panel); color: var(--text-primary); }
+
+  .panel h2 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 22px; margin-bottom: 4px; }
+  .panel .step-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text-muted); margin-bottom: 20px; }
+
+  .field-label { font-size: 11px; color: var(--text-muted); margin-bottom: 5px; display:block; }
+  input.text-input, textarea.text-input {
+    width: 100%; background: var(--bg-panel-raised); border: 1px solid var(--line);
+    border-radius: 5px; color: var(--text-primary); font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13.5px; padding: 8px 10px; margin-bottom: 14px;
+  }
+  textarea.text-input { resize: vertical; min-height: 60px; line-height: 1.5; }
+  input.text-input:focus, textarea.text-input:focus { outline: 1px solid var(--gold); }
+
+  .name-input {
+    font-family: 'Fraunces', serif; font-size: 20px; background: none; border: none;
+    border-bottom: 1px dashed var(--line); color: var(--text-primary);
+    padding: 2px 0 6px; width: 100%; margin-bottom: 4px;
+  }
+  .name-input:focus { outline: none; border-bottom-color: var(--gold); }
+
+  .kpi-row, .emo-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+  .kpi-row input, .emo-row input[type=text] { flex: 1; }
+  .emo-row input[type=number] { width: 60px; text-align: center; }
+  .row-del { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 16px; padding: 0 4px; flex-shrink: 0; }
+  .row-del:hover { color: var(--critical); }
+
+  .add-row-btn {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: var(--text-muted);
+    background: none; border: 1px dashed var(--line); border-radius: 5px;
+    padding: 6px 10px; cursor: pointer; margin-bottom: 18px; width: 100%;
+  }
+  .add-row-btn:hover { color: var(--gold); border-color: var(--gold); }
+
+  .section-title { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; margin-top: 22px; font-weight: 500; }
+
+  .rec-box { background: linear-gradient(180deg, rgba(251,191,96,0.08), rgba(251,191,96,0.02)); border: 1px solid rgba(251,191,96,0.3); border-radius: 8px; padding: 14px 14px 6px; }
+  .rec-box .rec-label { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--gold); margin-bottom: 8px; }
+  .rec-note { margin-top: -6px; margin-bottom: 12px; font-size: 11px; color: var(--text-muted); }
+
+  .delete-node-btn {
+    margin-top: 26px; width: 100%; padding: 10px; background: none;
+    border: 1px solid rgba(249,115,98,0.4); color: var(--critical); border-radius: 6px;
+    font-family: 'IBM Plex Sans', sans-serif; font-size: 12.5px; cursor: pointer;
+  }
+  .delete-node-btn:hover { background: rgba(249,115,98,0.1); }
+
+  .alert-toggle-row { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; font-size: 12.5px; color: var(--text-muted); }
+
+  .kpi-row-view { display: flex; gap: 14px; margin-bottom: 20px; flex-wrap: wrap; }
+  .kpi-box { flex: 1; min-width: 120px; background: var(--bg-panel-raised); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; }
+  .kpi-box .num { font-family: 'IBM Plex Mono', monospace; font-size: 18px; }
+  .kpi-box .label { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+  .emo-dim { margin-bottom: 12px; }
+  .emo-dim-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+  .emo-dim-top .val { font-family: 'IBM Plex Mono', monospace; color: var(--text-muted); }
+  .emo-track { height: 5px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .emo-fill { height: 100%; border-radius: 3px; transition: width 200ms ease; }
+  .quote-box { background: var(--bg-panel-raised); border-left: 2px solid var(--line); padding: 12px 14px; font-size: 13px; font-style: italic; color: var(--text-muted); line-height: 1.55; border-radius: 0 6px 6px 0; }
+  .quote-source { font-family: 'IBM Plex Mono', monospace; font-style: normal; font-size: 10.5px; margin-top: 6px; opacity: 0.7; }
+  .rec-actions { display: flex; gap: 10px; margin-top: 14px; }
+  .rec-actions button { font-family: 'IBM Plex Sans', sans-serif; font-size: 12.5px; padding: 8px 14px; border-radius: 5px; cursor: pointer; border: 1px solid var(--line); background: transparent; color: var(--text-primary); }
+  .rec-actions button.primary { background: var(--gold); border-color: var(--gold); color: #1A1200; font-weight: 500; }
+
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+
+  /* ---------- Modals ---------- */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(6,8,20,0.72);
+    display: none; align-items: center; justify-content: center; z-index: 50;
+    opacity: 0; transition: opacity 150ms ease;
+  }
+  .modal-overlay.show { display: flex; opacity: 1; }
+  .modal-box {
+    width: 420px; max-width: 90vw; background: var(--bg-panel);
+    border: 1px solid var(--line); border-radius: 10px; padding: 26px 24px;
+    transform: translateY(6px); transition: transform 150ms ease;
+    max-height: 82vh; overflow-y: auto;
+  }
+  .modal-overlay.show .modal-box { transform: translateY(0); }
+  .modal-box h3 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 19px; margin-bottom: 6px; }
+  .modal-box .modal-sub { font-size: 12.5px; color: var(--text-muted); margin-bottom: 18px; line-height: 1.5; }
+  .modal-choice {
+    display: block; width: 100%; text-align: left; background: var(--bg-panel-raised);
+    border: 1px solid var(--line); border-radius: 7px; padding: 13px 14px; margin-bottom: 10px;
+    color: var(--text-primary); cursor: pointer; font-family: 'IBM Plex Sans', sans-serif;
+  }
+  .modal-choice:hover { border-color: var(--gold); }
+  .modal-choice .t { font-size: 13.5px; font-weight: 500; margin-bottom: 3px; }
+  .modal-choice .d { font-size: 11.5px; color: var(--text-muted); line-height: 1.4; }
+  .modal-cancel { margin-top: 6px; background: none; border: none; color: var(--text-muted); font-size: 12px; cursor: pointer; }
+
+  .process-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--bg-panel-raised); border: 1px solid var(--line); border-radius: 7px;
+    padding: 10px 12px; margin-bottom: 8px;
+  }
+  .process-item.active { border-color: var(--gold); }
+  .process-item .p-name { font-size: 13.5px; cursor: pointer; flex: 1; }
+  .process-item .p-actions { display: flex; gap: 8px; }
+  .process-item .p-actions button {
+    background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 13px;
+  }
+  .process-item .p-actions button:hover { color: var(--text-primary); }
+  .process-item .p-actions button.danger:hover { color: var(--critical); }
+  .modal-new-btn {
+    width: 100%; padding: 10px; margin-top: 4px; margin-bottom: 6px;
+    background: none; border: 1px dashed var(--line); border-radius: 7px;
+    color: var(--text-muted); cursor: pointer; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px;
+  }
+  .modal-new-btn:hover { color: var(--gold); border-color: var(--gold); }
+
+  .ref-box {
+    background: var(--bg-panel-raised); border: 1px dashed var(--line); border-radius: 7px;
+    padding: 12px 14px; margin-bottom: 18px; font-size: 12px; color: var(--text-muted);
+    line-height: 1.6; white-space: pre-line;
+  }
+  .ref-box .ref-title { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--gold); margin-bottom: 8px; white-space: normal; }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(10px);
+    background: var(--bg-panel-raised); border: 1px solid var(--line); color: var(--text-primary);
+    font-size: 12.5px; padding: 10px 16px; border-radius: 20px;
+    opacity: 0; pointer-events: none; transition: opacity 200ms ease, transform 200ms ease;
+    z-index: 60;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.error { border-color: rgba(249,115,98,0.5); color: var(--critical); }
+
+  @media (max-width: 640px) {
+    .header .titles { max-width: 100%; }
+    .header h1 { font-size: 21px; }
+    .panel { width: 100%; }
+  }
+
+  /* ---------- Print / PDF summary ---------- */
+  #printSummary { display: none; }
+  @media print {
+    body * { visibility: hidden; }
+    #printSummary, #printSummary * { visibility: visible; }
+    #printSummary { display: block; position: absolute; top: 0; left: 0; width: 100%; background: #fff; color: #111; padding: 20px; }
+    .ps-title { font-family: 'Fraunces', serif; font-size: 24px; margin-bottom: 4px; }
+    .ps-sub { font-size: 12px; color: #555; margin-bottom: 24px; }
+    .ps-node { border: 1px solid #ccc; border-radius: 6px; padding: 14px 16px; margin-bottom: 14px; break-inside: avoid; }
+    .ps-node h3 { font-family: 'Fraunces', serif; font-size: 16px; margin-bottom: 4px; }
+    .ps-status { display: inline-block; font-size: 11px; font-family: 'IBM Plex Mono', monospace; padding: 2px 8px; border-radius: 10px; margin-bottom: 8px; }
+    .ps-row { font-size: 12px; margin-bottom: 4px; }
+    .ps-label { color: #555; }
+  }
+</style>
+</head>
+<body>
+
+<div id="printSummary"></div>
+
+<div class="app">
+  <div class="header">
+    <div class="titles">
+      <div class="eyebrow-row">
+        <div class="eyebrow" id="modeEyebrow">Glücks Galaxy · Präsentationsmodus</div>
+        <button class="process-switch-btn" onclick="openProcessModal()">Prozesse ▾</button>
+        <span class="process-score-badge" id="processScoreBadge"></span>
+      </div>
+      <h1 id="processTitle">Kundenanfrage bis Lieferung</h1>
+      <p id="processSub">Jeder Stern ist ein Touchpoint. Klicke auf einen Stern für Details.</p>
+    </div>
+    <div class="toolbar">
+      <button class="mode-toggle" id="modeBtn" onclick="toggleMode()">Baukasten öffnen</button>
+      <label class="file-btn">Importieren<input type="file" id="importFile" accept="application/json" onchange="importData(event)"></label>
+      <button onclick="exportData()">Exportieren</button>
+      <button onclick="printSummary()">Als PDF / Drucken</button>
+    </div>
+  </div>
+
+  <div class="build-hint" id="buildHint">Baukasten aktiv: Sterne verschieben per Ziehen · Klicken zum Bearbeiten · unten rechts neuen Touchpoint anlegen</div>
+
+  <div class="body-row">
+    <div class="canvas-wrap">
+      <svg id="galaxy" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet"></svg>
+
+      <div class="empty-canvas" id="emptyCanvas">
+        <div class="big">Noch keine Touchpoints</div>
+        <p>Öffne den Baukasten-Modus und lege den ersten Touchpoint für diesen Prozess an.</p>
+      </div>
+
+      <div class="legend">
+        <span><span class="dot" style="background:#5EEAD4"></span>Positiv</span>
+        <span><span class="dot" style="background:#A78BFA"></span>Unklar</span>
+        <span><span class="dot" style="background:#F97362"></span>Kritisch</span>
+      </div>
+
+      <button class="add-node-btn" id="addNodeBtn" onclick="openTemplateModal()">+ Touchpoint hinzufügen</button>
+    </div>
+
+    <div class="panel" id="panel">
+      <div class="panel-inner" id="panelInner"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="templateModal">
+  <div class="modal-box">
+    <h3>Neuen Touchpoint anlegen</h3>
+    <div class="modal-sub">Vorlage wählen — befüllt die passenden Dimensionen automatisch mit den festen Pilotphase-Fragen/Kategorien.</div>
+    <button class="modal-choice" onclick="addNode('employee')">
+      <div class="t">Mitarbeiter-Touchpoint</div>
+      <div class="d">Belastung, Sinnempfinden, Vertrauen, Klarheit, Zufriedenheit — feste Pulsbefragungs-Fragen als Referenz</div>
+    </button>
+    <button class="modal-choice" onclick="addNode('customer')">
+      <div class="t">Kunden-Touchpoint</div>
+      <div class="d">Zufriedenheit, Vertrauen, Frustration — feste Sentiment-Kategorien für Tickets als Referenz</div>
+    </button>
+    <button class="modal-choice" onclick="addNode('blank')">
+      <div class="t">Leer anlegen</div>
+      <div class="d">Ohne Vorlage, alle Felder frei befüllen</div>
+    </button>
+    <button class="modal-cancel" onclick="closeModal('templateModal')">Abbrechen</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="processModal">
+  <div class="modal-box">
+    <h3>Prozesse</h3>
+    <div class="modal-sub">Jeder Prozess ist eine eigene Galaxie mit eigenen Touchpoints — z. B. ein Prozess pro Kunde oder pro Abteilung.</div>
+    <div id="processList"></div>
+    <button class="modal-new-btn" onclick="createProcess()">+ Neuen Prozess anlegen</button>
+    <button class="modal-cancel" onclick="closeModal('processModal')">Schließen</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'showcase:gluecksGalaxyData_v2';
+
+const defaultNodes = [{"id": "anfrage", "name": "Fiktive Anfrage", "x": 145, "y": 160, "status": "positive", "kpi": [{"num": "12", "label": "Demo-Vorgänge"}], "emotions": [{"label": "Klarheit", "val": 72, "direction": "positive"}], "unklareAntwortquote": 8, "anzahlRueckmeldungen": 8, "quote": "Die nächsten Schritte waren verständlich.", "quoteSource": "Fiktives Feedback", "recommendation": "Zuständigkeit für die Übergabe benennen.", "refTitle": "", "refText": ""}, {"id": "beratung", "name": "Beratung", "x": 400, "y": 290, "status": "neutral", "kpi": [{"num": "2", "label": "Fiktive Tage"}], "emotions": [{"label": "Orientierung", "val": 62, "direction": "positive"}], "unklareAntwortquote": 16, "anzahlRueckmeldungen": 6, "quote": "Ein Zeitfenster würde mir helfen.", "quoteSource": "Fiktives Feedback", "recommendation": "Zeitfenster für den nächsten Kontakt nennen.", "refTitle": "", "refText": ""}, {"id": "abschluss", "name": "Abschluss", "x": 700, "y": 190, "status": "positive", "kpi": [], "emotions": [], "unklareAntwortquote": 0, "anzahlRueckmeldungen": 0, "quote": "", "quoteSource": "", "recommendation": "Rückmeldung als nächsten Prüfpunkt definieren.", "refTitle": "", "refText": ""}];
+
+function newProcess(title) {
+  return { title: title || "Neuer Prozess", nodes: [], flow: [], connections: [] };
+}
+
+function connectionsFromFlow(flow) {
+  const conns = [];
+  for (let i = 0; i < flow.length - 1; i++) conns.push({ a: flow[i], b: flow[i+1] });
+  return conns;
+}
+
+function defaultState() {
+  const id = 'proc-1';
+  const procs = {};
+  const flow = defaultNodes.map(n => n.id);
+  procs[id] = { title: "Kundenanfrage bis Lieferung", nodes: JSON.parse(JSON.stringify(defaultNodes)), flow, connections: connectionsFromFlow(flow) };
+  return { processes: procs, activeProcessId: id };
+}
+
+let state = defaultState();
+
+function migrateIfNeeded(data) {
+  // legacy single-process shape: { title, nodes, flow }
+  if (data && data.nodes && data.flow && !data.processes) {
+    const id = 'proc-1';
+    const procs = {};
+    procs[id] = { title: data.title || "Importierter Prozess", nodes: data.nodes, flow: data.flow, connections: connectionsFromFlow(data.flow) };
+    return { processes: procs, activeProcessId: id };
+  }
+  return data;
+}
+
+function isValidState(data) {
+  return data && typeof data === 'object' && data.processes && typeof data.processes === 'object'
+    && data.activeProcessId && data.processes[data.activeProcessId];
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    let data = JSON.parse(raw);
+    data = migrateIfNeeded(data);
+    if (isValidState(data)) {
+      sanitizeState(data);
+      state = data;
+    }
+  } catch (e) {
+    console.warn('Konnte gespeicherte Daten nicht laden, starte mit Vorlage.', e);
+  }
+}
+
+function sanitizeState(data) {
+  // guard against corrupted / partially missing fields so the app never hard-crashes
+  Object.keys(data.processes).forEach(pid => {
+    const p = data.processes[pid];
+    if (!Array.isArray(p.nodes)) p.nodes = [];
+    if (!Array.isArray(p.flow)) p.flow = p.nodes.map(n => n.id);
+    // drop flow entries pointing to nodes that no longer exist
+    const nodeIds = new Set(p.nodes.map(n => n.id));
+    p.flow = p.flow.filter(id => nodeIds.has(id));
+    if (!Array.isArray(p.connections)) p.connections = connectionsFromFlow(p.flow);
+    p.connections = p.connections.filter(c => c && nodeIds.has(c.a) && nodeIds.has(c.b) && c.a !== c.b);
+    p.connections.forEach(c => { if (!['sequenz','und','oder'].includes(c.type)) c.type = 'sequenz'; });
+    p.nodes.forEach(n => {
+      if (!Array.isArray(n.kpi)) n.kpi = [];
+      if (!Array.isArray(n.emotions)) n.emotions = [];
+      n.emotions.forEach(e => {
+        e.val = Math.max(0, Math.min(100, Number(e.val) || 0));
+        if (e.direction !== 'negative') e.direction = 'positive';
+      });
+      if (typeof n.x !== 'number' || isNaN(n.x)) n.x = 500;
+      if (typeof n.y !== 'number' || isNaN(n.y)) n.y = 350;
+      if (typeof n.lane !== 'string') n.lane = '';
+      if (typeof n.unklareAntwortquote !== 'number' || isNaN(n.unklareAntwortquote)) n.unklareAntwortquote = 0;
+      n.unklareAntwortquote = Math.max(0, Math.min(100, n.unklareAntwortquote));
+      if (typeof n.anzahlRueckmeldungen === 'number' && !isNaN(n.anzahlRueckmeldungen)) {
+        n.anzahlRueckmeldungen = Math.max(0, n.anzahlRueckmeldungen);
+      } else {
+        n.anzahlRueckmeldungen = null; // nicht erfasst — wird nicht als "zu wenig" gewertet
+      }
+      if (!Array.isArray(n.history)) n.history = [];
+      n.name = n.name || 'Unbenannter Touchpoint';
+    });
+    if (!p.title) p.title = 'Unbenannter Prozess';
+  });
+  if (!data.processes[data.activeProcessId]) {
+    data.activeProcessId = Object.keys(data.processes)[0];
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    showToast('Speichern fehlgeschlagen — Änderungen bleiben nur bis zum Schließen der Seite erhalten.', true);
+  }
+}
+
+loadState();
+
+function current() { return state.processes[state.activeProcessId]; }
+
+let mode = 'present'; // 'present' | 'build'
+let selectedId = null;
+let dragInfo = null;
+
+const svg = document.getElementById('galaxy');
+const ns = "http://www.w3.org/2000/svg";
+function el(tag, attrs) {
+  const e = document.createElementNS(ns, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+
+const statusColor = { positive:"#5EEAD4", neutral:"#A78BFA", critical:"#F97362" };
+function statusMeta(status) {
+  if (status === 'positive') return { color:'#5EEAD4', label:'Positiv' };
+  if (status === 'critical') return { color:'#F97362', label:'Kritisch — Handlung empfohlen' };
+  return { color:'#A78BFA', label:'Unklar — im Zweifel kritisch behandelt' };
+}
+
+function normalize(e) {
+  const v = Math.max(0, Math.min(100, Number(e.val) || 0));
+  return e.direction === 'negative' ? 100 - v : v;
+}
+
+function computeStatus(n) {
+  if (!n.emotions || !n.emotions.length) {
+    return { status: 'neutral', score: null, spread: null, reasons: ['Keine Emotionsdaten hinterlegt.'] };
+  }
+  const normVals = n.emotions.map(normalize);
+  const score = normVals.reduce((s,v) => s+v, 0) / normVals.length;
+  const spread = Math.max(...normVals) - Math.min(...normVals);
+  const quote = n.unklareAntwortquote || 0;
+  const n_resp = n.anzahlRueckmeldungen;
+
+  const reasons = [];
+  if (n_resp !== null && n_resp < 5) reasons.push(`Nur ${n_resp} Rückmeldung${n_resp===1?'':'en'} erfasst (Mindestgröße 5)`);
+  if (quote >= 30) reasons.push(`Anteil "keine Angabe": ${quote}% (Schwelle 30%)`);
+  if (n.emotions.length < 3) {
+    reasons.push(`Nur ${n.emotions.length} Dimension${n.emotions.length===1?'':'en'} erfasst — Widerspruchsprüfung braucht mind. 3, um verlässlich zu sein`);
+  } else if (spread > 40) {
+    reasons.push(`Widerspruch zwischen Dimensionen: ${spread.toFixed(0)} Punkte Spanne (Schwelle 40)`);
+  }
+
+  if (reasons.length) {
+    return { status: 'neutral', score, spread, reasons };
+  }
+  if (score >= 70) {
+    return { status: 'positive', score, spread, reasons: [`Score ${score.toFixed(0)} ≥ 70`] };
+  }
+  return { status: 'critical', score, spread, reasons: [`Score ${score.toFixed(0)} < 70`] };
+}
+
+function computeProcessScore(proc) {
+  const scores = proc.nodes.map(n => computeStatus(n).score).filter(s => s !== null);
+  if (!scores.length) return null;
+  return scores.reduce((s,v) => s+v, 0) / scores.length;
+}
+
+/* ---------- Lanes (Pools) ---------- */
+function getLanes(proc) {
+  const seen = [];
+  proc.nodes.forEach(n => { const l = (n.lane || '').trim() || 'Ohne Zuweisung'; if (!seen.includes(l)) seen.push(l); });
+  if (!seen.length) seen.push('Ohne Zuweisung');
+  return seen;
+}
+function laneBand(proc, laneName) {
+  const lanes = getLanes(proc);
+  const name = (laneName || '').trim() || 'Ohne Zuweisung';
+  let idx = lanes.indexOf(name);
+  if (idx === -1) idx = 0;
+  const h = 700 / lanes.length;
+  return { top: idx*h, bottom: (idx+1)*h, mid: idx*h + h/2, index: idx, height: h };
+}
+
+function radiusFor(n) {
+  if (!n.emotions || !n.emotions.length) return 18;
+  const avg = n.emotions.reduce((s,e)=>s+Number(e.val),0) / n.emotions.length;
+  return 16 + avg / 8;
+}
+function svgPoint(evt) {
+  const pt = svg.createSVGPoint();
+  const rect = svg.getBoundingClientRect();
+  const vb = svg.viewBox.baseVal;
+  pt.x = vb.x + (evt.clientX - rect.left) / rect.width * vb.width;
+  pt.y = vb.y + (evt.clientY - rect.top) / rect.height * vb.height;
+  return pt;
+}
+
+/* ---------- Toast ---------- */
+let toastTimer = null;
+function showToast(msg, isError) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.toggle('error', !!isError);
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ---------- Render ---------- */
+function render() {
+  const proc = current();
+  svg.innerHTML = '';
+  document.getElementById('processTitle').textContent = proc.title;
+  const procScore = computeProcessScore(proc);
+  document.getElementById('processScoreBadge').textContent = procScore !== null ? 'Prozess-Score: ' + procScore.toFixed(0) : 'Prozess-Score: —';
+  document.getElementById('emptyCanvas').classList.toggle('show', proc.nodes.length === 0);
+
+  const anyLaneSet = proc.nodes.some(n => (n.lane || '').trim());
+  if (anyLaneSet) {
+    const lanes = getLanes(proc);
+    lanes.forEach((laneName, i) => {
+      const band = laneBand(proc, laneName);
+      svg.appendChild(el('rect', { x:0, y:band.top, width:1000, height:band.height, fill: i % 2 === 0 ? 'rgba(255,255,255,0.02)' : 'rgba(255,255,255,0.045)' }));
+      svg.appendChild(el('line', { x1:0, y1:band.top, x2:1000, y2:band.top, stroke:'#262C57', 'stroke-width':1 }));
+      const laneLabel = el('text', { x:14, y:band.top + 18, style:'font-family:IBM Plex Mono, monospace; font-size:11px; fill:#8A8FB8;' });
+      laneLabel.textContent = laneName;
+      svg.appendChild(laneLabel);
+    });
+  }
+
+  const gatewayColor = { sequenz: '#333B6E', und: '#FBBF60', oder: '#5EEAD4' };
+  proc.connections.forEach(c => {
+    const a = proc.nodes.find(n => n.id === c.a);
+    const b = proc.nodes.find(n => n.id === c.b);
+    if (!a || !b) return;
+    const type = c.type || 'sequenz';
+    const midX = (a.x + b.x) / 2;
+    const midY = (a.y + b.y) / 2 - 40;
+    const attrs = { d:`M ${a.x} ${a.y} Q ${midX} ${midY} ${b.x} ${b.y}`, class:'flow-line', stroke: gatewayColor[type] };
+    if (type === 'oder') attrs['stroke-dasharray'] = '2 5';
+    if (type === 'und') attrs['stroke-width'] = 2.2;
+    svg.appendChild(el('path', attrs));
+    if (type !== 'sequenz') {
+      const tag = el('text', { x: midX, y: midY, 'text-anchor':'middle', style:`font-family:IBM Plex Mono, monospace; font-size:9.5px; fill:${gatewayColor[type]};` });
+      tag.textContent = type === 'und' ? 'UND' : 'ODER';
+      svg.appendChild(tag);
+    }
+  });
+
+  proc.nodes.forEach(n => {
+    const g = el('g', { class: 'node' + (mode==='build' ? ' draggable' : ''), 'data-id': n.id });
+    const r = radiusFor(n);
+    const calc = computeStatus(n);
+    const color = statusColor[calc.status] || statusColor.neutral;
+
+    g.appendChild(el('circle', { cx:n.x, cy:n.y, r:r+10, fill:color, class:'node-glow' }));
+    if (calc.status === 'critical') g.appendChild(el('circle', { cx:n.x, cy:n.y, r:20, fill:'none', stroke:color, 'stroke-width':1.5, class:'alert-badge' }));
+    g.appendChild(el('circle', { cx:n.x, cy:n.y, r:r+7, class:'ring' }));
+    g.appendChild(el('circle', { cx:n.x, cy:n.y, r:r, fill:color, class:'core' }));
+
+    const label = el('text', { x:n.x, y:n.y + r + 22, class:'node-label' });
+    label.textContent = n.name;
+    g.appendChild(label);
+
+    const sub = el('text', { x:n.x, y:n.y + r + 37, class:'node-sub' });
+    sub.textContent = calc.status === 'critical' ? 'KRITISCH' : (calc.status === 'neutral' ? 'unklar' : 'stabil');
+    g.appendChild(sub);
+
+    if (n.lane) {
+      const laneTag = el('text', { x:n.x, y:n.y + r + 51, class:'node-sub', style:'font-style:italic; opacity:.75;' });
+      laneTag.textContent = '· ' + n.lane;
+      g.appendChild(laneTag);
+    }
+
+    if (n.id === selectedId) g.classList.add('selected');
+
+    g.addEventListener('mousedown', () => {
+      if (mode !== 'build') return;
+      dragInfo = { id: n.id, moved:false };
+      g.classList.add('dragging');
+    });
+    g.addEventListener('click', () => {
+      if (dragInfo && dragInfo.moved) return;
+      selectNode(n.id);
+    });
+
+    svg.appendChild(g);
+  });
+}
+
+svg.addEventListener('mousemove', (evt) => {
+  if (!dragInfo) return;
+  const proc = current();
+  const n = proc.nodes.find(x => x.id === dragInfo.id);
+  if (!n) return;
+  const p = svgPoint(evt);
+  n.x = Math.max(30, Math.min(970, p.x));
+  let yMin = 30, yMax = 670;
+  if ((n.lane || '').trim()) {
+    const band = laneBand(proc, n.lane);
+    yMin = Math.max(30, band.top + 34);
+    yMax = Math.min(670, band.bottom - 34);
+    if (yMin > yMax) { yMin = band.top + band.height/2; yMax = yMin; }
+  }
+  n.y = Math.max(yMin, Math.min(yMax, p.y));
+  dragInfo.moved = true;
+  render();
+});
+window.addEventListener('mouseup', () => {
+  if (dragInfo && dragInfo.moved) saveState();
+  dragInfo = null;
+});
+window.addEventListener('keydown', (evt) => {
+  if (evt.key !== 'Escape') return;
+  document.querySelectorAll('.modal-overlay.show').forEach(m => m.classList.remove('show'));
+  if (document.getElementById('panel').classList.contains('open')) closePanel();
+});
+window.addEventListener('error', (evt) => {
+  showToast('Es ist ein unerwarteter Fehler aufgetreten. Deine Daten bleiben gespeichert.', true);
+});
+
+function toggleMode() {
+  mode = mode === 'present' ? 'build' : 'present';
+  const btn = document.getElementById('modeBtn');
+  btn.textContent = mode === 'build' ? 'Präsentation anzeigen' : 'Baukasten öffnen';
+  btn.classList.toggle('build', mode === 'build');
+  document.getElementById('modeEyebrow').textContent = 'Glücks Galaxy · ' + (mode === 'build' ? 'Baukasten-Modus' : 'Präsentationsmodus');
+  document.getElementById('buildHint').classList.toggle('show', mode === 'build');
+  document.getElementById('addNodeBtn').classList.toggle('show', mode === 'build');
+  render();
+  if (selectedId) renderPanel(selectedId);
+}
+
+function selectNode(id) {
+  selectedId = id;
+  render();
+  renderPanel(id);
+  document.getElementById('panel').classList.add('open');
+}
+
+function closePanel() {
+  document.getElementById('panel').classList.remove('open');
+  selectedId = null;
+  render();
+}
+
+/* ---------- Templates & node CRUD ---------- */
+const TEMPLATES = {
+  employee: {
+    label: "Mitarbeiter-Touchpoint",
+    emotions: [
+      { label:"Belastung", val:50, direction:"negative" }, { label:"Sinnempfinden", val:50, direction:"positive" },
+      { label:"Vertrauen", val:50, direction:"positive" }, { label:"Klarheit", val:50, direction:"positive" }, { label:"Zufriedenheit", val:50, direction:"positive" }
+    ],
+    refTitle: "FESTE PULSBEFRAGUNGS-FRAGEN (PILOTPHASE)",
+    refText: "Skala 1–5 + „keine Angabe“ (zählt in „Anteil keine Angabe“ unten ein)\n\nBelastung: Ich kann mein Arbeitspensum in der vorgesehenen Zeit bewältigen.\nSinnempfinden: Meine Arbeit trägt spürbar zu etwas bei, das mir wichtig ist.\nVertrauen: Ich kann mich darauf verlassen, dass Probleme, die ich anspreche, ernst genommen werden.\nKlarheit: Ich weiß, was in meiner Rolle von mir erwartet wird.\nZufriedenheit: Alles in allem bin ich mit meiner aktuellen Arbeitssituation zufrieden.\n\nFreitext: Was sollte sich als Erstes ändern, wenn du eine Sache aussuchen könntest?"
+  },
+  customer: {
+    label: "Kunden-Touchpoint",
+    emotions: [ { label:"Zufriedenheit", val:50, direction:"positive" }, { label:"Vertrauen", val:50, direction:"positive" }, { label:"Frustration", val:50, direction:"negative" } ],
+    refTitle: "FESTE SENTIMENT-KATEGORIEN FÜR TICKETS (PILOTPHASE)",
+    refText: "Positiv – explizites Lob, Dank\nSachlich/neutral – reine Faktenanfrage ohne erkennbare Emotion\nUnklar/gemischt – widersprüchliche Signale oder zu wenig Text → zählt in „Anteil keine Angabe“ unten ein\nFrustriert – Beschwerde, Verärgerung, Wiederholungsanfrage\nBesorgt/verunsichert – Unsicherheit aus Sorge, nicht aus Ärger"
+  },
+  blank: { label: "Touchpoint", emotions: [], refTitle: "", refText: "" }
+};
+
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function openTemplateModal() { openModal('templateModal'); }
+
+function addNode(templateKey) {
+  closeModal('templateModal');
+  const tpl = TEMPLATES[templateKey] || TEMPLATES.blank;
+  const proc = current();
+  let i = 1;
+  while (proc.nodes.find(n => n.id === 'neu-' + i)) i++;
+  const id = 'neu-' + i;
+  const prevId = proc.flow.length ? proc.flow[proc.flow.length - 1] : null;
+  proc.nodes.push({
+    id, name: "Neuer " + tpl.label, x: 500, y: 350, lane: '',
+    kpi: [], emotions: JSON.parse(JSON.stringify(tpl.emotions)), unklareAntwortquote: 0, anzahlRueckmeldungen: null, history: [],
+    quote: "", quoteSource: "", recommendation: "",
+    refTitle: tpl.refTitle, refText: tpl.refText
+  });
+  proc.flow.push(id);
+  if (prevId) proc.connections.push({ a: prevId, b: id });
+  saveState();
+  selectNode(id);
+}
+
+function deleteNode(id) {
+  const proc = current();
+  proc.nodes = proc.nodes.filter(n => n.id !== id);
+  proc.flow = proc.flow.filter(x => x !== id);
+  proc.connections = proc.connections.filter(c => c.a !== id && c.b !== id);
+  saveState();
+  closePanel();
+  showToast('Touchpoint gelöscht.');
+}
+
+function hasConnection(proc, a, b) {
+  return proc.connections.some(c => (c.a === a && c.b === b) || (c.a === b && c.b === a));
+}
+function toggleConnection(id, otherId) {
+  const proc = current();
+  if (hasConnection(proc, id, otherId)) {
+    proc.connections = proc.connections.filter(c => !((c.a === id && c.b === otherId) || (c.a === otherId && c.b === id)));
+  } else {
+    proc.connections.push({ a: id, b: otherId, type: 'sequenz' });
+  }
+  saveState();
+  render();
+  renderPanel(id);
+}
+function setConnectionType(id, otherId, type) {
+  const proc = current();
+  const conn = proc.connections.find(c => (c.a === id && c.b === otherId) || (c.a === otherId && c.b === id));
+  if (!conn) return;
+  conn.type = type;
+  saveState();
+  render();
+  renderPanel(id);
+}
+
+/* ---------- Panel rendering ---------- */
+function renderPanel(id) {
+  const n = current().nodes.find(x => x.id === id);
+  const inner = document.getElementById('panelInner');
+  if (!n) { inner.innerHTML = ''; return; }
+  if (mode === 'build') renderEditPanel(n, inner);
+  else renderViewPanel(n, inner);
+}
+
+function renderViewPanel(n, inner) {
+  n.kpi = n.kpi || []; n.emotions = n.emotions || []; n.history = n.history || []; n.lane = n.lane || '';
+  const calc = computeStatus(n);
+  const meta = statusMeta(calc.status);
+  const kpiHtml = n.kpi.map(k => `
+    <div class="kpi-box"><div class="num">${escapeHtml(k.num)}</div><div class="label">${escapeHtml(k.label)}</div></div>
+  `).join('') || '<div style="color:var(--text-muted); font-size:12.5px;">Keine KPI hinterlegt.</div>';
+
+  const emoHtml = n.emotions.map(e => `
+    <div class="emo-dim">
+      <div class="emo-dim-top"><span>${escapeHtml(e.label)}${e.direction==='negative' ? ' <span style=\"opacity:.55\">(invertiert)</span>' : ''}</span><span class="val">${e.val}/100</span></div>
+      <div class="emo-track"><div class="emo-fill" style="width:${e.val}%; background:${meta.color}"></div></div>
+    </div>
+  `).join('') || '<div style="color:var(--text-muted); font-size:12.5px;">Keine Emotionsdaten hinterlegt.</div>';
+
+  const trendHtml = n.history.length ? `
+    <div class="section-title">Verlauf</div>
+    <div class="ref-box" style="white-space:normal;">
+      ${n.history.map(h => Math.round(h.score)).join(' → ')} ${calc.score !== null ? '→ ' + calc.score.toFixed(0) + ' (aktuell)' : ''}
+      <div style="margin-top:6px; opacity:.7; font-size:10.5px;">${n.history.map(h => h.date).join(' · ')}</div>
+    </div>` : '';
+
+  inner.innerHTML = `
+    <button class="panel-close" onclick="closePanel()">&times;</button>
+    <div class="panel-status" style="background:${meta.color}22; color:${meta.color}">
+      <span class="dot" style="background:${meta.color}"></span>${meta.label}${calc.score !== null ? ` · Score ${calc.score.toFixed(0)}` : ''}
+    </div>
+    <h2>${escapeHtml(n.name)}</h2>
+    <div class="step-tag">Prozessschritt · ${escapeHtml(current().title)}${n.lane ? ' · ' + escapeHtml(n.lane) : ''}</div>
+    <div class="kpi-row-view">${kpiHtml}</div>
+    ${trendHtml}
+    <div class="section-title">Emotionale Dimensionen</div>
+    ${emoHtml}
+    <div class="section-title">Sentiment-Beispiel</div>
+    <div class="quote-box">${n.quote ? '„' + escapeHtml(n.quote) + '“' : '<span style="opacity:.6">Kein Zitat hinterlegt.</span>'}
+      ${n.quoteSource ? `<div class="quote-source">${escapeHtml(n.quoteSource)}</div>` : ''}
+    </div>
+    ${n.recommendation ? `
+    <div class="section-title">KI-Handlungsempfehlung</div>
+    <div class="rec-box">
+      <div class="rec-label">VORSCHLAG · WARTET AUF PRÜFUNG</div>
+      <p style="font-size:13.5px; line-height:1.55; padding-bottom:14px;">${escapeHtml(n.recommendation)}</p>
+      <div class="rec-actions">
+        <button class="primary" onclick="approveRec(this)">Freigeben</button>
+        <button onclick="this.closest('.rec-box').querySelector('p').contentEditable='true'; this.closest('.rec-box').querySelector('p').focus();">Bearbeiten</button>
+      </div>
+      <div class="rec-note" style="margin-top:10px; margin-bottom:14px;">Human-in-the-Loop: Jede Empfehlung wird vor Kundenkontakt geprüft.</div>
+    </div>` : ''}
+  `;
+}
+
+function approveRec(btn) { btn.textContent = "Freigegeben ✓"; btn.disabled = true; btn.style.opacity = "0.7"; }
+
+function renderEditPanel(n, inner) {
+  n.kpi = n.kpi || []; n.emotions = n.emotions || []; n.history = n.history || []; n.lane = n.lane || '';
+  const calc = computeStatus(n);
+  const meta = statusMeta(calc.status);
+
+  const kpiRows = n.kpi.map((k, i) => `
+    <div class="kpi-row">
+      <input class="text-input" style="margin:0" placeholder="Wert, z. B. 2,1 Tage" value="${escapeAttr(k.num)}" oninput="updateKpi('${n.id}',${i},'num',this.value)">
+      <input class="text-input" style="margin:0" placeholder="Bezeichnung" value="${escapeAttr(k.label)}" oninput="updateKpi('${n.id}',${i},'label',this.value)">
+      <button class="row-del" onclick="removeKpi('${n.id}',${i})">&times;</button>
+    </div>
+  `).join('');
+
+  const emoRows = n.emotions.map((e, i) => `
+    <div class="emo-row">
+      <input type="text" class="text-input" style="margin:0" placeholder="Dimension, z. B. Vertrauen" value="${escapeAttr(e.label)}" oninput="updateEmo('${n.id}',${i},'label',this.value)">
+      <input type="number" min="0" max="100" class="text-input" style="margin:0" value="${e.val}" oninput="updateEmo('${n.id}',${i},'val',this.value)">
+      <select onchange="updateEmo('${n.id}',${i},'direction',this.value)" style="background:var(--bg-panel-raised); color:var(--text-primary); border:1px solid var(--line); border-radius:5px; font-size:11px; padding:4px;">
+        <option value="positive" ${e.direction!=='negative'?'selected':''}>hoch = gut</option>
+        <option value="negative" ${e.direction==='negative'?'selected':''}>hoch = schlecht</option>
+      </select>
+      <button class="row-del" onclick="removeEmo('${n.id}',${i})">&times;</button>
+    </div>
+  `).join('');
+
+  const reasonsHtml = calc.reasons.map(r => `<div>· ${escapeHtml(r)}</div>`).join('');
+
+  inner.innerHTML = `
+    <button class="panel-close" onclick="closePanel()">&times;</button>
+    <div class="panel-status" style="background:${meta.color}22; color:${meta.color}">
+      <span class="dot" style="background:${meta.color}"></span>${meta.label}${calc.score !== null ? ` · Score ${calc.score.toFixed(0)}` : ''}
+    </div>
+    <div class="ref-box" style="margin-top:-8px;">
+      <div class="ref-title">STATUS AUTOMATISCH BERECHNET</div>
+      ${reasonsHtml}
+    </div>
+
+    <input class="name-input" value="${escapeAttr(n.name)}" oninput="updateField('${n.id}','name',this.value)" placeholder="Touchpoint-Name">
+    <div class="step-tag">Prozessschritt · Ziehen zum Verschieben auf der Karte</div>
+
+    <label class="field-label">Lane / Zuständigkeitsbereich (optional)</label>
+    <input class="text-input" placeholder="z. B. Vertrieb, Produktion, Kunde" value="${escapeAttr(n.lane)}" onchange="updateField('${n.id}','lane',this.value)">
+
+    <div class="section-title">Verbindungen</div>
+    <div class="ref-box" style="white-space:normal;">
+      ${current().nodes.filter(other => other.id !== n.id).map(other => {
+        const conn = hasConnection(current(), n.id, other.id);
+        const connObj = current().connections.find(c => (c.a===n.id&&c.b===other.id)||(c.a===other.id&&c.b===n.id));
+        const type = connObj ? (connObj.type || 'sequenz') : 'sequenz';
+        return `
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; flex:1;">
+            <input type="checkbox" ${conn ? 'checked' : ''} onchange="toggleConnection('${n.id}','${other.id}')">
+            <span>${escapeHtml(other.name)}</span>
+          </label>
+          ${conn ? `
+          <select onchange="setConnectionType('${n.id}','${other.id}',this.value)" style="background:var(--bg-panel-raised); color:var(--text-primary); border:1px solid var(--line); border-radius:5px; font-size:10.5px; padding:3px;">
+            <option value="sequenz" ${type==='sequenz'?'selected':''}>Sequenz</option>
+            <option value="und" ${type==='und'?'selected':''}>UND (parallel)</option>
+            <option value="oder" ${type==='oder'?'selected':''}>ODER (alternativ)</option>
+          </select>` : ''}
+        </div>
+      `;}).join('') || '<span style="opacity:.7">Keine weiteren Touchpoints vorhanden.</span>'}
+    </div>
+    <div class="rec-note" style="margin-top:-10px;">"UND" = beide Pfade laufen parallel. "ODER" = nur einer der Pfade wird gewählt.</div>
+
+    <label class="field-label">Anzahl Rückmeldungen (Stichprobengröße)</label>
+    <input type="number" min="0" class="text-input" value="${n.anzahlRueckmeldungen === null ? '' : n.anzahlRueckmeldungen}" placeholder="z. B. 24" oninput="updateField('${n.id}','anzahlRueckmeldungen', this.value === '' ? null : Math.max(0,Number(this.value)||0))">
+
+    <label class="field-label">Anteil "keine Angabe" bei Befragung (%)</label>
+    <input type="number" min="0" max="100" class="text-input" value="${n.unklareAntwortquote}" oninput="updateField('${n.id}','unklareAntwortquote', Math.max(0,Math.min(100,Number(this.value)||0)))">
+
+    <div class="section-title">Verlauf über Zeit</div>
+    <div class="ref-box" style="white-space:normal;">
+      ${n.history.length ? n.history.map((h,i) => `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;"><span>${h.date} · Score ${Math.round(h.score)}</span><button class="row-del" onclick="removeSnapshot('${n.id}',${i})">&times;</button></div>`).join('') : '<span style="opacity:.7">Noch keine Messpunkte gesichert.</span>'}
+    </div>
+    <button class="add-row-btn" onclick="saveSnapshot('${n.id}')">+ Aktuellen Stand als Messpunkt sichern</button>
+
+    ${n.refText ? `
+    <div class="section-title">Vorlage-Referenz</div>
+    <div class="ref-box"><div class="ref-title">${escapeHtml(n.refTitle)}</div>${escapeHtml(n.refText)}</div>` : ''}
+
+    <div class="section-title">KPI</div>
+    ${kpiRows}
+    <button class="add-row-btn" onclick="addKpi('${n.id}')">+ KPI hinzufügen</button>
+
+    <div class="section-title">Emotionale Dimensionen</div>
+    ${emoRows}
+    <button class="add-row-btn" onclick="addEmo('${n.id}')">+ Dimension hinzufügen</button>
+
+    <div class="section-title">Sentiment-Beispiel</div>
+    <label class="field-label">Zitat / Freitext</label>
+    <textarea class="text-input" oninput="updateField('${n.id}','quote',this.value)">${escapeHtml(n.quote)}</textarea>
+    <label class="field-label">Quelle</label>
+    <input class="text-input" placeholder="z. B. Pulsbefragung Mitarbeiter · Q3" value="${escapeAttr(n.quoteSource)}" oninput="updateField('${n.id}','quoteSource',this.value)">
+
+    <div class="section-title">KI-Handlungsempfehlung</div>
+    <textarea class="text-input" style="min-height:90px" oninput="updateField('${n.id}','recommendation',this.value)">${escapeHtml(n.recommendation)}</textarea>
+    <div class="rec-note">Wird im Präsentationsmodus mit Freigeben/Bearbeiten-Buttons angezeigt (Human-in-the-Loop).</div>
+
+    <button class="delete-node-btn" onclick="if(confirm('Diesen Touchpoint wirklich löschen? Das kann nicht rückgängig gemacht werden.')) deleteNode('${n.id}')">Touchpoint löschen</button>
+  `;
+}
+
+function updateField(id, field, value) {
+  const proc = current();
+  const n = proc.nodes.find(x => x.id === id);
+  if (!n) return;
+  n[field] = value;
+  if (field === 'lane') {
+    const band = laneBand(proc, n.lane);
+    n.y = band.mid;
+  }
+  saveState();
+  render();
+  if (field !== 'name') renderPanel(id);
+}
+
+function addKpi(id) { const n = current().nodes.find(x => x.id === id); n.kpi.push({ num:"", label:"" }); saveState(); renderPanel(id); }
+function removeKpi(id, i) { const n = current().nodes.find(x => x.id === id); n.kpi.splice(i, 1); saveState(); renderPanel(id); }
+
+function saveSnapshot(id) {
+  const n = current().nodes.find(x => x.id === id);
+  const calc = computeStatus(n);
+  const dateStr = new Date().toISOString().slice(0,10);
+  n.history.push({ date: dateStr, score: calc.score, status: calc.status });
+  saveState();
+  renderPanel(id);
+  showToast('Messpunkt gesichert: ' + dateStr);
+}
+function removeSnapshot(id, i) {
+  const n = current().nodes.find(x => x.id === id);
+  n.history.splice(i, 1);
+  saveState();
+  renderPanel(id);
+}
+function updateKpi(id, i, field, value) { const n = current().nodes.find(x => x.id === id); n.kpi[i][field] = value; saveState(); }
+
+function addEmo(id) { const n = current().nodes.find(x => x.id === id); n.emotions.push({ label:"", val:50, direction:"positive" }); saveState(); renderPanel(id); render(); }
+function removeEmo(id, i) { const n = current().nodes.find(x => x.id === id); n.emotions.splice(i, 1); saveState(); renderPanel(id); render(); }
+function updateEmo(id, i, field, value) {
+  const n = current().nodes.find(x => x.id === id);
+  if (field === 'val') n.emotions[i][field] = Math.max(0, Math.min(100, Number(value) || 0));
+  else n.emotions[i][field] = value;
+  saveState();
+  render();
+  if (field === 'direction' || field === 'val') renderPanel(id);
+}
+
+/* ---------- Process management ---------- */
+function openProcessModal() { renderProcessList(); openModal('processModal'); }
+
+function renderProcessList() {
+  const list = document.getElementById('processList');
+  const ids = Object.keys(state.processes);
+  list.innerHTML = ids.map(pid => {
+    const p = state.processes[pid];
+    const active = pid === state.activeProcessId;
+    return `
+      <div class="process-item ${active ? 'active' : ''}">
+        <span class="p-name" onclick="switchProcess('${pid}')">${escapeHtml(p.title)} <span style="color:var(--text-muted); font-size:11px;">(${p.nodes.length} Touchpoints)</span></span>
+        <span class="p-actions">
+          <button title="Umbenennen" onclick="renameProcess('${pid}')">✎</button>
+          ${ids.length > 1 ? `<button title="Löschen" class="danger" onclick="deleteProcess('${pid}')">🗑</button>` : ''}
+        </span>
+      </div>
+    `;
+  }).join('');
+}
+
+function switchProcess(pid) {
+  if (!state.processes[pid]) return;
+  state.activeProcessId = pid;
+  closePanel();
+  closeModal('processModal');
+  saveState();
+  render();
+  showToast('Prozess gewechselt: ' + state.processes[pid].title);
+}
+
+function createProcess() {
+  const name = prompt('Name des neuen Prozesses (z. B. Kundenname oder Prozessbezeichnung):', 'Neuer Prozess');
+  if (name === null) return;
+  const id = 'proc-' + Date.now();
+  state.processes[id] = newProcess(name.trim() || 'Neuer Prozess');
+  state.activeProcessId = id;
+  saveState();
+  closeModal('processModal');
+  closePanel();
+  render();
+  showToast('Neuer Prozess angelegt.');
+}
+
+function renameProcess(pid) {
+  const p = state.processes[pid];
+  const name = prompt('Neuer Name für diesen Prozess:', p.title);
+  if (name === null || !name.trim()) return;
+  p.title = name.trim();
+  saveState();
+  renderProcessList();
+  render();
+}
+
+function deleteProcess(pid) {
+  const ids = Object.keys(state.processes);
+  if (ids.length <= 1) { showToast('Der letzte verbleibende Prozess kann nicht gelöscht werden.', true); return; }
+  if (!confirm('Diesen Prozess inklusive aller Touchpoints wirklich löschen? Das kann nicht rückgängig gemacht werden.')) return;
+  delete state.processes[pid];
+  if (state.activeProcessId === pid) state.activeProcessId = Object.keys(state.processes)[0];
+  saveState();
+  renderProcessList();
+  closePanel();
+  render();
+  showToast('Prozess gelöscht.');
+}
+
+/* ---------- Export / Import ---------- */
+function exportData() {
+  try {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'gluecks-galaxy-export.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Export gestartet.');
+  } catch (e) {
+    showToast('Export fehlgeschlagen.', true);
+  }
+}
+
+function importData(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      let data = JSON.parse(reader.result);
+      data = migrateIfNeeded(data);
+      if (!isValidState(data)) throw new Error('invalid shape');
+      sanitizeState(data);
+      state = data;
+      saveState();
+      closePanel();
+      render();
+      showToast('Daten erfolgreich importiert.');
+    } catch (e) {
+      showToast('Diese Datei konnte nicht gelesen werden. Bitte eine mit "Exportieren" erzeugte JSON-Datei verwenden.', true);
+    }
+  };
+  reader.onerror = () => showToast('Datei konnte nicht gelesen werden.', true);
+  reader.readAsText(file);
+  evt.target.value = '';
+}
+
+function escapeHtml(s) { return (s||'').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function escapeAttr(s) { return (s||'').replace(/"/g, '&quot;'); }
+
+function printSummary() {
+  const proc = current();
+  const statusLabel = { positive: 'Positiv', neutral: 'Unklar', critical: 'Kritisch' };
+  const statusBg = { positive: '#c7f7ef', neutral: '#e3d9fb', critical: '#fbd8d2' };
+
+  const nodesHtml = proc.flow.map(id => proc.nodes.find(n => n.id === id)).filter(Boolean).map(n => {
+    n.kpi = n.kpi || []; n.emotions = n.emotions || []; n.history = n.history || []; n.lane = n.lane || '';
+    const calc = computeStatus(n);
+    const kpiLine = n.kpi.length ? n.kpi.map(k => `${escapeHtml(k.label)}: ${escapeHtml(k.num)}`).join(' · ') : '—';
+    const emoLine = n.emotions.length ? n.emotions.map(e => `${escapeHtml(e.label)}: ${e.val}/100`).join(' · ') : '—';
+    const trendLine = n.history.length ? n.history.map(h => Math.round(h.score)).join(' → ') + (calc.score !== null ? ' → ' + calc.score.toFixed(0) + ' (aktuell)' : '') : '—';
+    return `
+      <div class="ps-node">
+        <h3>${escapeHtml(n.name)}</h3>
+        <span class="ps-status" style="background:${statusBg[calc.status]}">${statusLabel[calc.status]}${calc.score!==null ? ' · Score '+calc.score.toFixed(0) : ''}</span>
+        <div class="ps-row"><span class="ps-label">KPI:</span> ${kpiLine}</div>
+        <div class="ps-row"><span class="ps-label">Emotionale Dimensionen:</span> ${emoLine}</div>
+        <div class="ps-row"><span class="ps-label">Verlauf:</span> ${trendLine}</div>
+        ${n.quote ? `<div class="ps-row"><span class="ps-label">Zitat:</span> „${escapeHtml(n.quote)}“ ${n.quoteSource ? '('+escapeHtml(n.quoteSource)+')' : ''}</div>` : ''}
+        ${n.recommendation ? `<div class="ps-row"><span class="ps-label">Handlungsempfehlung:</span> ${escapeHtml(n.recommendation)}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('printSummary').innerHTML = `
+    <div class="ps-title">Glücks Galaxy — ${escapeHtml(proc.title)}</div>
+    <div class="ps-sub">Zusammenfassung erstellt am ${new Date().toLocaleDateString('de-DE')}${computeProcessScore(proc) !== null ? ' · Prozess-Score: ' + computeProcessScore(proc).toFixed(0) : ''}</div>
+    ${nodesHtml}
+  `;
+  window.print();
+}
+
+render();
+</script>
+
+</body>
+</html>

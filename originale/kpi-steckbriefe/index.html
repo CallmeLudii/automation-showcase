@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; media-src blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KPI-Steckbriefe</title>
+<meta name="description" content="Kennzahlen definieren, dokumentieren und verwalten – mit Formel, Datenquelle, Ampel-Schwellwerten und Anti-Falle. Speichert lokal im Browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%A6%3C/text%3E%3C/svg%3E">
+
+
+<style>
+  :root{
+    --bg: #eef1ee;
+    --surface: #ffffff;
+    --surface-muted: #e2e8e3;
+    --border: #ccd6cd;
+    --ink: #17242a;
+    --ink-soft: #52625f;
+    --ink-faint: #8b9a95;
+    --accent: #2c6e7f;
+    --accent-ink: #ffffff;
+    --accent-soft: #dcebee;
+    --green: #2f7d4f;
+    --green-soft: #dcf0e2;
+    --amber: #93650c;
+    --amber-soft: #f6e6c8;
+    --red: #b23b30;
+    --red-soft: #f5dcd8;
+    --mono-surface: #1c2b30;
+    --mono-ink: #dfe9e6;
+    --shadow: 0 1px 2px rgba(23,36,42,.06), 0 8px 24px rgba(23,36,42,.08);
+    color-scheme: light;
+    background: var(--bg);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg: #10171a;
+      --surface: #182226;
+      --surface-muted: #202d31;
+      --border: #2c3c40;
+      --ink: #e7edea;
+      --ink-soft: #a9bab5;
+      --ink-faint: #6c7f7a;
+      --accent: #7cc2d1;
+      --accent-ink: #0d1b1e;
+      --accent-soft: #1e3438;
+      --green: #79cf9c;
+      --green-soft: #1a3326;
+      --amber: #e2b15a;
+      --amber-soft: #3a2e14;
+      --red: #e2887c;
+      --red-soft: #3a1e1a;
+      --mono-surface: #0e1618;
+      --mono-ink: #cfe3de;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+      color-scheme: dark;
+    }
+  }
+
+  *{ box-sizing: border-box; }
+  [hidden]{ display: none !important; }
+  html, body{ height: auto; }
+  body{
+    margin:0; background: var(--bg); color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15px; line-height: 1.5;
+  }
+  h1,h2,h3,.display{
+    font-family: "IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif;
+    text-wrap: balance; letter-spacing: .1px;
+  }
+  code, .mono, .field-mono{ font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+  ::selection{ background: var(--accent-soft); }
+
+  a{ color: inherit; }
+  button{ font: inherit; }
+  input, textarea{ font-family: inherit; font-size: inherit; color: inherit; }
+
+  .app{ max-width: 1180px; margin: 0 auto; padding: 28px 24px 64px; }
+
+  /* ---------- header ---------- */
+  header.topbar{
+    display:flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+    gap: 16px; margin-bottom: 22px; padding-bottom: 20px; border-bottom: 1px solid var(--border);
+  }
+  .brand-eyebrow{
+    font-family:"IBM Plex Mono"; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--accent); margin: 0 0 6px;
+  }
+  .brand h1{ margin:0; font-size: 30px; font-weight: 700; }
+  .brand p{ margin: 4px 0 0; color: var(--ink-soft); font-size: 14px; max-width: 46ch; }
+
+  .toolbar{ display:flex; gap:10px; align-items:center; flex-wrap: wrap; }
+  .search-wrap{ position: relative; }
+  .search-wrap input{
+    width: 220px; padding: 9px 12px 9px 32px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--ink);
+  }
+  .search-wrap input:focus-visible{ outline: 2px solid var(--accent); outline-offset: 1px; }
+  .search-wrap svg{ position:absolute; left:10px; top:50%; transform: translateY(-50%); opacity:.55; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:7px; padding: 9px 14px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    cursor: pointer; font-weight: 500; white-space: nowrap;
+  }
+  .btn:hover{ border-color: var(--ink-faint); }
+  .btn:focus-visible{ outline: 2px solid var(--accent); outline-offset: 1px; }
+  .btn-primary{ background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn-primary:hover{ filter: brightness(1.06); }
+  .btn-ghost{ background: transparent; border-color: transparent; padding: 8px 10px; }
+  .btn-danger{ color: var(--red); }
+  .btn-sm{ padding: 6px 10px; font-size: 13px; }
+
+  .view-toggle{ display:flex; gap:3px; background: var(--surface-muted); padding:3px; border-radius:9px; }
+  .view-toggle button{
+    border:none; background:transparent; padding:7px 13px; border-radius:6px; cursor:pointer;
+    font-size:13px; color: var(--ink-soft); font-weight:500;
+  }
+  .view-toggle button.active{ background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+  .view-toggle button:focus-visible{ outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .group-bar{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:18px; }
+  .group-bar .group-label{ font-size:12.5px; color: var(--ink-faint); margin-right:2px; }
+  .group-chip{
+    font-size:12.5px; padding:5px 13px; border-radius:999px; border:1px solid var(--border);
+    background: var(--surface); color: var(--ink-soft); cursor:pointer; font-weight:500;
+  }
+  .group-chip:hover{ border-color: var(--ink-faint); }
+  .group-chip.active{ background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .group-chip:focus-visible{ outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .card-group-badge{
+    font-family:"IBM Plex Mono"; font-size:10.5px; color: var(--accent); text-transform:uppercase;
+    letter-spacing:.04em; margin:0 0 2px;
+  }
+
+  .status-banner{
+    display:flex; gap:10px; align-items:center; background: var(--amber-soft); color: var(--amber);
+    border: 1px solid var(--amber); border-radius: 8px; padding: 10px 14px; font-size: 13.5px;
+    margin-bottom: 18px;
+  }
+
+  /* ---------- data bar (local-storage / backup notice) ---------- */
+  .databar{
+    display:flex; justify-content: space-between; align-items:center; gap: 12px; flex-wrap: wrap;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 16px; margin-bottom: 18px; font-size: 13px; color: var(--ink-soft);
+  }
+  .databar .actions{ display:flex; gap: 8px; flex-wrap: wrap; }
+
+  /* ---------- example notice ---------- */
+  .examples-notice{
+    display:flex; justify-content: space-between; align-items:center; gap: 12px; flex-wrap: wrap;
+    background: var(--accent-soft); border: 1px dashed var(--accent); color: var(--ink);
+    border-radius: 10px; padding: 10px 16px; margin-bottom: 18px; font-size: 13.5px;
+  }
+  .examples-notice strong{ color: var(--accent); }
+
+  /* ---------- grid ---------- */
+  .grid{
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;
+  }
+  .card{
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; box-shadow: var(--shadow); cursor: pointer; text-align: left;
+    display:flex; flex-direction: column; gap: 10px; min-height: 168px;
+  }
+  .card:hover{ border-color: var(--accent); }
+  .card:focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; }
+  .card-top{ display:flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+  .card-top h3{ margin:0; font-size: 17px; font-weight: 600; line-height: 1.3; }
+  .badge{
+    font-family: "IBM Plex Mono"; font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase;
+    padding: 3px 7px; border-radius: 5px; white-space: nowrap; flex-shrink: 0;
+  }
+  .badge-example{ background: var(--accent-soft); color: var(--accent); }
+  .card-def{ color: var(--ink-soft); font-size: 13.5px; flex-grow: 1;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card-meta{ display:flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--ink-faint); }
+  .card-meta span b{ color: var(--ink-soft); font-weight: 500; }
+  .chip-row{ display:flex; gap: 6px; flex-wrap: wrap; }
+  .chip{
+    font-size: 11px; padding: 3px 8px; border-radius: 999px; font-family:"IBM Plex Mono";
+    white-space: nowrap; max-width: 100%; overflow:hidden; text-overflow: ellipsis;
+  }
+  .chip-green{ background: var(--green-soft); color: var(--green); }
+  .chip-amber{ background: var(--amber-soft); color: var(--amber); }
+  .chip-red{ background: var(--red-soft); color: var(--red); }
+
+  .empty{
+    grid-column: 1 / -1; text-align:center; padding: 64px 20px; color: var(--ink-soft);
+    border: 1px dashed var(--border); border-radius: 12px;
+  }
+  .empty h2{ margin: 0 0 6px; color: var(--ink); font-size: 19px; }
+
+  /* ---------- dashboard view ---------- */
+  .dash-note{
+    font-size:12.5px; color: var(--ink-faint); margin: 0 0 18px; padding: 8px 12px;
+    border: 1px dashed var(--border); border-radius: 8px;
+  }
+  .dash-section{ margin-bottom: 30px; }
+  .dash-section h2{
+    font-size: 14px; margin: 0 0 12px; color: var(--ink-soft); font-weight: 600;
+    text-transform: uppercase; letter-spacing: .05em;
+  }
+  .dash-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .dash-tile{
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 16px; box-shadow: var(--shadow); cursor: pointer; text-align:left;
+  }
+  .dash-tile:hover{ border-color: var(--accent); }
+  .dash-tile:focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; }
+  .dash-tile-head{ display:flex; justify-content: space-between; align-items:flex-start; gap: 8px; margin-bottom: 10px; }
+  .dash-tile-name{ font-weight: 600; font-size: 14px; line-height:1.3; }
+  .dash-tile-type{
+    font-family:"IBM Plex Mono"; font-size: 9.5px; text-transform: uppercase; letter-spacing:.04em;
+    color: var(--ink-faint); white-space: nowrap; flex-shrink:0; margin-top:2px;
+  }
+  .dash-target{ font-size: 19px; font-weight: 600; margin: 2px 0 10px; }
+  .dash-ampel{ display:flex; gap: 4px; height: 10px; border-radius: 6px; overflow:hidden; margin-bottom: 4px; }
+  .dash-tile-foot{
+    display:flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--ink-faint);
+    margin-top: 10px; flex-wrap: wrap;
+  }
+
+  /* ---------- modal ---------- */
+  .overlay{
+    position: fixed; inset: 0; background: rgba(10,16,18,.5); backdrop-filter: blur(1px);
+    display:flex; align-items: flex-start; justify-content:center; padding: 5vh 16px;
+    z-index: 50; overflow-y: auto;
+  }
+  .modal{
+    background: var(--surface); border-radius: 14px; width: 100%; max-width: 640px;
+    box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 5vh;
+  }
+  .modal-head{
+    display:flex; justify-content: space-between; align-items:flex-start; gap: 12px;
+    padding: 20px 22px 14px; border-bottom: 1px solid var(--border);
+  }
+  .modal-head h2{ margin:0; font-size: 21px; }
+  .modal-body{ padding: 18px 22px 6px; display:flex; flex-direction: column; gap: 16px; }
+  .modal-foot{
+    display:flex; justify-content: space-between; align-items:center; gap: 10px;
+    padding: 16px 22px 20px; border-top: 1px solid var(--border); margin-top: 6px;
+  }
+  .modal-foot .right{ display:flex; gap:8px; flex-wrap: wrap; justify-content: flex-end; }
+
+  .field label{ display:block; font-size: 12.5px; font-weight: 600; color: var(--ink-soft);
+    text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+  .field .hint{ font-size: 12px; color: var(--ink-faint); margin-top: 4px; font-weight: 400; text-transform: none; letter-spacing: 0; }
+  .field input, .field textarea{
+    width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--ink); resize: vertical;
+  }
+  .field input:focus-visible, .field textarea:focus-visible{ outline: 2px solid var(--accent); outline-offset: 1px; }
+  .field.invalid input{ border-color: var(--red); }
+  .field-error{ color: var(--red); font-size: 12px; margin-top: 4px; }
+  .row3{ display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  @media (max-width: 520px){ .row3{ grid-template-columns: 1fr; } }
+
+  /* ---------- detail (read) view ---------- */
+  .detail-head{ display:flex; gap: 10px; align-items:flex-start; flex-wrap:wrap; }
+  .detail-head .owner-chip{
+    background: var(--surface-muted); color: var(--ink-soft); font-size: 12.5px;
+    padding: 4px 10px; border-radius: 999px; font-family:"IBM Plex Mono";
+  }
+  .dl{ display:flex; flex-direction: column; gap: 3px; }
+  .dl dt{ font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-faint); font-weight: 600; }
+  .dl dd{ margin: 0; }
+  .mono-block{
+    background: var(--mono-surface); color: var(--mono-ink); border-radius: 8px;
+    padding: 10px 12px; font-size: 13px; white-space: pre-wrap; word-break: break-word;
+  }
+  .thresholds{ display:flex; gap: 8px; flex-wrap: wrap; }
+  .threshold-pill{
+    flex: 1 1 140px; border-radius: 9px; padding: 8px 12px; font-size: 12.5px;
+  }
+  .threshold-pill .lbl{ display:block; font-family:"IBM Plex Mono"; font-size: 10.5px; text-transform: uppercase; letter-spacing:.06em; opacity:.85; margin-bottom:2px; }
+  .antitrap{
+    border-left: 3px solid var(--amber); background: var(--amber-soft); color: var(--ink);
+    border-radius: 0 8px 8px 0; padding: 10px 14px; font-size: 13.5px;
+  }
+  .antitrap .lbl{ font-family:"IBM Plex Mono"; font-size: 11px; text-transform: uppercase; letter-spacing:.06em; color: var(--amber); display:block; margin-bottom:3px; }
+  .timestamps{ font-size: 12px; color: var(--ink-faint); font-family:"IBM Plex Mono"; }
+
+  .visually-hidden{ position:absolute; width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0); }
+
+  footer.foot{
+    text-align:center; color: var(--ink-faint); font-size: 12px; padding-top: 28px;
+  }
+
+  @media print{
+    header.topbar, .toolbar, .databar, .examples-notice, .status-banner, .grid, footer.foot{ display:none !important; }
+    .overlay{ position: static; background: none; padding: 0; backdrop-filter:none; }
+    .modal{ box-shadow:none; border:none; max-width: 100%; }
+    .modal-foot{ display:none; }
+    body{ background: #fff; }
+  }
+  @media (prefers-reduced-motion: reduce){ *{ animation: none !important; transition: none !important; } }
+.r3-intro-overlay{position:fixed;inset:0;z-index:99999;background:#0b0d10;display:flex;align-items:center;justify-content:center;transition:opacity .4s ease;cursor:pointer;}
+.r3-intro-overlay.r3-intro-hide{opacity:0;pointer-events:none;}
+.r3-intro-video{max-width:100%;max-height:100%;width:auto;height:auto;display:block;}
+.r3-intro-skip{position:absolute;bottom:26px;right:26px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);padding:9px 18px;border-radius:999px;font:500 13px system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;backdrop-filter:blur(4px);}
+.r3-intro-skip:hover{background:rgba(255,255,255,.22);}
+.r3-brand-bar{padding:12px 24px;border-bottom:1px solid var(--border);background:var(--bg);}
+.r3-brand-bar img{height:38px;width:auto;display:block;opacity:.92;}
+</style>
+</head>
+<body>
+
+
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <p class="brand-eyebrow">Kennzahlen-Dokumentation</p>
+      <h1>KPI-Steckbriefe</h1>
+      <p>Jede Kennzahl mit Formel, Datenquelle, Ampel-Schwellwerten und Anti-Falle sauber dokumentiert – bevor sie ins Dashboard geht.</p>
+    </div>
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="searchInput" type="search" placeholder="Suchen…" aria-label="Steckbriefe durchsuchen">
+      </div>
+      <div class="view-toggle" id="viewToggle">
+        <button type="button" data-view="cards" class="active">Karten</button>
+        <button type="button" data-view="dashboard">Dashboard</button>
+      </div>
+      <button class="btn btn-primary" id="btnNew" type="button">+ Neuer Steckbrief</button>
+    </div>
+  </header>
+
+  <div id="statusBanner" hidden></div>
+
+  <div class="databar">
+    <span>💾 Alle Steckbriefe werden lokal in diesem Browser gespeichert (nur auf diesem Gerät, in diesem Browser).</span>
+    <div class="actions">
+      <button class="btn btn-sm" id="btnExport" type="button">Sichern (Export)</button>
+      <button class="btn btn-sm" id="btnImport" type="button">Wiederherstellen (Import)</button>
+      <input type="file" id="importFile" accept="application/json" class="visually-hidden">
+    </div>
+  </div>
+
+  <div class="group-bar" id="groupBar" hidden></div>
+
+  <div id="examplesNotice" hidden class="examples-notice">
+    <span><strong>Beispiel-Steckbriefe</strong> zeigen das Format. Bearbeite sie einfach, oder entferne sie.</span>
+    <button class="btn btn-sm" id="btnClearExamples" type="button">Beispiele entfernen</button>
+  </div>
+
+  <main>
+    <div class="grid" id="grid" aria-live="polite"></div>
+  </main>
+
+  <footer class="foot">Läuft komplett offline im Browser – keine Anmeldung, kein Server. Für ein Backup oder den Wechsel auf ein anderes Gerät: „Sichern“ nutzen.</footer>
+</div>
+
+<div id="modalRoot"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "showcase:kpi-steckbriefe:v4";
+
+  var FIELD_DEFS = [
+    { key: "name", label: "Name der Kennzahl", type: "input", required: true, placeholder: "z. B. Durchlaufzeit Auftragsannahme" },
+    { key: "definition", label: "Definition", type: "textarea", placeholder: "Was misst diese Kennzahl genau?" },
+    { key: "formula", label: "Berechnungsformel", type: "textarea", mono: true, placeholder: "z. B. Bestätigungs-Zeitstempel minus Eingangs-Zeitstempel" },
+    { key: "datasource", label: "Datenquelle", type: "textarea", mono: true, placeholder: "System, Tabelle, Spalten – z. B. TMS Soloplan, Tabelle Aufträge, Spalten created_at / confirmed_at" },
+    { key: "interval", label: "Messintervall", type: "input", placeholder: "z. B. täglich, plus 7-Tage-Durchschnitt" },
+    { key: "target", label: "Zielwert", type: "input", placeholder: "z. B. Median unter 24 h" },
+    { key: "owner", label: "Verantwortlicher", type: "input", placeholder: "z. B. Dispo-Teamleitung" },
+    { key: "antitrap", label: "Anti-Falle", type: "textarea", placeholder: "Wie könnte die Kennzahl geschönt werden – und woran erkennt man das?" }
+  ];
+
+  var EXAMPLE_SEED = [{"id": "demo-durchlauf", "name": "Durchlaufzeit", "definition": "Zeit vom Eingang bis zur fachlichen Freigabe.", "formula": "Median der Minuten zwischen Eingang und Freigabe", "datasource": "Fiktiver Testexport", "interval": "wöchentlich", "target": "unter 30 Minuten", "thresholdGreen": "unter 30 Minuten", "group": "Musterprojekt", "chartType": "Liniendiagramm", "isExample": true, "owner": "Projektleitung", "thresholdYellow": "", "thresholdRed": "", "antitrap": "", "dashboardFilters": "", "createdAt": "2026-01-01T10:00:00.000Z", "updatedAt": "2026-01-01T10:00:00.000Z"}, {"id": "demo-rueckfragen", "name": "Anteil mit Rückfragen", "definition": "Anteil der Vorgänge mit mindestens einer Rückfrage.", "formula": "Klärfälle ÷ alle Vorgänge × 100", "datasource": "Fiktive Prüfliste", "interval": "monatlich", "target": "unter 15 %", "thresholdGreen": "unter 15 %", "group": "Musterprojekt", "chartType": "Ampel-Kachel", "isExample": true, "owner": "Projektleitung", "thresholdYellow": "", "thresholdRed": "", "antitrap": "", "dashboardFilters": "", "createdAt": "2026-01-01T10:00:00.000Z", "updatedAt": "2026-01-01T10:00:00.000Z"}];
+
+  var CHART_TYPES = ["Ampel-Kachel", "Liniendiagramm", "Balkendiagramm"];
+
+  var state = { docs: [], search: "", view: "cards", groupFilter: null };
+
+  /* ---------------- storage (localStorage) ---------------- */
+
+  function isoNow(){ return new Date().toISOString(); }
+
+  function loadRaw(){
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw === null) return null; // never initialized
+      var parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch(e){
+      console.error("KPI-Steckbriefe: konnte gespeicherte Daten nicht lesen", e);
+      return [];
+    }
+  }
+
+  function persist(list){
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      return true;
+    } catch(e){
+      console.error("KPI-Steckbriefe: Speichern fehlgeschlagen", e);
+      showBanner("Speichern fehlgeschlagen – der Browserspeicher ist evtl. voll oder deaktiviert (z. B. privates Fenster).");
+      return false;
+    }
+  }
+
+  var docs = loadRaw();
+  if(docs === null){
+    docs = EXAMPLE_SEED.slice();
+    persist(docs);
+  } else {
+    // Nicht-destruktive Migration: bestehende Steckbriefe behalten, nur neue Felder ergänzen.
+    var migrated = false;
+    docs = docs.map(function(d){
+      var patched = Object.assign({}, d);
+      if(patched.group === undefined){ patched.group = "Musterprojekt"; migrated = true; }
+      if(patched.chartType === undefined){ patched.chartType = "Ampel-Kachel"; migrated = true; }
+      if(patched.dashboardFilters === undefined){ patched.dashboardFilters = ""; migrated = true; }
+      return patched;
+    });
+    if(migrated) persist(docs);
+  }
+
+  function refresh(){
+    state.docs = docs.slice();
+    renderGrid();
+  }
+
+  var store = {
+    add: function(data){
+      var id = "kpi-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+      docs.push(Object.assign({ id: id }, data));
+      persist(docs);
+      refresh();
+    },
+    set: function(id, data){
+      var idx = docs.findIndex(function(d){ return d.id === id; });
+      var row = Object.assign({ id: id }, data);
+      if(idx >= 0) docs[idx] = row; else docs.push(row);
+      persist(docs);
+      refresh();
+    },
+    remove: function(id){
+      docs = docs.filter(function(d){ return d.id !== id; });
+      persist(docs);
+      refresh();
+    },
+    replaceAll: function(newDocs){
+      docs = newDocs;
+      persist(docs);
+      refresh();
+    }
+  };
+
+  /* ---------------- rendering ---------------- */
+
+  function showBanner(msg){
+    var el = document.getElementById("statusBanner");
+    el.innerHTML = "";
+    var wrap = document.createElement("div");
+    wrap.className = "status-banner";
+    wrap.textContent = "⚠ " + msg;
+    el.appendChild(wrap);
+    el.hidden = false;
+  }
+
+  function escapeHtml(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+    });
+  }
+
+  function formatDate(iso){
+    if(!iso) return "–";
+    try {
+      var d = new Date(iso);
+      return d.toLocaleDateString("de-DE", { day:"2-digit", month:"2-digit", year:"numeric" }) +
+        " " + d.toLocaleTimeString("de-DE", { hour:"2-digit", minute:"2-digit" });
+    } catch(e){ return iso; }
+  }
+
+  function distinctGroups(){
+    var seen = {};
+    var out = [];
+    state.docs.forEach(function(d){
+      var g = (d.group || "").trim();
+      if(g && !seen[g]){ seen[g] = true; out.push(g); }
+    });
+    out.sort(function(a,b){ return a.localeCompare(b, "de"); });
+    return out;
+  }
+
+  function filteredDocs(){
+    var q = state.search.trim().toLowerCase();
+    var sorted = state.docs.slice().sort(function(a,b){
+      return (a.name||"").localeCompare(b.name||"", "de");
+    });
+    if(state.groupFilter){
+      sorted = sorted.filter(function(d){ return (d.group || "") === state.groupFilter; });
+    }
+    if(!q) return sorted;
+    return sorted.filter(function(d){
+      return ["name","owner","datasource","definition","group"].some(function(k){
+        return (d[k]||"").toLowerCase().indexOf(q) !== -1;
+      });
+    });
+  }
+
+  function renderGroupBar(){
+    var bar = document.getElementById("groupBar");
+    var groups = distinctGroups();
+    if(groups.length === 0){ bar.hidden = true; bar.innerHTML = ""; return; }
+    bar.hidden = false;
+    var html = '<span class="group-label">Gruppe:</span>';
+    html += '<button type="button" class="group-chip' + (!state.groupFilter ? ' active' : '') + '" data-group="">Alle</button>';
+    groups.forEach(function(g){
+      html += '<button type="button" class="group-chip' + (state.groupFilter === g ? ' active' : '') + '" data-group="' + escapeAttr(g) + '">' + escapeHtml(g) + '</button>';
+    });
+    bar.innerHTML = html;
+    Array.prototype.forEach.call(bar.querySelectorAll(".group-chip"), function(btn){
+      btn.addEventListener("click", function(){
+        state.groupFilter = btn.getAttribute("data-group") || null;
+        renderGrid();
+      });
+    });
+  }
+
+  function renderGrid(){
+    renderGroupBar();
+    var hasExamples = state.docs.some(function(d){ return d.isExample; });
+    document.getElementById("examplesNotice").hidden = !hasExamples;
+    var list = filteredDocs();
+    if(state.view === "dashboard"){
+      renderDashboard(list);
+    } else {
+      renderCardsView(list);
+    }
+  }
+
+  function renderCardsView(list){
+    var grid = document.getElementById("grid");
+    grid.className = "grid";
+
+    if(state.docs.length === 0){
+      grid.innerHTML = "";
+      var empty = document.createElement("div");
+      empty.className = "empty";
+      empty.innerHTML = "<h2>Noch keine Steckbriefe</h2><p>Lege den ersten KPI-Steckbrief an, um Definition, Formel und Schwellwerte festzuhalten.</p>";
+      grid.appendChild(empty);
+      return;
+    }
+    if(list.length === 0){
+      grid.innerHTML = '<div class="empty"><h2>Keine Treffer</h2><p>Kein Steckbrief passt zu diesem Filter.</p></div>';
+      return;
+    }
+
+    grid.innerHTML = "";
+    list.forEach(function(d){
+      var card = document.createElement("button");
+      card.type = "button";
+      card.className = "card";
+      card.setAttribute("data-id", d.id);
+
+      var top = document.createElement("div");
+      top.className = "card-top";
+      var titleWrap = document.createElement("div");
+      if(d.group){
+        var gb = document.createElement("p");
+        gb.className = "card-group-badge";
+        gb.textContent = d.group;
+        titleWrap.appendChild(gb);
+      }
+      var h3 = document.createElement("h3");
+      h3.textContent = d.name || "(ohne Namen)";
+      titleWrap.appendChild(h3);
+      top.appendChild(titleWrap);
+      if(d.isExample){
+        var b = document.createElement("span");
+        b.className = "badge badge-example";
+        b.textContent = "Beispiel";
+        top.appendChild(b);
+      }
+      card.appendChild(top);
+
+      var def = document.createElement("p");
+      def.className = "card-def";
+      def.textContent = d.definition || "Keine Definition hinterlegt.";
+      card.appendChild(def);
+
+      var chips = document.createElement("div");
+      chips.className = "chip-row";
+      if(d.thresholdGreen) chips.appendChild(makeChip("grün", d.thresholdGreen, "green"));
+      if(d.thresholdYellow) chips.appendChild(makeChip("gelb", d.thresholdYellow, "amber"));
+      if(d.thresholdRed) chips.appendChild(makeChip("rot", d.thresholdRed, "red"));
+      card.appendChild(chips);
+
+      var meta = document.createElement("div");
+      meta.className = "card-meta";
+      meta.innerHTML =
+        (d.target ? "<span><b>Ziel:</b> " + escapeHtml(d.target) + "</span>" : "") +
+        (d.owner ? "<span><b>Verantwortlich:</b> " + escapeHtml(d.owner) + "</span>" : "") +
+        (d.interval ? "<span><b>Intervall:</b> " + escapeHtml(d.interval) + "</span>" : "");
+      card.appendChild(meta);
+
+      card.addEventListener("click", function(){ openDetail(d.id); });
+      grid.appendChild(card);
+    });
+  }
+
+  function makeChip(labelPrefix, text, tone){
+    var span = document.createElement("span");
+    span.className = "chip chip-" + tone;
+    span.title = labelPrefix + ": " + text;
+    span.textContent = labelPrefix + " · " + text;
+    return span;
+  }
+
+  /* ---------------- dashboard view ---------------- */
+
+  function seedNums(id, n, min, max){
+    var seed = 0;
+    for(var i = 0; i < id.length; i++){ seed = (seed * 31 + id.charCodeAt(i)) >>> 0; }
+    var out = [];
+    for(var j = 0; j < n; j++){
+      seed = (seed * 1103515245 + 12345) >>> 0;
+      var v = (seed % 1000) / 1000;
+      out.push(min + v * (max - min));
+    }
+    return out;
+  }
+
+  function dashTileVisual(d){
+    var type = d.chartType || "Ampel-Kachel";
+    if(type === "Liniendiagramm"){
+      var pts = seedNums(d.id + "line", 6, 12, 55);
+      var poly = pts.map(function(y, i){ return (i * 240 / (pts.length - 1)) + "," + Math.round(y); }).join(" ");
+      return '<svg viewBox="0 0 240 60" width="100%" height="56" preserveAspectRatio="none">' +
+        '<rect x="0" y="0" width="240" height="20" fill="var(--green-soft)"></rect>' +
+        '<rect x="0" y="20" width="240" height="18" fill="var(--amber-soft)"></rect>' +
+        '<rect x="0" y="38" width="240" height="22" fill="var(--red-soft)"></rect>' +
+        '<polyline points="' + poly + '" fill="none" stroke="var(--ink)" stroke-width="2"></polyline>' +
+        '</svg>';
+    }
+    if(type === "Balkendiagramm"){
+      var bars = seedNums(d.id + "bar", 5, 30, 90);
+      var barsHtml = bars.map(function(h){
+        return '<div style="flex:1;background:var(--accent);opacity:.55;height:' + Math.round(h) + '%;border-radius:3px 3px 0 0;"></div>';
+      }).join("");
+      return '<div style="display:flex;align-items:flex-end;gap:6px;height:56px;">' + barsHtml + '</div>';
+    }
+    // Ampel-Kachel
+    return '<div class="dash-target">' + (escapeHtml(d.target) || "–") + '</div>' +
+      '<div class="dash-ampel">' +
+      '<div style="flex:1;background:var(--green);" title="grün: ' + escapeAttr(d.thresholdGreen) + '"></div>' +
+      '<div style="flex:1;background:var(--amber);" title="gelb: ' + escapeAttr(d.thresholdYellow) + '"></div>' +
+      '<div style="flex:1;background:var(--red);" title="rot: ' + escapeAttr(d.thresholdRed) + '"></div>' +
+      '</div>';
+  }
+
+  function dashTileHtml(d){
+    return '<button type="button" class="dash-tile" data-id="' + escapeAttr(d.id) + '">' +
+      '<div class="dash-tile-head"><span class="dash-tile-name">' + escapeHtml(d.name || "(ohne Namen)") + '</span>' +
+      '<span class="dash-tile-type">' + escapeHtml(d.chartType || "Ampel-Kachel") + '</span></div>' +
+      dashTileVisual(d) +
+      '<div class="dash-tile-foot"><span>' + (d.target ? "Ziel: " + escapeHtml(d.target) : "") + '</span>' +
+      '<span>' + (d.dashboardFilters ? "Filter: " + escapeHtml(d.dashboardFilters) : "") + '</span></div>' +
+      '</button>';
+  }
+
+  function renderDashboard(list){
+    var grid = document.getElementById("grid");
+    grid.className = "";
+
+    if(list.length === 0){
+      grid.innerHTML = '<div class="empty"><h2>Nichts zum Anzeigen</h2><p>Für diese Auswahl gibt es noch keine Steckbriefe.</p></div>';
+      return;
+    }
+
+    var note = '<p class="dash-note">Platzhalter-Skizze zur Anordnung – zeigt Diagrammtyp und Filter je Kennzahl, keine echten Live-Werte. Die realen Zahlen kämen aus eurem TMS/BI-System.</p>';
+
+    var sectionsHtml = "";
+    if(state.groupFilter){
+      sectionsHtml += '<div class="dash-section"><div class="dash-grid">' +
+        list.map(dashTileHtml).join("") + '</div></div>';
+    } else {
+      var byGroup = {};
+      var order = [];
+      list.forEach(function(d){
+        var g = d.group || "(ohne Gruppe)";
+        if(!byGroup[g]){ byGroup[g] = []; order.push(g); }
+        byGroup[g].push(d);
+      });
+      sectionsHtml = order.map(function(g){
+        return '<div class="dash-section"><h2>' + escapeHtml(g) + '</h2><div class="dash-grid">' +
+          byGroup[g].map(dashTileHtml).join("") + '</div></div>';
+      }).join("");
+    }
+
+    grid.innerHTML = note + sectionsHtml;
+    Array.prototype.forEach.call(grid.querySelectorAll(".dash-tile"), function(tile){
+      tile.addEventListener("click", function(){ openDetail(tile.getAttribute("data-id")); });
+    });
+  }
+
+  /* ---------------- modal: detail / edit ---------------- */
+
+  function closeModal(){
+    document.getElementById("modalRoot").innerHTML = "";
+    document.removeEventListener("keydown", escHandler);
+  }
+
+  function openDetail(id){
+    var d = state.docs.find(function(x){ return x.id === id; });
+    if(!d) return;
+    renderDetailModal(d);
+  }
+
+  function openNew(){
+    renderEditModal(null);
+  }
+
+  function renderDetailModal(d){
+    var root = document.getElementById("modalRoot");
+    var overlay = document.createElement("div");
+    overlay.className = "overlay";
+    overlay.addEventListener("mousedown", function(e){ if(e.target === overlay) closeModal(); });
+
+    var modal = document.createElement("div");
+    modal.className = "modal";
+    modal.setAttribute("role","dialog");
+    modal.setAttribute("aria-modal","true");
+
+    var thresholdsHtml = '<div class="thresholds">' +
+      thresholdPill("Grün", d.thresholdGreen, "green-soft", "green") +
+      thresholdPill("Gelb", d.thresholdYellow, "amber-soft", "amber") +
+      thresholdPill("Rot", d.thresholdRed, "red-soft", "red") +
+      '</div>';
+
+    modal.innerHTML =
+      '<div class="modal-head">' +
+        '<div class="detail-head">' +
+          '<div>' + (d.group ? '<p class="card-group-badge">' + escapeHtml(d.group) + '</p>' : '') + '<h2>' + escapeHtml(d.name || "(ohne Namen)") + '</h2></div>' +
+        '</div>' +
+        '<button class="btn btn-ghost" id="mClose" aria-label="Schließen">✕</button>' +
+      '</div>' +
+      '<div class="modal-body">' +
+        (d.isExample ? '<span class="badge badge-example">Beispiel</span>' : '') +
+        (d.owner ? '<div><span class="owner-chip">' + escapeHtml(d.owner) + '</span></div>' : '') +
+        field("Definition", escapeHtml(d.definition) || '<span class="hint">–</span>') +
+        field("Berechnungsformel", d.formula ? '<div class="mono-block">' + escapeHtml(d.formula) + '</div>' : '<span class="hint">–</span>') +
+        field("Datenquelle", d.datasource ? '<div class="mono-block">' + escapeHtml(d.datasource) + '</div>' : '<span class="hint">–</span>') +
+        field("Messintervall", escapeHtml(d.interval) || '<span class="hint">–</span>') +
+        field("Zielwert", escapeHtml(d.target) || '<span class="hint">–</span>') +
+        field("Ampel-Schwellwerte", thresholdsHtml) +
+        (d.antitrap ? field("", '<div class="antitrap"><span class="lbl">⚠ Anti-Falle</span>' + escapeHtml(d.antitrap) + '</div>') : '') +
+        '<p class="timestamps">Erstellt: ' + formatDate(d.createdAt) + ' · Aktualisiert: ' + formatDate(d.updatedAt) + '</p>' +
+      '</div>' +
+      '<div class="modal-foot">' +
+        '<button class="btn btn-danger" id="mDelete" type="button">Löschen</button>' +
+        '<div class="right">' +
+          '<button class="btn" id="mPrint" type="button">Drucken</button>' +
+          '<button class="btn btn-primary" id="mEdit" type="button">Bearbeiten</button>' +
+        '</div>' +
+      '</div>';
+
+    overlay.appendChild(modal);
+    root.innerHTML = "";
+    root.appendChild(overlay);
+
+    modal.querySelector("#mClose").addEventListener("click", closeModal);
+    modal.querySelector("#mEdit").addEventListener("click", function(){ renderEditModal(d); });
+    modal.querySelector("#mPrint").addEventListener("click", function(){ window.print(); });
+    modal.querySelector("#mDelete").addEventListener("click", function(){
+      if(confirm('„' + (d.name || "Dieser Steckbrief") + '“ wirklich löschen?')){
+        store.remove(d.id);
+        closeModal();
+      }
+    });
+
+    document.addEventListener("keydown", escHandler);
+  }
+
+  function thresholdPill(label, text, softVar, tone){
+    return '<div class="threshold-pill" style="background:var(--' + softVar + ');color:var(--' + tone + ')">' +
+      '<span class="lbl">' + label + '</span>' + (escapeHtml(text) || '–') + '</div>';
+  }
+
+  function field(label, innerHtml){
+    return '<div class="dl">' + (label ? '<dt>' + escapeHtml(label) + '</dt>' : '') + '<dd>' + innerHtml + '</dd></div>';
+  }
+
+  function escHandler(e){
+    if(e.key === "Escape") closeModal();
+  }
+
+  function renderEditModal(d){
+    var isNew = !d;
+    d = d || {};
+
+    var root = document.getElementById("modalRoot");
+    var overlay = document.createElement("div");
+    overlay.className = "overlay";
+
+    var modal = document.createElement("div");
+    modal.className = "modal";
+    modal.setAttribute("role","dialog");
+    modal.setAttribute("aria-modal","true");
+
+    var bodyFields =
+      renderField(FIELD_DEFS[0], d) +
+      renderField(FIELD_DEFS[1], d) +
+      renderField(FIELD_DEFS[2], d) +
+      renderField(FIELD_DEFS[3], d) +
+      '<div class="row3">' +
+        '<div class="field"><label for="f_interval">Messintervall</label><input id="f_interval" value="' + escapeAttr(d.interval) + '" placeholder="' + escapeAttr(FIELD_DEFS[4].placeholder) + '"></div>' +
+        '<div class="field"><label for="f_target">Zielwert</label><input id="f_target" value="' + escapeAttr(d.target) + '" placeholder="' + escapeAttr(FIELD_DEFS[5].placeholder) + '"></div>' +
+        '<div class="field"><label for="f_owner">Verantwortlicher</label><input id="f_owner" value="' + escapeAttr(d.owner) + '" placeholder="' + escapeAttr(FIELD_DEFS[6].placeholder) + '"></div>' +
+      '</div>' +
+      '<div class="field"><label>Ampel-Schwellwerte</label>' +
+        '<div class="row3">' +
+          '<input id="f_thGreen" value="' + escapeAttr(d.thresholdGreen) + '" placeholder="grün, z. B. unter 24 h">' +
+          '<input id="f_thYellow" value="' + escapeAttr(d.thresholdYellow) + '" placeholder="gelb, z. B. 24–48 h">' +
+          '<input id="f_thRed" value="' + escapeAttr(d.thresholdRed) + '" placeholder="rot, z. B. über 48 h">' +
+        '</div>' +
+      '</div>' +
+      renderField(FIELD_DEFS[7], d) +
+      '<div class="row3">' +
+        '<div class="field"><label for="f_group">Gruppe (Projekt/Firma)</label>' +
+          '<input id="f_group" list="groupOptions" value="' + escapeAttr(d.group) + '" placeholder="z. B. Musterprojekt, Vertrieb">' +
+        '</div>' +
+        '<div class="field"><label for="f_chartType">Diagrammtyp im Dashboard</label>' +
+          '<select id="f_chartType">' + CHART_TYPES.map(function(t){
+            return '<option value="' + escapeAttr(t) + '"' + ((d.chartType || "Ampel-Kachel") === t ? ' selected' : '') + '>' + escapeHtml(t) + '</option>';
+          }).join("") + '</select>' +
+        '</div>' +
+        '<div class="field"><label for="f_dashboardFilters">Filter im Dashboard (optional)</label>' +
+          '<input id="f_dashboardFilters" value="' + escapeAttr(d.dashboardFilters) + '" placeholder="z. B. pro Disponent, pro Wochentag">' +
+        '</div>' +
+      '</div>' +
+      '<datalist id="groupOptions">' + distinctGroups().map(function(g){ return '<option value="' + escapeAttr(g) + '">'; }).join("") + '</datalist>';
+
+    modal.innerHTML =
+      '<div class="modal-head"><h2>' + (isNew ? "Neuer KPI-Steckbrief" : "Steckbrief bearbeiten") + '</h2>' +
+        '<button class="btn btn-ghost" id="mClose" aria-label="Schließen">✕</button></div>' +
+      '<form id="kpiForm"><div class="modal-body">' + bodyFields + '</div>' +
+      '<div class="modal-foot"><span></span><div class="right">' +
+        '<button class="btn" type="button" id="mCancel">Abbrechen</button>' +
+        '<button class="btn btn-primary" type="submit">Speichern</button>' +
+      '</div></div></form>';
+
+    overlay.appendChild(modal);
+    root.innerHTML = "";
+    root.appendChild(overlay);
+
+    overlay.addEventListener("mousedown", function(e){ if(e.target === overlay) closeModal(); });
+    modal.querySelector("#mClose").addEventListener("click", closeModal);
+    modal.querySelector("#mCancel").addEventListener("click", closeModal);
+
+    modal.querySelector("#kpiForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      var nameField = modal.querySelector("#f_name");
+      var name = nameField.value.trim();
+      var wrap = nameField.closest(".field");
+      if(!name){
+        wrap.classList.add("invalid");
+        if(!wrap.querySelector(".field-error")){
+          var err = document.createElement("div");
+          err.className = "field-error";
+          err.textContent = "Bitte einen Namen angeben.";
+          wrap.appendChild(err);
+        }
+        nameField.focus();
+        return;
+      }
+      var data = {
+        name: name,
+        definition: val("#f_definition"),
+        formula: val("#f_formula"),
+        datasource: val("#f_datasource"),
+        interval: val("#f_interval"),
+        target: val("#f_target"),
+        owner: val("#f_owner"),
+        thresholdGreen: val("#f_thGreen"),
+        thresholdYellow: val("#f_thYellow"),
+        thresholdRed: val("#f_thRed"),
+        antitrap: val("#f_antitrap"),
+        group: val("#f_group"),
+        chartType: modal.querySelector("#f_chartType").value,
+        dashboardFilters: val("#f_dashboardFilters"),
+        isExample: false,
+        updatedAt: isoNow()
+      };
+
+      if(isNew){
+        data.createdAt = isoNow();
+        store.add(data);
+      } else {
+        data.createdAt = d.createdAt || isoNow();
+        store.set(d.id, data);
+      }
+      closeModal();
+
+      function val(sel){ return modal.querySelector(sel).value.trim(); }
+    });
+
+    document.addEventListener("keydown", escHandler);
+    setTimeout(function(){ modal.querySelector("#f_name").focus(); }, 0);
+  }
+
+  function renderField(def, d){
+    var val = escapeHtml(d[def.key] || "");
+    var id = "f_" + def.key;
+    var extraClass = def.mono ? " field-mono" : "";
+    if(def.type === "textarea"){
+      return '<div class="field"><label for="' + id + '">' + escapeHtml(def.label) + '</label>' +
+        '<textarea id="' + id + '" rows="2" class="' + extraClass + '" placeholder="' + escapeAttr(def.placeholder) + '">' + val + '</textarea></div>';
+    }
+    return '<div class="field"><label for="' + id + '">' + escapeHtml(def.label) + '</label>' +
+      '<input id="' + id + '" value="' + escapeAttr(d[def.key]) + '" placeholder="' + escapeAttr(def.placeholder) + '"></div>';
+  }
+
+  function escapeAttr(s){ return escapeHtml(s).replace(/"/g, "&quot;"); }
+
+  /* ---------------- export / import (backup) ---------------- */
+
+  function exportData(){
+    var payload = { app: "kpi-steckbriefe", version: 1, exportedAt: isoNow(), kpis: docs };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    var stamp = new Date().toISOString().slice(0,10);
+    a.href = url;
+    a.download = "kpi-steckbriefe-" + stamp + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  }
+
+  function importData(file){
+    var reader = new FileReader();
+    reader.onload = function(){
+      var parsed;
+      try { parsed = JSON.parse(reader.result); }
+      catch(e){ alert("Diese Datei ist keine gültige Sicherungsdatei (kein gültiges JSON)."); return; }
+      var incoming = Array.isArray(parsed) ? parsed : parsed.kpis;
+      if(!Array.isArray(incoming)){
+        alert("Diese Datei enthält keine erkennbaren KPI-Steckbriefe.");
+        return;
+      }
+      var mode = confirm(
+        incoming.length + " Steckbrief(e) gefunden.\n\n" +
+        "OK = zu den vorhandenen " + docs.length + " hinzufügen\n" +
+        "Abbrechen = stattdessen alles ersetzen"
+      );
+      if(mode){
+        var existingIds = {};
+        docs.forEach(function(d){ existingIds[d.id] = true; });
+        incoming.forEach(function(d){
+          if(!d.id || existingIds[d.id]) d = Object.assign({}, d, { id: "kpi-" + Date.now() + "-" + Math.random().toString(36).slice(2,8) });
+          docs.push(d);
+        });
+        persist(docs);
+        refresh();
+      } else {
+        store.replaceAll(incoming);
+      }
+    };
+    reader.onerror = function(){ alert("Datei konnte nicht gelesen werden."); };
+    reader.readAsText(file);
+  }
+
+  /* ---------------- wiring ---------------- */
+
+  document.getElementById("btnNew").addEventListener("click", openNew);
+  Array.prototype.forEach.call(document.querySelectorAll("#viewToggle button"), function(btn){
+    btn.addEventListener("click", function(){
+      state.view = btn.getAttribute("data-view");
+      Array.prototype.forEach.call(document.querySelectorAll("#viewToggle button"), function(b){
+        b.classList.toggle("active", b === btn);
+      });
+      renderGrid();
+    });
+  });
+  document.getElementById("searchInput").addEventListener("input", function(e){
+    state.search = e.target.value;
+    renderGrid();
+  });
+  document.getElementById("btnClearExamples").addEventListener("click", function(){
+    var examples = docs.filter(function(d){ return d.isExample; });
+    if(!examples.length) return;
+    if(!confirm(examples.length + " Beispiel-Steckbrief(e) entfernen?")) return;
+    docs = docs.filter(function(d){ return !d.isExample; });
+    persist(docs);
+    refresh();
+  });
+  document.getElementById("btnExport").addEventListener("click", exportData);
+  document.getElementById("btnImport").addEventListener("click", function(){
+    document.getElementById("importFile").click();
+  });
+  document.getElementById("importFile").addEventListener("change", function(e){
+    var file = e.target.files && e.target.files[0];
+    if(file) importData(file);
+    e.target.value = "";
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>

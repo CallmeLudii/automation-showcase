@@ -1,0 +1,932 @@
+<!doctype html>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; media-src blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Taktwerk</title>
+
+
+<style>
+  :root{
+    --paper:#f5f4ef;
+    --paper-raised:#ffffff;
+    --paper-sunken:#ece9df;
+    --ink:#20242b;
+    --ink-dim:#5b6270;
+    --ink-faint:#8b8f7f;
+    --line:#dcd8cb;
+    --line-strong:#c3bfae;
+    --accent:#2b5f8a;
+    --accent-ink:#ffffff;
+    --accent-soft:#dce8f0;
+    --accent-soft-line:#b7cede;
+    --amber:#a8631f;
+    --amber-soft:#f1e2cd;
+    --amber-line:#d9b98a;
+    --good:#2f7a4f;
+    --good-soft:#dcefe1;
+    --critical:#a83a2e;
+    --critical-soft:#f6dfda;
+    --shadow: 0 1px 2px rgba(32,36,43,0.06), 0 6px 20px -8px rgba(32,36,43,0.18);
+    --font-display:"IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+    --font-body:"IBM Plex Sans", "Segoe UI", sans-serif;
+    --font-mono:"IBM Plex Mono", "Consolas", monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#14171c;
+      --paper-raised:#1b1f26;
+      --paper-sunken:#101317;
+      --ink:#e9e7df;
+      --ink-dim:#9aa0ab;
+      --ink-faint:#666c5f;
+      --line:#2c313b;
+      --line-strong:#3a404c;
+      --accent:#7cabd6;
+      --accent-ink:#0e1620;
+      --accent-soft:#1f2e3a;
+      --accent-soft-line:#345268;
+      --amber:#dda058;
+      --amber-soft:#33291b;
+      --amber-line:#5c4526;
+      --good:#69c78f;
+      --good-soft:#173324;
+      --critical:#e2897c;
+      --critical-soft:#3a1f1c;
+      --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 8px 26px -10px rgba(0,0,0,0.6);
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#14171c;
+    --paper-raised:#1b1f26;
+    --paper-sunken:#101317;
+    --ink:#e9e7df;
+    --ink-dim:#9aa0ab;
+    --ink-faint:#666c5f;
+    --line:#2c313b;
+    --line-strong:#3a404c;
+    --accent:#7cabd6;
+    --accent-ink:#0e1620;
+    --accent-soft:#1f2e3a;
+    --accent-soft-line:#345268;
+    --amber:#dda058;
+    --amber-soft:#33291b;
+    --amber-line:#5c4526;
+    --good:#69c78f;
+    --good-soft:#173324;
+    --critical:#e2897c;
+    --critical-soft:#3a1f1c;
+    --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 8px 26px -10px rgba(0,0,0,0.6);
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.45;
+  }
+  h1,h2,h3{font-family:var(--font-display); text-wrap:balance; margin:0;}
+  .mono{font-family:var(--font-mono); font-variant-numeric:tabular-nums;}
+  ::selection{background:var(--accent-soft);}
+  button{font-family:var(--font-body); cursor:pointer;}
+  input{font-family:var(--font-mono);}
+  a{color:var(--accent);}
+
+  .wrap{max-width:1240px; margin:0 auto; padding:28px 28px 64px;}
+
+  /* ---------- Title block ---------- */
+  .titleblock{
+    display:flex; flex-wrap:wrap; gap:20px;
+    align-items:flex-end; justify-content:space-between;
+    border-bottom:3px solid var(--ink);
+    padding-bottom:16px; margin-bottom:22px;
+  }
+  .titleblock .id{
+    font-family:var(--font-display); font-weight:700;
+    font-size:2.15rem; letter-spacing:0.01em; line-height:1;
+  }
+  .titleblock .id small{
+    display:block; font-family:var(--font-body); font-weight:500;
+    font-size:0.68rem; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--ink-dim); margin-top:6px;
+  }
+  .proj-fields{display:flex; gap:14px; flex-wrap:wrap;}
+  .proj-field label{
+    display:block; font-size:0.65rem; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--ink-dim); margin-bottom:3px;
+  }
+  .proj-field input{
+    background:transparent; border:none; border-bottom:1.5px solid var(--line-strong);
+    color:var(--ink); font-size:0.88rem; padding:2px 1px; width:190px;
+  }
+  .proj-field input:focus{outline:none; border-color:var(--accent);}
+
+  /* ---------- KPI dashboard ---------- */
+  .kpis{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(168px,1fr));
+    gap:1px; background:var(--line); border:1px solid var(--line);
+    margin-bottom:26px; box-shadow:var(--shadow);
+  }
+  .kpi{
+    background:var(--paper-raised); padding:16px 18px;
+    display:flex; flex-direction:column; gap:6px; min-height:104px;
+  }
+  .kpi .label{font-size:0.68rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-dim);}
+  .kpi .value{font-family:var(--font-mono); font-weight:600; font-size:1.55rem; line-height:1.1;}
+  .kpi .value .unit{font-size:0.85rem; font-weight:500; color:var(--ink-dim); margin-left:3px;}
+  .kpi .sub{font-size:0.75rem; color:var(--ink-dim);}
+  .kpi.status-good .value{color:var(--good);}
+  .kpi.status-critical .value{color:var(--critical);}
+  .kpi .pill{
+    align-self:flex-start; font-size:0.68rem; font-weight:600; padding:2px 8px;
+    border-radius:100px; letter-spacing:0.03em;
+  }
+  .pill.good{background:var(--good-soft); color:var(--good);}
+  .pill.critical{background:var(--critical-soft); color:var(--critical);}
+
+  /* ---------- Section headers ---------- */
+  .section-head{
+    display:flex; align-items:baseline; justify-content:space-between;
+    gap:12px; margin:34px 0 12px;
+  }
+  .section-head h2{font-size:1.05rem; font-weight:700; letter-spacing:0.01em;}
+  .section-head .hint{font-size:0.78rem; color:var(--ink-dim);}
+  .toolbar{display:flex; gap:8px; flex-wrap:wrap;}
+  .btn{
+    background:var(--paper-raised); border:1px solid var(--line-strong); color:var(--ink);
+    font-size:0.78rem; font-weight:600; padding:7px 13px; border-radius:5px;
+    transition:background .12s, border-color .12s;
+  }
+  .btn:hover{background:var(--paper-sunken); border-color:var(--ink-dim);}
+  .btn:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);}
+  .btn.primary:hover{filter:brightness(1.06);}
+  .btn.ghost{border-color:transparent; color:var(--ink-dim);}
+  .btn.ghost:hover{background:var(--paper-sunken); color:var(--ink);}
+
+  /* ---------- Demand card ---------- */
+  .demand-card{
+    background:var(--paper-raised); border:1px solid var(--line);
+    box-shadow:var(--shadow); padding:18px 20px; margin-bottom:26px;
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:16px 22px;
+  }
+  .field label{
+    display:block; font-size:0.68rem; letter-spacing:0.07em; text-transform:uppercase;
+    color:var(--ink-dim); margin-bottom:5px;
+  }
+  .field .input-row{display:flex; align-items:center; gap:6px;}
+  .field input[type="number"]{
+    width:100%; background:var(--paper-sunken); border:1px solid var(--line-strong);
+    border-radius:4px; padding:7px 9px; color:var(--ink); font-size:0.92rem;
+  }
+  .field input[type="number"]:focus{outline:none; border-color:var(--accent); background:var(--paper-raised);}
+  .field .unit-suffix{font-size:0.75rem; color:var(--ink-faint); white-space:nowrap;}
+  .demand-derived{
+    grid-column:1/-1; display:flex; gap:26px; flex-wrap:wrap; padding-top:10px; margin-top:2px;
+    border-top:1px dashed var(--line);
+  }
+  .demand-derived .d{font-size:0.82rem; color:var(--ink-dim);}
+  .demand-derived .d b{color:var(--ink); font-family:var(--font-mono); font-weight:600;}
+
+  /* ---------- Flow input strip ---------- */
+  .flow-scroll{overflow-x:auto; padding-bottom:8px; margin:0 -4px;}
+  .flow-row{display:flex; align-items:stretch; gap:0; padding:4px; width:max-content;}
+  .flow-arrow{
+    display:flex; align-items:center; justify-content:center; width:26px; flex:none;
+    color:var(--ink-faint);
+  }
+  .inv-card{
+    flex:none; width:112px; background:var(--amber-soft); border:1px solid var(--amber-line);
+    border-radius:6px; padding:10px 10px 9px; display:flex; flex-direction:column; gap:6px;
+    align-self:center;
+  }
+  .inv-card .tag{font-size:0.62rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--amber); font-weight:700;}
+  .inv-card input{
+    width:100%; background:var(--paper-raised); border:1px solid var(--amber-line);
+    border-radius:4px; padding:5px 7px; font-size:0.86rem; color:var(--ink);
+  }
+  .inv-card input:focus{outline:none; border-color:var(--amber);}
+  .inv-card .days{font-size:0.72rem; color:var(--ink-dim);}
+  .inv-card .days b{font-family:var(--font-mono); color:var(--ink);}
+
+  .step-card{
+    flex:none; width:222px; background:var(--paper-raised); border:1px solid var(--line);
+    border-radius:8px; box-shadow:var(--shadow); overflow:hidden; align-self:stretch;
+    display:flex; flex-direction:column;
+  }
+  .step-card.bottleneck{border-color:var(--critical);}
+  .step-card .head{
+    background:var(--accent-soft); border-bottom:1px solid var(--accent-soft-line);
+    padding:9px 11px; display:flex; align-items:center; gap:8px;
+  }
+  .step-card .head .num{
+    font-family:var(--font-mono); font-size:0.7rem; font-weight:700; color:var(--accent);
+    background:var(--paper-raised); border:1px solid var(--accent-soft-line);
+    border-radius:100px; width:20px; height:20px; display:flex; align-items:center; justify-content:center; flex:none;
+  }
+  .step-card .head input{
+    flex:1; min-width:0; background:transparent; border:none; font-family:var(--font-display);
+    font-weight:700; font-size:0.92rem; color:var(--ink); padding:2px 0;
+  }
+  .step-card .head input:focus{outline:none;}
+  .step-card .body{padding:10px 11px 12px; display:flex; flex-direction:column; gap:8px; flex:1;}
+  .step-card .grid2{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .step-card .field label{font-size:0.6rem; margin-bottom:3px;}
+  .step-card .field input{padding:5px 7px; font-size:0.82rem;}
+  .step-card .status-row{
+    display:flex; align-items:center; justify-content:space-between; gap:6px;
+    margin-top:auto; padding-top:8px; border-top:1px dashed var(--line);
+  }
+  .step-card .status-row .eff{font-size:0.72rem; color:var(--ink-dim);}
+  .step-card .status-row .eff b{font-family:var(--font-mono); color:var(--ink);}
+  .dot{width:8px; height:8px; border-radius:50%; flex:none;}
+  .dot.good{background:var(--good);}
+  .dot.critical{background:var(--critical);}
+  .step-actions{display:flex; gap:4px;}
+  .icon-btn{
+    background:transparent; border:1px solid var(--line-strong); color:var(--ink-dim);
+    width:22px; height:22px; border-radius:4px; font-size:0.7rem; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .icon-btn:hover{background:var(--paper-sunken); color:var(--ink);}
+  .icon-btn.danger:hover{border-color:var(--critical); color:var(--critical);}
+
+  .add-step-card{
+    flex:none; width:112px; align-self:stretch; display:flex; align-items:center; justify-content:center;
+    border:1.5px dashed var(--line-strong); border-radius:8px; background:transparent; color:var(--ink-dim);
+    font-size:0.78rem; font-weight:600; flex-direction:column; gap:6px; padding:10px;
+  }
+  .add-step-card:hover{border-color:var(--accent); color:var(--accent); background:var(--accent-soft);}
+  .add-step-card .plus{font-size:1.4rem; line-height:1;}
+
+  /* ---------- Diagram ---------- */
+  .diagram-panel{
+    background:var(--paper-raised); border:1px solid var(--line); box-shadow:var(--shadow);
+    padding:6px 6px 14px;
+  }
+  .diagram-scroll{overflow-x:auto;}
+  .diagram-caption{
+    display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    padding:10px 16px 4px; font-size:0.72rem; color:var(--ink-dim);
+  }
+
+  /* ---------- Example banner ---------- */
+  .example-banner{
+    display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
+    background:var(--accent-soft); border:1px solid var(--accent-soft-line); border-radius:7px;
+    padding:10px 16px; margin-bottom:20px; font-size:0.82rem; color:var(--ink);
+  }
+  .example-banner strong{color:var(--accent);}
+  .example-banner button{background:none; border:none; color:var(--ink-dim); font-size:1rem; line-height:1; padding:2px 4px;}
+  .example-banner button:hover{color:var(--ink);}
+
+  /* ---------- Footer ---------- */
+  .footnote{
+    margin-top:30px; padding-top:16px; border-top:1px solid var(--line);
+    font-size:0.76rem; color:var(--ink-dim); display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .footnote code{font-family:var(--font-mono); background:var(--paper-sunken); padding:1px 5px; border-radius:3px;}
+  .save-indicator{font-size:0.72rem; color:var(--ink-faint); font-family:var(--font-mono);}
+
+  @media (max-width:640px){
+    .wrap{padding:18px 14px 48px;}
+    .titleblock .id{font-size:1.6rem;}
+  }
+.r3-intro-overlay{position:fixed;inset:0;z-index:99999;background:#0b0d10;display:flex;align-items:center;justify-content:center;transition:opacity .4s ease;cursor:pointer;}
+.r3-intro-overlay.r3-intro-hide{opacity:0;pointer-events:none;}
+.r3-intro-video{max-width:100%;max-height:100%;width:auto;height:auto;display:block;}
+.r3-intro-skip{position:absolute;bottom:26px;right:26px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);padding:9px 18px;border-radius:999px;font:500 13px system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;backdrop-filter:blur(4px);}
+.r3-intro-skip:hover{background:rgba(255,255,255,.22);}
+.r3-brand-bar{padding:12px 28px;border-bottom:1px solid var(--line);background:var(--paper);}
+.r3-brand-bar img{height:38px;width:auto;display:block;opacity:.92;}
+</style>
+
+
+
+<div class="wrap">
+
+  <div class="titleblock">
+    <div class="id">Taktwerk<small>Wertstromanalyse &middot; Ist-Zustand</small></div>
+    <div class="proj-fields">
+      <div class="proj-field">
+        <label for="f-projname">Projekt / Produkt</label>
+        <input id="f-projname" type="text" data-bind="project.name">
+      </div>
+      <div class="proj-field">
+        <label for="f-projdate">Datum</label>
+        <input id="f-projdate" type="date" data-bind="project.date">
+      </div>
+    </div>
+  </div>
+
+  <div id="example-banner" class="example-banner" hidden>
+    <span><strong>Beispieldaten geladen.</strong> Einfach die Werte unten &uuml;berschreiben &mdash; Kennzahlen und Diagramm aktualisieren sich automatisch.</span>
+    <button id="dismiss-banner" aria-label="Hinweis schlie&szlig;en">&times;</button>
+  </div>
+
+  <div class="kpis" id="kpi-row"></div>
+
+  <div class="section-head">
+    <h2>Kundenbedarf</h2>
+    <span class="hint">bestimmt Taktzeit &amp; Bestandsreichweite</span>
+  </div>
+  <div class="demand-card" id="demand-card"></div>
+
+  <div class="section-head">
+    <h2>Prozesskette</h2>
+    <span class="hint">Material- und Bestandsfluss &mdash; Rohmaterial &rarr; Kunde</span>
+  </div>
+  <div class="flow-scroll">
+    <div class="flow-row" id="flow-row"></div>
+  </div>
+
+  <div class="section-head">
+    <h2>Wertstromdiagramm</h2>
+    <div class="toolbar">
+      <button class="btn" id="btn-example">Beispiel laden</button>
+      <button class="btn" id="btn-reset">Zur&uuml;cksetzen</button>
+    </div>
+  </div>
+  <div class="diagram-panel">
+    <div class="diagram-scroll" id="diagram-scroll"></div>
+    <div class="diagram-caption" id="diagram-caption"></div>
+  </div>
+
+  <div class="footnote">
+    <span>
+      Taktzeit = Nettoarbeitszeit / Kundenbedarf &middot; Bestandsreichweite (Tage) = Bestand / Tagesbedarf &middot;
+      Prozesseffizienz (PCE) = Wertsch&ouml;pfungszeit / Durchlaufzeit. Vereinfachte Material- &amp; Zeitanalyse ohne Informationsfluss-Ebene.
+    </span>
+    <span class="save-indicator" id="save-indicator">&nbsp;</span>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "taktwerk_v1";
+  var state = null;
+  var saveTimer = null;
+
+  function uid(){ return Math.random().toString(36).slice(2,9); }
+
+  function exampleState(){
+    return {
+      project:{ name:"Fiktive Musterhalterung", date: new Date().toISOString().slice(0,10) },
+      demand:{ perDay:480, workDaysPerMonth:20, shiftsPerDay:2, shiftLengthMin:480, breakMin:30 },
+      steps:[
+        { id:uid(), name:"Stanzen",              ctSec:18, coMin:25, availPct:92, stations:1 },
+        { id:uid(), name:"Schweißen",        ctSec:32, coMin:15, availPct:88, stations:2 },
+        { id:uid(), name:"Pulverbeschichten",     ctSec:45, coMin:10, availPct:95, stations:1 },
+        { id:uid(), name:"Montage & Verpackung",  ctSec:22, coMin:5,  availPct:97, stations:1 }
+      ],
+      inventories:[
+        { id:uid(), qty:2400, label:"Rohmaterial" },
+        { id:uid(), qty:960,  label:"" },
+        { id:uid(), qty:1440, label:"" },
+        { id:uid(), qty:720,  label:"" },
+        { id:uid(), qty:1200, label:"Fertigwaren" }
+      ],
+      isExample:true
+    };
+  }
+
+  function blankState(){
+    return {
+      project:{ name:"Neues Projekt", date:new Date().toISOString().slice(0,10) },
+      demand:{ perDay:100, workDaysPerMonth:20, shiftsPerDay:1, shiftLengthMin:480, breakMin:30 },
+      steps:[
+        { id:uid(), name:"Prozess 1", ctSec:30, coMin:10, availPct:90, stations:1 },
+        { id:uid(), name:"Prozess 2", ctSec:30, coMin:10, availPct:90, stations:1 }
+      ],
+      inventories:[
+        { id:uid(), qty:200, label:"Rohmaterial" },
+        { id:uid(), qty:200, label:"" },
+        { id:uid(), qty:200, label:"Fertigwaren" }
+      ],
+      isExample:false
+    };
+  }
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){ return JSON.parse(raw); }
+    }catch(e){}
+    return exampleState();
+  }
+
+  function scheduleSave(){
+    var ind = document.getElementById("save-indicator");
+    if(ind) ind.textContent = "speichert…";
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){
+      try{
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if(ind){
+          var d = new Date();
+          var hh = String(d.getHours()).padStart(2,"0");
+          var mm = String(d.getMinutes()).padStart(2,"0");
+          ind.textContent = "gespeichert · " + hh + ":" + mm;
+        }
+      }catch(e){
+        if(ind) ind.textContent = "Speichern nicht möglich";
+      }
+    }, 350);
+  }
+
+  function fmt(n, d){
+    if(d === undefined) d = 1;
+    if(n === null || n === undefined || !isFinite(n)) return "–";
+    return n.toLocaleString("de-DE", { minimumFractionDigits:0, maximumFractionDigits:d });
+  }
+
+  function clamp(n, lo, hi){ return Math.max(lo, Math.min(hi, n)); }
+
+  // ---------------- computation ----------------
+  function compute(){
+    var d = state.demand;
+    var perDay = Math.max(0.0001, Number(d.perDay) || 0);
+    var nettoMinPerDay = Math.max(0, Number(d.shiftsPerDay)||0) * Math.max(0, (Number(d.shiftLengthMin)||0) - (Number(d.breakMin)||0));
+    var nettoSecPerDay = nettoMinPerDay * 60;
+    var taktSec = nettoSecPerDay / perDay;
+
+    var stepsComputed = state.steps.map(function(s){
+      var ct = Math.max(0, Number(s.ctSec)||0);
+      var stations = Math.max(1, Number(s.stations)||1);
+      var avail = clamp(Number(s.availPct)||0, 1, 100) / 100;
+      var effCt = ct / stations / avail;
+      return {
+        id:s.id, name:s.name, ctSec:ct, coMin:Number(s.coMin)||0,
+        availPct:Number(s.availPct)||0, stations:stations, effCtSec:effCt,
+        overTakt: taktSec > 0 && effCt > taktSec
+      };
+    });
+
+    var totalVaSec = stepsComputed.reduce(function(a,s){return a+s.ctSec;},0);
+
+    var invComputed = state.inventories.map(function(iv){
+      var qty = Math.max(0, Number(iv.qty)||0);
+      var days = qty / perDay;
+      return { id:iv.id, qty:qty, label:iv.label||"", days:days };
+    });
+    var totalInvDays = invComputed.reduce(function(a,i){return a+i.days;},0);
+
+    var leadTimeSec = totalInvDays * nettoSecPerDay + totalVaSec;
+    var leadTimeDays = nettoSecPerDay > 0 ? leadTimeSec / nettoSecPerDay : totalInvDays;
+    var pce = leadTimeSec > 0 ? (totalVaSec / leadTimeSec) * 100 : 0;
+
+    var bottleneck = null;
+    stepsComputed.forEach(function(s){
+      if(!bottleneck || s.effCtSec > bottleneck.effCtSec) bottleneck = s;
+    });
+    var anyOverTakt = stepsComputed.some(function(s){return s.overTakt;});
+
+    return {
+      perDay:perDay, nettoMinPerDay:nettoMinPerDay, nettoSecPerDay:nettoSecPerDay, taktSec:taktSec,
+      steps:stepsComputed, invs:invComputed, totalVaSec:totalVaSec, totalInvDays:totalInvDays,
+      leadTimeSec:leadTimeSec, leadTimeDays:leadTimeDays, pce:pce, bottleneck:bottleneck, anyOverTakt:anyOverTakt
+    };
+  }
+
+  // ---------------- KPI row ----------------
+  function renderKpis(c){
+    var el = document.getElementById("kpi-row");
+    var statusClass = c.anyOverTakt ? "status-critical" : "status-good";
+    var pillHtml = c.anyOverTakt
+      ? '<span class="pill critical">&Uuml;ber Taktzeit</span>'
+      : '<span class="pill good">Takt erfüllt</span>';
+    el.innerHTML =
+      kpiCell("Taktzeit", fmt(c.taktSec,1), "Sek / Stück", "Kundenbedarf " + fmt(c.perDay,0) + " Stk/Tag") +
+      kpiCell("Wertschöpfungszeit", fmt(c.totalVaSec,0), "Sek", "= " + fmt(c.totalVaSec/60,2) + " Min gesamt") +
+      kpiCell("Durchlaufzeit", fmt(c.leadTimeDays,1), "Tage", fmt(c.totalInvDays,1) + " Tage Bestand + Bearbeitung") +
+      kpiCell("Prozesseffizienz", fmt(c.pce,3), "% PCE", "Wertschöpfung / Durchlaufzeit") +
+      '<div class="kpi ' + statusClass + '">' +
+        '<div class="label">Engpass</div>' +
+        '<div class="value" style="font-size:1.15rem;">' + (c.bottleneck ? escapeHtml(c.bottleneck.name) : "–") + '</div>' +
+        '<div class="sub mono">' + (c.bottleneck ? fmt(c.bottleneck.effCtSec,1)+" Sek eff." : "") + '</div>' +
+        pillHtml +
+      '</div>';
+  }
+  function kpiCell(label, value, unit, sub){
+    return '<div class="kpi"><div class="label">'+label+'</div>' +
+      '<div class="value">'+value+'<span class="unit">'+unit+'</span></div>' +
+      '<div class="sub">'+sub+'</div></div>';
+  }
+
+  function escapeHtml(s){
+    return String(s==null?"":s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  // ---------------- Demand form (built once, bound) ----------------
+  function renderDemandForm(){
+    var el = document.getElementById("demand-card");
+    var d = state.demand;
+    el.innerHTML =
+      demandField("perDay","Kundenbedarf", d.perDay, "Stück / Tag") +
+      demandField("workDaysPerMonth","Arbeitstage", d.workDaysPerMonth, "Tage / Monat") +
+      demandField("shiftsPerDay","Schichten", d.shiftsPerDay, "pro Tag") +
+      demandField("shiftLengthMin","Schichtlänge", d.shiftLengthMin, "Minuten") +
+      demandField("breakMin","Pausen", d.breakMin, "Min / Schicht") +
+      '<div class="demand-derived" id="demand-derived"></div>';
+
+    el.querySelectorAll("input[data-demand]").forEach(function(inp){
+      inp.addEventListener("input", function(){
+        state.demand[inp.dataset.demand] = Number(inp.value);
+        scheduleSave();
+        updateDerived();
+      });
+    });
+    renderDemandDerived(compute());
+  }
+  function demandField(key, label, val, unit){
+    return '<div class="field"><label>'+label+'</label>' +
+      '<div class="input-row"><input type="number" min="0" step="any" value="'+val+'" data-demand="'+key+'">' +
+      '<span class="unit-suffix">'+unit+'</span></div></div>';
+  }
+  function renderDemandDerived(c){
+    var el = document.getElementById("demand-derived");
+    if(!el) return;
+    el.innerHTML =
+      '<span class="d">Nettoarbeitszeit: <b>'+fmt(c.nettoMinPerDay,0)+' Min/Tag</b></span>' +
+      '<span class="d">= <b>'+fmt(c.nettoSecPerDay,0)+' Sek/Tag</b></span>' +
+      '<span class="d">Taktzeit: <b>'+fmt(c.taktSec,2)+' Sek/Stück</b></span>';
+  }
+
+  // ---------------- Flow row (steps + inventories) ----------------
+  function rebuildFlowRow(){
+    var el = document.getElementById("flow-row");
+    var html = "";
+    for(var i=0;i<state.inventories.length;i++){
+      html += invCardHtml(state.inventories[i], i===0, i===state.inventories.length-1);
+      html += arrowHtml();
+      if(i < state.steps.length){
+        html += stepCardHtml(state.steps[i], i);
+        html += arrowHtml();
+      }
+    }
+    html += addStepCardHtml();
+    el.innerHTML = html;
+    bindFlowRow();
+  }
+  function arrowHtml(){
+    return '<div class="flow-arrow"><svg width="20" height="14" viewBox="0 0 20 14"><line x1="0" y1="7" x2="15" y2="7" stroke="currentColor" stroke-width="2"/><polygon points="14,2 20,7 14,12" fill="currentColor"/></svg></div>';
+  }
+  function invCardHtml(iv, isFirst, isLast){
+    var tag = iv.label ? escapeHtml(iv.label) : "Bestand";
+    return '<div class="inv-card" data-invid="'+iv.id+'">' +
+      '<span class="tag">'+tag+'</span>' +
+      '<input type="number" min="0" step="1" value="'+iv.qty+'" data-inv-qty="'+iv.id+'">' +
+      '<span class="days" data-inv-days="'+iv.id+'"></span>' +
+      '</div>';
+  }
+  function stepCardHtml(s, idx){
+    return '<div class="step-card" data-stepid="'+s.id+'">' +
+      '<div class="head">' +
+        '<span class="num">'+(idx+1)+'</span>' +
+        '<input type="text" value="'+escapeHtml(s.name)+'" data-step-field="name" data-stepid="'+s.id+'" aria-label="Prozessname">' +
+        '<div class="step-actions">' +
+          '<button class="icon-btn" data-move="up" data-stepid="'+s.id+'" title="Nach links" aria-label="Nach links verschieben">&larr;</button>' +
+          '<button class="icon-btn" data-move="down" data-stepid="'+s.id+'" title="Nach rechts" aria-label="Nach rechts verschieben">&rarr;</button>' +
+          '<button class="icon-btn danger" data-remove data-stepid="'+s.id+'" title="Entfernen" aria-label="Prozessschritt entfernen">&times;</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="body">' +
+        '<div class="grid2">' +
+          stepField(s.id,"ctSec","C/T Bearbeitung",s.ctSec,"Sek") +
+          stepField(s.id,"coMin","C/O Rüstzeit",s.coMin,"Min") +
+          stepField(s.id,"availPct","Verfügbarkeit",s.availPct,"%") +
+          stepField(s.id,"stations","Stationen",s.stations,"parallel") +
+        '</div>' +
+        '<div class="status-row">' +
+          '<span class="dot" data-step-dot="'+s.id+'"></span>' +
+          '<span class="eff" data-step-eff="'+s.id+'"></span>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+  function stepField(id, key, label, val, unit){
+    return '<div class="field"><label>'+label+' <span style="opacity:.6">('+unit+')</span></label>' +
+      '<input type="number" min="0" step="any" value="'+val+'" data-step-field="'+key+'" data-stepid="'+id+'"></div>';
+  }
+  function addStepCardHtml(){
+    return '<button class="add-step-card" id="btn-add-step" type="button">' +
+      '<span class="plus">+</span><span>Prozessschritt</span></button>';
+  }
+
+  function bindFlowRow(){
+    var row = document.getElementById("flow-row");
+
+    row.querySelectorAll("[data-inv-qty]").forEach(function(inp){
+      inp.addEventListener("input", function(){
+        var iv = state.inventories.find(function(x){return x.id===inp.dataset.invQty;});
+        if(iv){ iv.qty = Number(inp.value); scheduleSave(); updateDerived(); }
+      });
+    });
+
+    row.querySelectorAll("[data-step-field]").forEach(function(inp){
+      inp.addEventListener("input", function(){
+        var s = state.steps.find(function(x){return x.id===inp.dataset.stepid;});
+        if(!s) return;
+        var key = inp.dataset.stepField;
+        s[key] = (key==="name") ? inp.value : Number(inp.value);
+        scheduleSave();
+        updateDerived();
+      });
+    });
+
+    row.querySelectorAll("[data-remove]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var idx = state.steps.findIndex(function(x){return x.id===btn.dataset.stepid;});
+        if(idx<0) return;
+        state.steps.splice(idx,1);
+        state.inventories.splice(idx+1,1);
+        scheduleSave();
+        rebuildFlowRow();
+        updateDerived();
+      });
+    });
+
+    row.querySelectorAll("[data-move]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var idx = state.steps.findIndex(function(x){return x.id===btn.dataset.stepid;});
+        if(idx<0) return;
+        var dir = btn.dataset.move==="up" ? -1 : 1;
+        var j = idx+dir;
+        if(j<0 || j>=state.steps.length) return;
+        var tmp = state.steps[idx]; state.steps[idx]=state.steps[j]; state.steps[j]=tmp;
+        scheduleSave();
+        rebuildFlowRow();
+        updateDerived();
+      });
+    });
+
+    var addBtn = document.getElementById("btn-add-step");
+    if(addBtn) addBtn.addEventListener("click", function(){
+      state.steps.push({ id:uid(), name:"Neuer Schritt", ctSec:20, coMin:10, availPct:90, stations:1 });
+      state.inventories.push({ id:uid(), qty:100, label: state.inventories.length===0?"":"" });
+      scheduleSave();
+      rebuildFlowRow();
+      updateDerived();
+    });
+  }
+
+  function updateFlowRowDerived(c){
+    c.invs.forEach(function(iv){
+      var el = document.querySelector('[data-inv-days="'+iv.id+'"]');
+      if(el) el.innerHTML = "&asymp; <b>"+fmt(iv.days,1)+"</b> Tage";
+    });
+    c.steps.forEach(function(s){
+      var eff = document.querySelector('[data-step-eff="'+s.id+'"]');
+      var dot = document.querySelector('[data-step-dot="'+s.id+'"]');
+      var card = document.querySelector('.step-card[data-stepid="'+s.id+'"]');
+      if(eff) eff.innerHTML = "eff. C/T <b>"+fmt(s.effCtSec,1)+"s</b>";
+      if(dot) dot.className = "dot " + (s.overTakt ? "critical" : "good");
+      if(card) card.classList.toggle("bottleneck", s.overTakt);
+    });
+  }
+
+  // ---------------- SVG diagram ----------------
+  function svgEl(tag, attrs, children){
+    var s = '<'+tag;
+    for(var k in attrs){ s += ' '+k+'="'+attrs[k]+'"'; }
+    s += (children!==undefined) ? '>'+children+'</'+tag+'>' : '/>';
+    return s;
+  }
+  function svgText(x,y,text,cls,anchor,size,weight,fontFamily){
+    return '<text x="'+x+'" y="'+y+'" class="'+(cls||"")+'" text-anchor="'+(anchor||"middle")+
+      '" font-size="'+(size||11)+'" font-weight="'+(weight||400)+
+      '" font-family="'+(fontFamily||"IBM Plex Sans, sans-serif")+'" fill="var(--ink)">'+escapeHtml(text)+'</text>';
+  }
+
+  function buildDiagram(c){
+    var boxW=176, boxH=118, headH=30, triW=64, triH=52, endW=100, endH=64, gap=30, y0=56;
+    var x = 12;
+    var svgParts = [];
+    var defs = '<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
+      '<path d="M0,0 L10,5 L0,10 z" fill="var(--ink-dim)"/></marker></defs>';
+
+    function connector(x1,x2,y){
+      svgParts.push(svgEl("line",{x1:x1,y1:y,x2:x2,y2:y,stroke:"var(--ink-dim)","stroke-width":1.5,"marker-end":"url(#arrow)"}));
+    }
+
+    var centerY = y0 + endH/2;
+
+    // Supplier
+    svgParts.push(supplierCustomerIcon(x, y0, endW, endH, "Lieferant", ""));
+    x += endW;
+    connector(x, x+gap, centerY);
+    x += gap;
+
+    for(var i=0;i<state.inventories.length;i++){
+      var iv = c.invs[i];
+      // triangle
+      var tx = x, ty = centerY - triH/2;
+      svgParts.push(triangleIcon(tx, ty, triW, triH, iv.qty, iv.days));
+      x += triW;
+      connector(x, x+gap, centerY);
+      x += gap;
+
+      if(i < c.steps.length){
+        var s = c.steps[i];
+        svgParts.push(processBox(x, y0, boxW, boxH, headH, s, i+1));
+        x += boxW;
+        connector(x, x+gap, centerY);
+        x += gap;
+      }
+    }
+
+    // Customer
+    svgParts.push(supplierCustomerIcon(x, y0, endW, endH, "Kunde", fmt(c.perDay,0)+" Stk/Tag"));
+    x += endW;
+
+    var totalW = x + 16;
+    var totalH = y0 + boxH + 24;
+
+    var svg = '<svg viewBox="0 0 '+totalW+' '+totalH+'" width="'+totalW+'" height="'+totalH+'" xmlns="http://www.w3.org/2000/svg" style="display:block; min-width:'+totalW+'px;">' +
+      defs + svgParts.join("") + '</svg>';
+
+    return { svg:svg, width:totalW };
+  }
+
+  function supplierCustomerIcon(x,y,w,h,label,sub){
+    var parts = [];
+    parts.push(svgText(x+w/2, y-10, label, "", "middle", 12, 700, "IBM Plex Sans Condensed, sans-serif"));
+    parts.push(svgEl("rect",{x:x,y:y,width:w,height:h,rx:4,fill:"var(--paper-sunken)",stroke:"var(--ink)","stroke-width":1.5}));
+    // simple roof/factory glyph
+    var rx=x+w/2;
+    parts.push(svgEl("polyline",{points:(x+14)+","+(y+22)+" "+(x+14)+","+(y+14)+" "+(x+24)+","+(y+14)+" "+(x+24)+","+(y+22),
+      fill:"none",stroke:"var(--ink-dim)","stroke-width":1.5}));
+    parts.push(svgEl("rect",{x:x+14,y:y+22,width:w-28,height:h-32,fill:"none",stroke:"var(--ink-dim)","stroke-width":1.5}));
+    if(sub) parts.push(svgText(rx, y+h+16, sub, "", "middle", 10.5, 500, "IBM Plex Mono, monospace"));
+    return parts.join("");
+  }
+
+  function triangleIcon(x,y,w,h,qty,days){
+    var parts = [];
+    var cx = x+w/2;
+    var p1 = cx+","+y, p2 = x+","+(y+h), p3 = (x+w)+","+(y+h);
+    parts.push(svgEl("polygon",{points:p1+" "+p2+" "+p3, fill:"var(--amber-soft)", stroke:"var(--amber)","stroke-width":1.5}));
+    parts.push(svgEl("text",{x:cx,y:y+h-8,"text-anchor":"middle","font-size":9,"font-weight":700,fill:"var(--amber)","font-family":"IBM Plex Mono, monospace"}, "I"));
+    parts.push(svgText(cx, y+h+16, fmt(qty,0)+" Stk", "", "middle", 10.5, 600, "IBM Plex Mono, monospace"));
+    parts.push(svgText(cx, y+h+29, fmt(days,1)+" Tage", "", "middle", 9.5, 400, "IBM Plex Mono, monospace"));
+    return parts.join("");
+  }
+
+  function processBox(x,y,w,h,headH,s,idx){
+    var parts = [];
+    var overTakt = s.overTakt;
+    var headFill = "var(--accent-soft)", headLine = "var(--accent-soft-line)", boxLine = "var(--line-strong)";
+    if(overTakt){ headFill="var(--critical-soft)"; headLine="var(--critical)"; boxLine="var(--critical)"; }
+    parts.push(svgEl("rect",{x:x,y:y,width:w,height:h,rx:4,fill:"var(--paper-raised)",stroke:boxLine,"stroke-width":1.5}));
+    parts.push(svgEl("rect",{x:x,y:y,width:w,height:headH,rx:4,fill:headFill}));
+    parts.push(svgEl("rect",{x:x,y:y+headH-4,width:w,height:4,fill:headFill}));
+    parts.push(svgEl("line",{x1:x,y1:y+headH,x2:x+w,y2:y+headH,stroke:headLine,"stroke-width":1.5}));
+    parts.push(svgText(x+16, y+19, String(idx), "", "middle", 10.5, 700, "IBM Plex Mono, monospace"));
+    parts.push(svgText(x+w/2+8, y+20, s.name, "", "middle", 12.5, 700, "IBM Plex Sans Condensed, sans-serif"));
+
+    var rows = [
+      ["C/T", fmt(s.ctSec,1)+" Sek"],
+      ["C/O", fmt(s.coMin,1)+" Min"],
+      ["Verf.", fmt(s.availPct,0)+" %"],
+      ["Stationen", fmt(s.stations,0)]
+    ];
+    var ry = y+headH+16;
+    rows.forEach(function(r){
+      parts.push(svgText(x+10, ry, r[0], "", "start", 10, 500, "IBM Plex Sans, sans-serif"));
+      parts.push(svgText(x+w-10, ry, r[1], "", "end", 10, 600, "IBM Plex Mono, monospace"));
+      ry += 15;
+    });
+    parts.push(svgEl("line",{x1:x+8,y1:ry-8,x2:x+w-8,y2:ry-8,stroke:"var(--line)","stroke-width":1}));
+    var effColor = overTakt ? "var(--critical)" : "var(--good)";
+    parts.push(svgEl("circle",{cx:x+14,cy:ry+2,r:4,fill:effColor}));
+    parts.push(svgText(x+22, ry+6, "eff. C/T "+fmt(s.effCtSec,1)+"s", "", "start", 9.5, 600, "IBM Plex Mono, monospace"));
+    return parts.join("");
+  }
+
+  // ---------------- Timeline (sawtooth) ----------------
+  function buildTimeline(c, alignWidth){
+    var h = 118, padTop=30, padBottom=26;
+    var hiY = padTop, loY = h - padBottom;
+    var n = c.invs.length + c.steps.length;
+    var usable = Math.max(320, alignWidth - 24);
+    var invVals = c.invs.map(function(i){return Math.max(i.days, 0.05);});
+    var stepVals = c.steps.map(function(s){return Math.max(s.ctSec, 1);});
+    var invMax = Math.max.apply(null, invVals.concat([0.1]));
+    var stepMax = Math.max.apply(null, stepVals.concat([1]));
+    var minSeg = 46, maxSeg = 118;
+
+    function invW(v){ return minSeg + (maxSeg-minSeg) * (v/invMax); }
+    function stepW(v){ return minSeg + (maxSeg-minSeg) * (v/stepMax); }
+
+    var segs = [];
+    for(var i=0;i<c.invs.length;i++){
+      segs.push({type:"inv", w:invW(invVals[i]), val:c.invs[i].days, label:fmt(c.invs[i].days,1)+" T"});
+      if(i<c.steps.length) segs.push({type:"step", w:stepW(stepVals[i]), val:c.steps[i].ctSec, label:fmt(c.steps[i].ctSec,0)+" s"});
+    }
+    var totalSegW = segs.reduce(function(a,s){return a+s.w;},0);
+    var scale = totalSegW>0 ? usable/totalSegW : 1;
+
+    var parts = [];
+    var x = 12;
+    var pathPts = [];
+    segs.forEach(function(seg, idx){
+      var w = seg.w*scale;
+      var y = seg.type==="inv" ? hiY : loY;
+      if(idx===0) pathPts.push(x+","+y);
+      pathPts.push(x+","+y);
+      pathPts.push((x+w)+","+y);
+      // vertical connector to next
+      var nextY;
+      if(idx < segs.length-1){
+        nextY = segs[idx+1].type==="inv" ? hiY : loY;
+        pathPts.push((x+w)+","+nextY);
+      }
+      parts.push(svgText(x+w/2, y + (seg.type==="inv"?-8:16), seg.label, "", "middle", 9.5, 600, "IBM Plex Mono, monospace"));
+      x += w;
+    });
+
+    var totalW = x + 12;
+    var pathD = "M"+pathPts.join(" L");
+    var svgParts = [];
+    svgParts.push(svgEl("path",{d:pathD, fill:"none", stroke:"var(--accent)", "stroke-width":2, "stroke-linejoin":"round"}));
+    svgParts.push(svgText(totalW-8, hiY-18, "Durchlaufzeit ≈ "+fmt(c.leadTimeDays,1)+" Tage", "", "end", 11, 700, "IBM Plex Sans Condensed, sans-serif"));
+    svgParts.push(svgText(totalW-8, loY+30, "Wertschöpfung ≈ "+fmt(c.totalVaSec,0)+" Sek", "", "end", 11, 700, "IBM Plex Sans Condensed, sans-serif"));
+    svgParts.push(svgEl("line",{x1:12,y1:hiY,x2:totalW-8,y2:hiY,stroke:"var(--line)","stroke-width":1,"stroke-dasharray":"2,3"}));
+    svgParts.push(svgEl("line",{x1:12,y1:loY,x2:totalW-8,y2:loY,stroke:"var(--line)","stroke-width":1,"stroke-dasharray":"2,3"}));
+
+    var svg = '<svg viewBox="0 0 '+totalW+' '+h+'" width="'+totalW+'" height="'+h+'" xmlns="http://www.w3.org/2000/svg" style="display:block; min-width:'+totalW+'px;">' +
+      svgParts.join("") + '</svg>';
+    return svg;
+  }
+
+  function renderDiagram(c){
+    var host = document.getElementById("diagram-scroll");
+    var d1 = buildDiagram(c);
+    var timelineSvg = buildTimeline(c, d1.width);
+    host.innerHTML =
+      '<div style="padding:14px 16px 4px;">'+d1.svg+'</div>' +
+      '<div style="padding:0 16px 6px;">'+timelineSvg+'</div>';
+
+    var cap = document.getElementById("diagram-caption");
+    cap.innerHTML =
+      '<span>'+state.steps.length+' Prozessschritte &middot; '+state.inventories.length+' Bestände</span>' +
+      '<span>Taktzeit '+fmt(c.taktSec,1)+' s &middot; Engpass '+(c.bottleneck?escapeHtml(c.bottleneck.name):"–")+' ('+ (c.bottleneck?fmt(c.bottleneck.effCtSec,1):"-") +' s)</span>';
+  }
+
+  // ---------------- master update ----------------
+  function updateDerived(){
+    var c = compute();
+    renderKpis(c);
+    renderDemandDerived(c);
+    updateFlowRowDerived(c);
+    renderDiagram(c);
+  }
+
+  function bindProjectFields(){
+    document.querySelectorAll("[data-bind]").forEach(function(inp){
+      var path = inp.dataset.bind.split(".");
+      inp.value = state[path[0]][path[1]];
+      inp.addEventListener("input", function(){
+        state[path[0]][path[1]] = inp.value;
+        scheduleSave();
+      });
+    });
+  }
+
+  function fullRender(){
+    bindProjectFields();
+    renderDemandForm();
+    rebuildFlowRow();
+    updateDerived();
+    var banner = document.getElementById("example-banner");
+    if(banner) banner.hidden = !state.isExample;
+  }
+
+  function init(){
+    state = loadState();
+    fullRender();
+
+    document.getElementById("btn-example").addEventListener("click", function(){
+      state = exampleState();
+      fullRender();
+      scheduleSave();
+    });
+    document.getElementById("btn-reset").addEventListener("click", function(){
+      state = blankState();
+      fullRender();
+      scheduleSave();
+    });
+    document.getElementById("dismiss-banner").addEventListener("click", function(){
+      state.isExample = false;
+      document.getElementById("example-banner").hidden = true;
+      scheduleSave();
+    });
+  }
+
+  init();
+})();
+</script>

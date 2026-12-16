@@ -10,7 +10,9 @@
 
 Ein wiederverwendbarer Skill braucht einen klaren Auslöser, eine definierte Ausgabe und ein prüfbares Verhalten.
 
-## Vorführung
+## Öffentliche Funktionsprobe
+
+Die öffentliche Vorführung erstellt einen neutralen Entwurf für einen Skill aus drei Angaben.
 
 Formuliere, wann ein Skill aktiv wird und was am Ende vorliegen soll.
 
@@ -19,7 +21,7 @@ Formuliere, wann ein Skill aktiv wird und was am Ende vorliegen soll.
 
 **Erwartung.** Die Vorschau zeigt den Entwurf und schlägt eine passende sowie eine unpassende Prüfanfrage vor.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/skill-geruest.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/skill-geruest.html#demo)
 
 ## Rahmen und Ausbau
 

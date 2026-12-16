@@ -10,7 +10,11 @@
 
 Die Übergabe zwischen Kundenkontakt und Fachbereich ist oft die unklarste Stelle einer Kundenreise.
 
-## Vorführung
+## Original-Demo
+
+Original-Prozesskarte mit neuem Beispieldatensatz und bewertbaren Touchpoints. Einen Touchpoint öffnen, um seine Kennzahlen und fiktiven Rückmeldungen zu sehen. [Original im Browser öffnen](https://callmeludii.github.io/automation-showcase/originale/gluecks-galaxy/index.html)
+
+## Vereinfachte Funktionsprobe
 
 Baue eine kurze Kundenreise und mache einen offenen Übergabepunkt sichtbar.
 
@@ -19,7 +23,7 @@ Baue eine kurze Kundenreise und mache einen offenen Übergabepunkt sichtbar.
 
 **Erwartung.** Die Skizze macht die Übergabefrage zwischen den beiden Kontaktpunkten sichtbar.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/gluecks-galaxy.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/gluecks-galaxy.html#demo)
 
 ## Rahmen und Ausbau
 

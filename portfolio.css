@@ -76,3 +76,10 @@ footer { border-top: 1px solid var(--line); padding: 1.2rem max(1.25rem,calc((10
   .page-grid,.practice { grid-template-columns: minmax(0,1fr); }
   .hero::before { background: #201428ba; }
 }
+.original-callout { padding: 1.15rem; background: #f0e2e8; border-left: 4px solid var(--plum); }
+.demo-kind { display: inline-block; font-size: .82rem; padding: .18rem .5rem; border: 1px solid #aa8ba1; color: #573d51; margin-bottom: .45rem; }
+.demo-kind.ready { border-color: #5b7c5e; color: #254c31; background: #e6efe2; }
+.tool-entry p { min-height: 3.2em; }
+.tool-entry p:nth-last-child(2) { min-height: 0; }
+.hero .second-action { background: transparent; color: #fff7ee !important; border-color: #efcf9e; margin-block-start: .45rem; }
+.hero .second-action:hover { background: #513e58; }

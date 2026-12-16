@@ -10,7 +10,11 @@
 
 Eine Station kann schnell wirken und trotzdem den Bedarf nicht bedienen. Der Kundentakt setzt die verfügbare Zeit ins Verhältnis zur Nachfrage.
 
-## Vorführung
+## Original-Demo
+
+Original-Prozesskette, Kundentakt und Wertstromdiagramm. Kundenbedarf oder Prozesszeit ändern und die Auswirkungen im Diagramm verfolgen. [Original im Browser öffnen](https://callmeludii.github.io/automation-showcase/originale/taktwerk-wertstrom/index.html)
+
+## Vereinfachte Funktionsprobe
 
 Berechne den Kundentakt und prüfe, ob ein Prozessschritt hinter dem Bedarf zurückbleibt.
 
@@ -19,7 +23,7 @@ Berechne den Kundentakt und prüfe, ob ein Prozessschritt hinter dem Bedarf zur�
 
 **Erwartung.** Der Kundentakt beträgt sechs Minuten. Bei sieben Minuten liegt der Schritt über dem Kundentakt.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/taktwerk-wertstrom.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/taktwerk-wertstrom.html#demo)
 
 ## Rahmen und Ausbau
 

@@ -10,7 +10,9 @@
 
 Informationen aus mehreren Quellen müssen morgens schnell auffindbar sein. Der HUB bündelt sie in einem kurzen Tagesbriefing.
 
-## Vorführung
+## Öffentliche Funktionsprobe
+
+Das Original liest lokale Notizen, Kalender und Mailquellen. Die öffentliche Vorführung zeigt das Briefing mit frei eingegebenen Testwerten.
 
 Führe eine fiktive Notiz, einen Termin und eine Nachricht zu einem Tagesbriefing zusammen.
 
@@ -19,7 +21,7 @@ Führe eine fiktive Notiz, einen Termin und eine Nachricht zu einem Tagesbriefin
 
 **Erwartung.** Jeder Eingang erscheint in der passenden Rubrik. Diese Vorführung liest weder Kalender noch Mailkonten aus.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/erik-hub.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/erik-hub.html#demo)
 
 ## Rahmen und Ausbau
 

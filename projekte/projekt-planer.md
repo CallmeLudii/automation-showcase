@@ -10,7 +10,11 @@
 
 Ein Arbeitspaket braucht eine Zuständigkeit und ein abnehmbares Ergebnis. Eine Statusangabe allein reicht für die Planung selten aus.
 
-## Vorführung
+## Original-Demo
+
+Aufgaben, Board und Risiken des Original-Planers bearbeiten. Ein Arbeitspaket im Beispielprojekt öffnen und den Status aktualisieren. [Original im Browser öffnen](https://callmeludii.github.io/automation-showcase/originale/projekt-planer/index.html)
+
+## Vereinfachte Funktionsprobe
 
 Plane ein Arbeitspaket mit Verantwortlichkeit und einem überprüfbaren Ergebnis.
 
@@ -19,7 +23,7 @@ Plane ein Arbeitspaket mit Verantwortlichkeit und einem überprüfbaren Ergebnis
 
 **Erwartung.** Bei Blockiert fordert die Demo eine Entscheidung zum Hindernis. Beim normalen Pfad verweist sie auf das Abnahmekriterium.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/projekt-planer.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/projekt-planer.html#demo)
 
 ## Rahmen und Ausbau
 

@@ -10,7 +10,9 @@
 
 Ein Bericht für die Geschäftsführung soll aus denselben Grunddaten Gesamtzahl, Erledigungsquote und offene Vorgänge zeigen.
 
-## Vorführung
+## Öffentliche Funktionsprobe
+
+Die echte Oberfläche benötigt einen lokalen BI-Dienst und eigene Beispieldaten. Öffentlich verfügbar ist die Kennzahlen-Funktionsprobe.
 
 Berechne eine Kennzahl aus selbst eingegebenen Summen für ein kleines Reporting.
 
@@ -19,7 +21,7 @@ Berechne eine Kennzahl aus selbst eingegebenen Summen für ein kleines Reporting
 
 **Erwartung.** Bei zwölf von 18 Aufträgen erscheint eine Erledigungsquote von 67 Prozent. Unplausible Summen werden abgewiesen.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/metabase-light.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/metabase-light.html#demo)
 
 ## Rahmen und Ausbau
 

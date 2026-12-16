@@ -10,7 +10,9 @@
 
 Aufträge wechseln zwischen Anfrage, fachlicher Klärung und Terminplanung. Der Prototyp verbindet diese Zustände mit einer nachvollziehbaren Übergabe.
 
-## Vorführung
+## Öffentliche Funktionsprobe
+
+Die Originaloberfläche nutzt eigene Auftrags- und Termin-APIs. Die öffentliche Vorführung zeigt den Ablauf mit frei eingegebenen Testwerten.
 
 Verfolge eine Anfrage bis zur Terminplanung. Der Demo-Ablauf bleibt in dieser Ansicht.
 
@@ -19,7 +21,7 @@ Verfolge eine Anfrage bis zur Terminplanung. Der Demo-Ablauf bleibt in dieser An
 
 **Erwartung.** Unvollständige Angaben erzeugen einen Klärfall. Vollständige Angaben führen zu einem Terminvorschlag oder zur Bestätigung.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/auftragswerk.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/auftragswerk.html#demo)
 
 ## Rahmen und Ausbau
 

@@ -10,7 +10,11 @@
 
 Projektteams brauchen vor dem Start eine kurze Liste konkreter Nachweise, über die IT und Fachbereich gemeinsam sprechen können.
 
-## Vorführung
+## Original-Demo
+
+Original-Fragen, Aufgabenübersicht und fertig erzeugter Bericht. Leeres Projekt beginnen oder Fiktives Beispiel laden. Danach die offenen Punkte ansehen. [Original im Browser öffnen](https://callmeludii.github.io/automation-showcase/originale/sicherheits-selbstcheck/index.html)
+
+## Vereinfachte Funktionsprobe
 
 Sammle offene Nachweise vor dem Start eines fiktiven Projekts.
 
@@ -19,7 +23,7 @@ Sammle offene Nachweise vor dem Start eines fiktiven Projekts.
 
 **Erwartung.** Die Demo zählt offene Aufgaben und beschreibt die benötigten Nachweise. Sie stellt kein Sicherheitszertifikat aus.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/sicherheits-selbstcheck.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/sicherheits-selbstcheck.html#demo)
 
 ## Rahmen und Ausbau
 

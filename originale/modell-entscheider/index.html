@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; media-src blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Modell-Entscheider</title>
+<style>
+:root{
+  /* RB-Farben: Violett #564B6D / #725885 / #8972AA, Gold #C9A227 / #E3D084 */
+  --bg:#f5f5f6; --card:#fff; --muted:#efedf3; --text:#241d30; --t2:#5c5468; --line:#dcd7e4;
+  --pri:#564B6D; --pri-d:#3f3652; --pri-soft:#ebe7f2; --acc:#8a6a00; --acc-soft:#f8f0d2;
+  --gold:#c9a227; --gold2:#e3d084; --v2:#8972aa; --v3:#725885; --on-pri:#fff;
+  --c:#4a4560; --w:#8a6a00; --o:#6b5590; --warn:#8a5a00; --bad:#b91c1c;
+  --glass:rgba(245,245,246,.85);
+  --font:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#15111c; --card:#1e1829; --muted:#2a2238; --text:#efeaf6; --t2:#b3a9c4; --line:#3a3050;
+  --pri:#b7a3d6; --pri-d:#d6c8ee; --pri-soft:#33284a; --acc:#e3d084; --acc-soft:#3a3016;
+  --gold:#e3d084; --gold2:#c9a227; --v2:#8972aa; --v3:#b7a3d6; --on-pri:#1a1226;
+  --c:#cfc8dc; --w:#e3d084; --o:#b7a3d6; --warn:#e3d084; --bad:#f87171;
+  --glass:rgba(21,17,28,.85);
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.2}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Kopf */
+header.top{position:sticky;top:0;z-index:30;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.brand svg{width:26px;height:26px;color:var(--pri)}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--muted);border-radius:12px}
+.tab{min-height:44px;padding:0 18px;border:0;border-radius:9px;background:transparent;color:var(--t2);font-weight:600;transition:background .18s,color .18s}
+.tab[aria-selected="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 0 var(--line)}
+.tab:hover{color:var(--text)}
+
+main{padding:28px 0 72px}
+.panel[hidden]{display:none}
+.lede{color:var(--t2);max-width:760px;margin:6px 0 24px}
+
+/* Layout Entscheider */
+.layout{display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start}
+@media(max-width:960px){.layout{grid-template-columns:1fr}}
+.wiz{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}
+@media(max-width:960px){.wiz{position:static;max-height:none}}
+.wiz h2{font-size:18px;margin-bottom:4px}
+.grp{border-top:1px solid var(--line);padding:16px 0 4px;margin-top:14px}
+.grp:first-of-type{border-top:0;margin-top:8px;padding-top:6px}
+.grp legend,.grp .gl{font-weight:700;font-size:14px;padding:0;margin-bottom:8px;display:block}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.opts{display:grid;gap:8px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt>span{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:14px;font-weight:500;background:var(--card);transition:border-color .15s,background .15s}
+.opt input:hover+span{border-color:var(--pri)}
+.opt input:checked+span{border-color:var(--pri);background:var(--pri-soft);font-weight:700}
+.opt input:focus-visible+span{outline:3px solid var(--pri);outline-offset:2px}
+.opt>span>span{display:block}
+.opt small{display:block;color:var(--t2);font-weight:400;font-size:12px}
+.chk{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:6px 0;font-size:14px}
+.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--pri);flex:none}
+select.sel{width:100%;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);font-size:14px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:13px;font-weight:600;transition:border-color .15s,background .15s}
+.chip:hover{border-color:var(--pri);background:var(--pri-soft)}
+.chip[aria-pressed="true"]{background:var(--pri);color:#fff;border-color:var(--pri)}
+@media (prefers-color-scheme:dark){.chip[aria-pressed="true"]{color:#04201d}}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:8px;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--pri);background:var(--pri-soft)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+@media (prefers-color-scheme:dark){.btn.pri{color:#04201d}}
+.btn.pri:hover{background:var(--pri-d)}
+
+/* Ergebnis */
+.res-head{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px}
+.res-head h2{font-size:20px}
+.res-head p{margin:6px 0 12px;color:var(--t2)}
+.res-head .row{display:flex;gap:8px;flex-wrap:wrap}
+.top3{display:grid;gap:14px}
+.rec{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:20px;position:relative;transition:border-color .2s}
+.rec:first-child{border-color:var(--pri);border-width:2px}
+.rec .hd{display:flex;gap:14px;align-items:flex-start}
+.rank{flex:none;width:44px;height:44px;border-radius:12px;background:var(--pri-soft);color:var(--pri-d);display:grid;place-items:center;font-weight:800;font-size:20px}
+.rec:first-child .rank{background:var(--pri);color:#fff}
+@media (prefers-color-scheme:dark){.rec:first-child .rank{color:#04201d}}
+.rec h3{font-size:22px}
+.meta{color:var(--t2);font-size:13px;margin-top:2px}
+.bar{height:8px;border-radius:99px;background:var(--muted);margin:14px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pri);border-radius:99px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.barl{font-size:12px;color:var(--t2)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 10px 3px 8px;border-radius:99px;background:var(--muted);vertical-align:middle}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.c{color:var(--c)}.pill.w{color:var(--w)}.pill.o{color:var(--o)}
+.why{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.why li{display:flex;gap:8px;font-size:14px}
+.why svg{flex:none;width:18px;height:18px;margin-top:2px;color:var(--pri)}
+.why li.w svg{color:var(--warn)} .why li.b svg{color:var(--bad)}
+.why li.w{color:var(--text)}
+.when{margin-top:14px;padding:12px 14px;background:var(--muted);border-radius:10px;font-size:14px}
+.when b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--t2);margin-bottom:2px}
+.more h3{font-size:16px;margin:24px 0 10px}
+.mrow{display:grid;grid-template-columns:30px 1.2fr 1fr 90px;gap:12px;align-items:center;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;width:100%;text-align:left}
+.mrow:hover{border-color:var(--pri)}
+.mrow .n{font-weight:800;color:var(--t2)}
+.mrow .nm b{display:block}
+.mrow .nm span{font-size:12px;color:var(--t2)}
+.mrow .sc{font-size:13px;color:var(--t2);text-align:right}
+@media(max-width:640px){.mrow{grid-template-columns:26px 1fr}.mrow .fk,.mrow .sc{display:none}}
+details.excl{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 14px}
+details.excl summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;font-size:14px}
+details.excl ul{margin:0 0 10px;padding-left:18px;font-size:13px;color:var(--t2)}
+.empty{background:var(--acc-soft);border:1.5px solid var(--acc);border-radius:14px;padding:18px;color:var(--text)}
+.note{font-size:12px;color:var(--t2);margin-top:20px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+.toast.on{opacity:1}
+
+/* Alle 50 */
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.search{flex:1;min-width:220px;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+.fchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.count{font-size:13px;color:var(--t2);margin-bottom:10px}
+.table{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.thead,.trow{display:grid;grid-template-columns:44px 1.1fr 1fr 1.6fr 1.3fr 28px;gap:12px;align-items:center;padding:10px 16px}
+.thead{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--t2);background:var(--muted)}
+.trow{border-top:1px solid var(--line);width:100%;text-align:left;background:transparent;border-left:0;border-right:0;border-bottom:0;min-height:56px}
+.trow:hover{background:var(--muted)}
+.trow .nm b{display:block}
+.trow .nm span{font-size:12px;color:var(--t2)}
+.trow .lt{font-size:12px;color:var(--t2);margin-left:6px}
+.trow .chev{transition:transform .2s;color:var(--t2)}
+.trow[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.tdetail{padding:6px 16px 16px 72px;border-top:1px dashed var(--line);display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tdetail[hidden]{display:none}
+.tdetail .when{margin:0}
+.tdetail .full{grid-column:1/-1;font-size:13px;color:var(--t2)}
+@media(max-width:760px){
+  .thead{display:none}
+  .trow{grid-template-columns:34px 1fr 24px;row-gap:4px}
+  .trow .c3,.trow .c4,.trow .c5{grid-column:2/3}
+  .trow .chev{grid-row:1;grid-column:3}
+  .tdetail{grid-template-columns:1fr;padding-left:16px}
+}
+.selfcheck{font-size:13px;color:var(--t2);margin-top:12px}
+.selfcheck b{color:var(--pri-d)}
+
+/* Faustregeln */
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.rule{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.rule h3{font-size:18px;margin-bottom:6px}
+.rule p{margin:0 0 12px;color:var(--t2);font-size:15px}
+.rule .chips{display:flex;flex-wrap:wrap;gap:6px}
+.rule .chip{min-height:36px;padding:0 12px}
+/* RB-Branding: Violett als Hauptfarbe, Gold als Akzent */
+.chip[aria-pressed="true"],.btn.pri,.rec:first-child .rank{color:var(--on-pri)}
+.chip[aria-pressed="true"],.btn.pri,.rec:first-child .rank{background:linear-gradient(135deg,var(--pri),var(--v3));border-color:var(--pri)}
+.btn.pri:hover{background:linear-gradient(135deg,var(--pri-d),var(--pri))}
+header.top{border-bottom:0;box-shadow:0 1px 0 var(--line)}
+header.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#564B6D,#8972AA 55%,#C9A227 85%,#E3D084)}
+:focus-visible{outline-color:var(--gold)}
+.bar i{background:linear-gradient(90deg,var(--pri),var(--v2) 72%,var(--gold))}
+.rec:first-child{box-shadow:inset 0 4px 0 var(--gold)}
+.res-head{border-top:3px solid var(--gold2)}
+.rule{border-top:3px solid var(--gold2)}
+.when b{color:var(--v3)}
+.opt input:checked+span{box-shadow:inset 3px 0 0 var(--gold)}
+.tab[aria-selected="true"]{box-shadow:inset 0 -3px 0 var(--gold)}
+/* Kopfzeile bleibt immer hell, damit das Logo (violetter Schriftzug) lesbar ist */
+header.top{--card:#fff;--muted:#efedf3;--text:#241d30;--t2:#5c5468;--line:#dcd7e4;--pri:#564B6D;--pri-d:#3f3652;--on-pri:#fff;--glass:rgba(250,249,252,.94);color:var(--text);background:var(--glass)}
+.brand{gap:14px}
+.brand .logo{display:block;height:46px;width:auto}
+.brand .bt{padding-left:14px;border-left:2px solid var(--gold2);font-size:17px}
+@media(max-width:560px){.brand .bt{display:none}}
+.toast{background:var(--pri);color:var(--on-pri)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <div class="brand">
+    
+    <span class="bt">Modell-Entscheider</span>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Ansicht">
+    <button class="tab" role="tab" id="tab-e" aria-controls="p-e" aria-selected="true" type="button">Entscheider</button>
+    <button class="tab" role="tab" id="tab-a" aria-controls="p-a" aria-selected="false" type="button">Alle 50</button>
+    <button class="tab" role="tab" id="tab-f" aria-controls="p-f" aria-selected="false" type="button">Faustregeln</button>
+  </div>
+</div></header>
+
+<main><div class="wrap">
+
+<!-- ENTSCHEIDER -->
+<section class="panel" id="p-e" role="tabpanel" aria-labelledby="tab-e">
+  <h1>Welches Modell nehme ich?</h1>
+  <p class="lede">Beantworte vier Fragen, die Empfehlung aktualisiert sich sofort. Die Werte sind eine Einordnung, kein Benchmark. Bei Kundenaussagen vorher auf den Herstellerseiten prüfen.</p>
+  <div class="layout">
+    <aside class="wiz" aria-label="Fragen">
+      <h2>Dein Fall</h2>
+      <div class="gl" style="font-size:13px;color:var(--t2);font-weight:500">Schnellstart</div>
+      <div class="presets" id="presets"></div>
+
+      <fieldset class="grp"><legend>1 · Was soll das Modell tun?</legend><div class="opts" id="g-task"></div></fieldset>
+      <div class="grp"><label class="gl" for="lang">2 · Hauptsprache der Texte</label>
+        <select class="sel" id="lang"></select></div>
+      <fieldset class="grp"><legend>3 · Wo dürfen die Daten hin?</legend><div class="opts" id="g-data"></div>
+        <div id="hwbox" hidden style="margin-top:10px"><label class="gl" for="hw">Vorhandene Hardware</label>
+          <select class="sel" id="hw">
+            <option value="s">Eine kleine GPU oder starker Rechner</option>
+            <option value="m" selected>Server mit 1 bis 2 Profi-GPUs</option>
+            <option value="l">GPU-Cluster</option>
+          </select></div></fieldset>
+      <fieldset class="grp"><legend>4 · Budget</legend><div class="opts two" id="g-budget"></div></fieldset>
+      <div class="grp">
+        <label class="chk"><input type="checkbox" id="k-comm" checked><span>Kommerzielle Nutzung muss erlaubt sein</span></label>
+        <label class="chk"><input type="checkbox" id="k-cn"><span>Keine Anbieter aus China oder Russland</span></label>
+      </div>
+      <div class="row" style="display:flex;gap:8px;margin-top:6px"><button class="btn" id="reset" type="button">Zurücksetzen</button></div>
+    </aside>
+
+    <div id="results" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ALLE 50 -->
+<section class="panel" id="p-a" role="tabpanel" aria-labelledby="tab-a" hidden>
+  <h1>Alle 50 Modelle</h1>
+  <p class="lede">Jede Zeile mit Land, Lizenz und Fokus. Antippen öffnet die Einordnung: wann lohnt es sich, wo ist Vorsicht nötig.</p>
+  <div class="tools">
+    <label class="sr" for="q">Suchen</label>
+    <input class="search" id="q" type="search" placeholder="Modell, Anbieter oder Land suchen" autocomplete="off">
+    <button class="btn" id="expall" type="button">Alle öffnen</button>
+  </div>
+  <div class="fchips" id="fchips" role="group" aria-label="Filter"></div>
+  <div class="count" id="count" aria-live="polite"></div>
+  <div class="table" id="table"></div>
+  <p class="selfcheck" id="selfcheck"></p>
+</section>
+
+<!-- FAUSTREGELN -->
+<section class="panel" id="p-f" role="tabpanel" aria-labelledby="tab-f" hidden>
+  <h1>Faustregeln</h1>
+  <p class="lede">Ein Satz pro Situation: Diese Modelle lohnen sich, wenn … Ein Tipp auf ein Modell öffnet die Einordnung.</p>
+  <div class="rules" id="rules"></div>
+</section>
+
+</div></main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- Daten ----------
+   Felder: id, name, anbieter, land, region, cls(c/w/o), lizenz, fokus, tier(1-3 Qualität), cost(1 günstig - 3 teuer),
+   hw(api/s/m/l), eu(EU/CH-Anbieter), comm(true/false/null), euBlock, langs[], s{text,code,masse,lang,agent,bild,transp 0-5},
+   lohnt, vorsicht, unsicher                                                                              */
+var M=[
+{id:"claude",n:"Claude",a:"Anthropic",l:"USA",r:"USA",cls:"c",lic:"closed",f:"Text, Code, Agenten",tier:3,cost:3,hw:"api",eu:false,comm:true,langs:["de","eu","zh","ja","ko","pt","ru","ar","in","sea"],s:{text:5,code:5,masse:3,lang:4,agent:5,bild:3,transp:1},
+ lohnt:"Wenn Genauigkeit, sauberes Deutsch und mehrschrittige Agenten-Aufgaben zählen und die Daten in die Cloud dürfen.",vor:"Größtes Modell ist teuer, Gewichte sind nicht zugänglich."},
+{id:"gpt",n:"GPT",a:"OpenAI",l:"USA",r:"USA",cls:"c",lic:"closed",f:"Allrounder, großes Ökosystem",tier:3,cost:3,hw:"api",eu:false,comm:true,langs:["de","eu","zh","ja","ko","pt","ru","ar","in","sea"],s:{text:4,code:5,masse:3,lang:4,agent:4,bild:5,transp:1},
+ lohnt:"Wenn viele Mitarbeitende ohne Schulung loslegen sollen oder ein Tool nur OpenAI unterstützt, auch bei Bild und Sprache.",vor:"Spitzenstufen sind teuer, Versionen wechseln häufig."},
+{id:"gemini",n:"Gemini",a:"Google",l:"USA",r:"USA",cls:"c",lic:"closed",f:"Langer Kontext, multimodal",tier:3,cost:2,hw:"api",eu:false,comm:true,langs:["de","eu","zh","ja","ko","pt","ru","ar","in","sea"],s:{text:4,code:4,masse:4,lang:5,agent:4,bild:5,transp:1},
+ lohnt:"Wenn sehr lange Dokumente, Bild, Audio oder Video verarbeitet werden oder die günstige Flash-Stufe für Masse reicht.",vor:"Modellnamen und Vorschau-Status wechseln oft, Stil eher nüchtern."},
+{id:"grok",n:"Grok",a:"xAI",l:"USA",r:"USA",cls:"c",lic:"closed (ältere Versionen offen)",f:"Echtzeit-Daten über X",tier:2,cost:2,hw:"api",eu:false,comm:true,langs:["de","eu"],s:{text:3,code:3,masse:2,lang:3,agent:3,bild:2,transp:1},
+ lohnt:"Wenn aktuelle Inhalte von X ausgewertet werden sollen.",vor:"Für Unternehmensprozesse seltener erprobt als die großen Drei."},
+{id:"muse",n:"Muse Spark",a:"Meta",l:"USA",r:"USA",cls:"c",lic:"closed",f:"Löst Llama ab",tier:2,cost:2,hw:"api",eu:false,comm:true,langs:["de","eu"],s:{text:3,code:3,masse:2,lang:3,agent:3,bild:3,transp:1},unsicher:true,
+ lohnt:"Nur wenn du ohnehin im Meta-Umfeld arbeitest.",vor:"Neu und noch wenig belegt, Meta wechselte von offen zu geschlossen."},
+{id:"llama",n:"Llama",a:"Meta",l:"USA",r:"USA",cls:"w",lic:"open-weight (Community-Lizenz)",f:"Community, lokal. Linie beendet",tier:2,cost:1,hw:"m",eu:false,comm:true,langs:["de","eu"],s:{text:3,code:3,masse:4,lang:5,agent:2,bild:3,transp:2},
+ lohnt:"Wenn du schon Llama betreibst, einen sehr langen Kontext (Scout, bis 10 Mio Tokens) brauchst oder viel Community-Wissen nutzen willst.",vor:"Meta hat die Linie im April 2026 beendet, es kommen keine neuen Versionen. Lizenz hat Grenzen."},
+{id:"gemma",n:"Gemma",a:"Google",l:"USA",r:"USA",cls:"w",lic:"open-weight (Gemma-Bedingungen)",f:"Klein, effizient",tier:1,cost:1,hw:"s",eu:false,comm:true,langs:["de","eu"],s:{text:2,code:2,masse:4,lang:2,agent:1,bild:2,transp:2},
+ lohnt:"Wenn ein kleines Modell lokal auf Laptop oder einzelner GPU laufen soll, etwa für einfache Klassifikation.",vor:"Bei anspruchsvollem Reasoning deutlich schwächer als die Großen."},
+{id:"gptoss",n:"gpt-oss",a:"OpenAI",l:"USA",r:"USA",cls:"o",lic:"Apache 2.0",f:"Offene OpenAI-Modelle",tier:2,cost:1,hw:"m",eu:false,comm:true,langs:["de","eu"],s:{text:3,code:4,masse:4,lang:3,agent:4,bild:1,transp:2},
+ lohnt:"Wenn du ein solides offenes Modell mit guter Werkzeug-Nutzung auf eigener Hardware willst.",vor:"Kein Bild-Input, deutscher Stil schwächer als bei Claude."},
+{id:"nemotron",n:"Nemotron",a:"NVIDIA",l:"USA",r:"USA",cls:"w",lic:"open-weight (NVIDIA-Lizenz)",f:"Reasoning, RAG",tier:2,cost:1,hw:"m",eu:false,comm:true,langs:["de","eu"],s:{text:3,code:3,masse:3,lang:3,agent:4,bild:1,transp:2},
+ lohnt:"Wenn du ohnehin NVIDIA-Hardware betreibst und Reasoning oder Tool-Aufrufe lokal brauchst.",vor:"Eigene NVIDIA-Lizenz, Bedingungen vor Einsatz lesen."},
+{id:"phi",n:"Phi",a:"Microsoft",l:"USA",r:"USA",cls:"o",lic:"MIT",f:"Kleine Modelle",tier:1,cost:1,hw:"s",eu:false,comm:true,langs:["de","eu"],s:{text:2,code:3,masse:4,lang:2,agent:2,bild:1,transp:3},
+ lohnt:"Wenn Modelle klein sein müssen, etwa auf Laptop oder Edge-Geräten, bei freier Lizenz.",vor:"Wenig Weltwissen, Deutsch nur mittel."},
+{id:"olmo",n:"OLMo",a:"Ai2",l:"USA",r:"USA",cls:"o",lic:"Apache 2.0",f:"Vollständig offen, auch Daten",tier:1,cost:1,hw:"s",eu:false,comm:true,langs:["eu"],s:{text:2,code:2,masse:3,lang:2,agent:1,bild:0,transp:5},
+ lohnt:"Wenn du Training, Daten und Rezept nachvollziehen musst, etwa für Forschung, Audits oder Lehre.",vor:"Leistung klar unter den kommerziellen Spitzenmodellen."},
+{id:"granite",n:"Granite",a:"IBM",l:"USA",r:"USA",cls:"o",lic:"Apache 2.0",f:"Unternehmen, Governance",tier:1,cost:1,hw:"s",eu:false,comm:true,langs:["de","eu"],s:{text:3,code:3,masse:4,lang:3,agent:3,bild:1,transp:4},
+ lohnt:"Wenn ein Unternehmen ein kleines, gut dokumentiertes Modell mit freier Lizenz und klarer Herkunft der Trainingsdaten will.",vor:"Kein Kandidat für höchste Qualität bei freier Textarbeit."},
+{id:"nova",n:"Nova",a:"Amazon",l:"USA",r:"USA",cls:"c",lic:"closed",f:"AWS-Integration",tier:2,cost:2,hw:"api",eu:false,comm:true,langs:["de","eu"],s:{text:3,code:3,masse:4,lang:4,agent:3,bild:3,transp:1},
+ lohnt:"Wenn deine Anwendung ohnehin auf AWS läuft und Datenwege dort bleiben sollen.",vor:"Außerhalb von AWS wenig Vorteil."},
+{id:"palmyra",n:"Palmyra",a:"Writer",l:"USA",r:"USA",cls:"c",lic:"closed",f:"Unternehmenstexte",tier:2,cost:2,hw:"api",eu:false,comm:true,langs:["de","eu"],s:{text:3,code:2,masse:3,lang:3,agent:2,bild:1,transp:1},
+ lohnt:"Wenn Markenstimme und Freigabe-Workflows für Unternehmenstexte im Mittelpunkt stehen.",vor:"Weniger breit einsetzbar, kleines Ökosystem."},
+
+{id:"deepseek",n:"DeepSeek",a:"DeepSeek",l:"China",r:"China",cls:"o",lic:"MIT",f:"Günstig, Code, Reasoning",tier:2,cost:1,hw:"l",eu:false,comm:true,langs:["zh"],s:{text:3,code:4,masse:5,lang:5,agent:3,bild:0,transp:2},
+ lohnt:"Wenn Masse und Preis zählen: Klassifikation, Extraktion, Code in großen Mengen, am besten lokal oder in einer EU-Region gehostet.",vor:"Deutscher Ton hölzern, über die chinesische Cloud für viele Kunden ein K.-o.-Kriterium."},
+{id:"qwen",spec:["zh","ja","ko","sea"],n:"Qwen",a:"Alibaba",l:"China",r:"China",cls:"w",lic:"open-weight (je Größe verschieden)",f:"Breite Familie, Asien",tier:2,cost:1,hw:"s",eu:false,comm:true,langs:["zh","ja","ko","sea","ar","pt","ru","de","eu"],s:{text:3,code:4,masse:4,lang:3,agent:3,bild:3,transp:2},
+ lohnt:"Wenn du Chinesisch, Japanisch oder südostasiatische Sprachen brauchst oder von sehr klein bis sehr groß aus einer Familie wählen willst.",vor:"Lizenz hängt von der Größe ab, einzelne Varianten prüfen."},
+{id:"kimi",n:"Kimi",a:"Moonshot AI",l:"China",r:"China",cls:"o",lic:"Modified MIT",f:"Agenten, langer Kontext",tier:3,cost:1,hw:"l",eu:false,comm:true,langs:["zh"],s:{text:3,code:4,masse:3,lang:4,agent:5,bild:3,transp:2},
+ lohnt:"Wenn du das derzeit stärkste offene Modell für lange Agenten-Läufe mit vielen Werkzeug-Aufrufen brauchst und Cluster-Hardware hast.",vor:"Sehr groß, lokal nur mit Cluster. Deutsch nicht erste Wahl."},
+{id:"glm",n:"GLM",a:"Z.ai (Zhipu)",l:"China",r:"China",cls:"o",lic:"MIT",f:"Code",tier:2,cost:1,hw:"l",eu:false,comm:true,langs:["zh"],s:{text:3,code:5,masse:3,lang:3,agent:4,bild:1,transp:2},
+ lohnt:"Wenn Programmieren im Vordergrund steht und du eine offene MIT-Alternative zu den US-Coding-Modellen suchst.",vor:"Groß, Deutsch schwächer."},
+{id:"minimax",n:"MiniMax",a:"MiniMax",l:"China",r:"China",cls:"w",lic:"open-weight",f:"Agenten, Code",tier:2,cost:1,hw:"l",eu:false,comm:null,langs:["zh"],s:{text:2,code:4,masse:3,lang:3,agent:4,bild:1,transp:1},unsicher:true,
+ lohnt:"Wenn du Agenten- und Code-Aufgaben vergleichen willst und ein weiteres offenes Modell testen möchtest.",vor:"Lizenzdetails und aktuelle Version selbst prüfen."},
+{id:"ernie",n:"ERNIE",a:"Baidu",l:"China",r:"China",cls:"o",lic:"Apache 2.0",f:"Chinesisch, Suche",tier:2,cost:1,hw:"m",eu:false,comm:true,langs:["zh"],s:{text:3,code:3,masse:3,lang:3,agent:2,bild:2,transp:2},
+ lohnt:"Wenn Chinesisch im Mittelpunkt steht und du ein freies Modell aus dem chinesischen Suchumfeld willst.",vor:"Außerhalb Chinas wenig Praxisberichte."},
+{id:"hunyuan",n:"Hunyuan",a:"Tencent",l:"China",r:"China",cls:"w",lic:"open-weight (schließt laut Lizenz die EU aus, prüfen)",f:"Allrounder",tier:2,cost:1,hw:"m",eu:false,comm:true,euBlock:true,langs:["zh"],s:{text:3,code:3,masse:3,lang:3,agent:2,bild:2,transp:1},
+ lohnt:"Nur außerhalb der EU und bei Chinesisch-Schwerpunkt.",vor:"Die Lizenz schließt laut Hersteller die EU aus. In der EU nicht verwenden, bevor das geklärt ist."},
+{id:"doubao",n:"Doubao",a:"ByteDance",l:"China",r:"China",cls:"c",lic:"closed",f:"Verbraucher-App",tier:2,cost:1,hw:"api",eu:false,comm:true,langs:["zh"],s:{text:3,code:3,masse:4,lang:3,agent:2,bild:3,transp:1},
+ lohnt:"Wenn du Produkte für den chinesischen Markt baust und deren Cloud ohnehin nutzt.",vor:"Daten in chinesischer Cloud, für EU-Projekte praktisch ausgeschlossen."},
+{id:"yi",n:"Yi",a:"01.AI",l:"China",r:"China",cls:"o",lic:"Apache 2.0",f:"Zweisprachig EN/ZH",tier:1,cost:1,hw:"s",eu:false,comm:true,langs:["zh"],s:{text:2,code:2,masse:3,lang:2,agent:1,bild:1,transp:2},
+ lohnt:"Wenn du ein kleines zweisprachiges Modell Englisch/Chinesisch mit freier Lizenz brauchst.",vor:"Ältere Familie, neue Versionen sind selten."},
+{id:"internlm",n:"InternLM",a:"Shanghai AI Lab",l:"China",r:"China",cls:"w",lic:"open-weight",f:"Forschung",tier:1,cost:1,hw:"s",eu:false,comm:null,langs:["zh"],s:{text:2,code:3,masse:3,lang:3,agent:2,bild:1,transp:2},unsicher:true,
+ lohnt:"Wenn du für Forschung oder Vergleiche ein offenes Modell aus dem akademischen Umfeld testen willst.",vor:"Lizenz und Stand prüfen."},
+{id:"spark",n:"Spark",a:"iFlytek",l:"China",r:"China",cls:"c",lic:"closed",f:"Sprache, Bildung",tier:1,cost:1,hw:"api",eu:false,comm:true,langs:["zh"],s:{text:2,code:2,masse:3,lang:2,agent:1,bild:1,transp:1},
+ lohnt:"Wenn Spracherkennung und Bildungs-Anwendungen im chinesischen Markt gefragt sind.",vor:"Für EU-Projekte kaum relevant."},
+
+{id:"mistral",n:"Mistral",a:"Mistral AI",l:"Frankreich",r:"Europa",cls:"o",lic:"Apache 2.0 (teils closed)",f:"EU, Preis-Leistung",tier:2,cost:1,hw:"m",eu:true,comm:true,langs:["de","eu"],s:{text:4,code:3,masse:4,lang:4,agent:3,bild:2,transp:3},
+ lohnt:"Wenn EU-Anbieter, DSGVO-Nähe und offene Gewichte wichtig sind und du gute Preis-Leistung bei europäischen Sprachen willst.",vor:"Bei schwerem Reasoning und langen Agenten-Läufen hinter den US-Spitzenmodellen."},
+{id:"apertus",n:"Apertus",a:"ETH Zürich · EPFL",l:"Schweiz",r:"Europa",cls:"o",lic:"Apache 2.0",f:"Vollständig offen",tier:1,cost:1,hw:"s",eu:true,comm:true,langs:["de","eu"],s:{text:2,code:1,masse:2,lang:2,agent:1,bild:0,transp:5},
+ lohnt:"Wenn Nachvollziehbarkeit zählt: Daten, Code und Rezept sind offen, ideal für Compliance-Kunden und öffentliche Hand.",vor:"Leistung unter den kommerziellen Spitzenmodellen, kleines Ökosystem."},
+{id:"pharia",n:"Pharia",a:"Aleph Alpha",l:"Deutschland",r:"Europa",cls:"w",lic:"eingeschränkt offen",f:"Behörden, Nachvollziehbarkeit",tier:1,cost:2,hw:"m",eu:true,comm:false,langs:["de","eu"],s:{text:3,code:2,masse:2,lang:2,agent:1,bild:0,transp:4},unsicher:true,
+ lohnt:"Wenn ein deutscher Anbieter für Behörden und nachvollziehbare Antworten gefragt ist.",vor:"Lizenz laut Anbieter eingeschränkt, kommerzielle Nutzung klären."},
+{id:"teuken",n:"Teuken",a:"OpenGPT-X",l:"Deutschland",r:"Europa",cls:"o",lic:"Apache 2.0",f:"Alle EU-Sprachen",tier:1,cost:1,hw:"s",eu:true,comm:true,langs:["de","eu"],s:{text:2,code:1,masse:3,lang:2,agent:1,bild:0,transp:4},
+ lohnt:"Wenn ein deutsch geführtes, offenes Modell mit EU-Sprachabdeckung gefragt ist, etwa bei Forschungs- oder Förderprojekten.",vor:"Leistung unter den kommerziellen Modellen."},
+{id:"eurollm",n:"EuroLLM",a:"EU-Konsortium",l:"EU",r:"Europa",cls:"o",lic:"Apache 2.0",f:"24 EU-Sprachen",tier:1,cost:1,hw:"s",eu:true,comm:true,langs:["de","eu"],s:{text:2,code:1,masse:3,lang:2,agent:1,bild:0,transp:4},
+ lohnt:"Wenn viele EU-Amtssprachen abgedeckt werden müssen, etwa bei Übersetzung und Mehrsprachigkeit im öffentlichen Bereich.",vor:"Klein, für anspruchsvolle Aufgaben nicht ausreichend."},
+{id:"salamandra",n:"Salamandra",a:"BSC",l:"Spanien",r:"Europa",cls:"o",lic:"Apache 2.0",f:"Spanisch, Regionalsprachen",tier:1,cost:1,hw:"s",eu:true,comm:true,langs:["eu"],s:{text:2,code:1,masse:3,lang:2,agent:1,bild:0,transp:4},
+ lohnt:"Wenn Spanisch, Katalanisch, Baskisch oder Galicisch im Fokus stehen.",vor:"Außerhalb dieser Sprachen kaum Vorteil."},
+{id:"bielik",n:"Bielik",a:"SpeakLeash",l:"Polen",r:"Europa",cls:"o",lic:"Apache 2.0",f:"Polnisch",tier:1,cost:1,hw:"s",eu:true,comm:true,langs:["eu"],s:{text:2,code:2,masse:3,lang:2,agent:1,bild:0,transp:3},
+ lohnt:"Wenn Polnisch im Mittelpunkt steht.",vor:"Spezialisiert, in anderen Sprachen kein Vorteil."},
+{id:"velvet",n:"Velvet",a:"Almawave",l:"Italien",r:"Europa",cls:"w",lic:"open-weight",f:"Italienisch",tier:1,cost:1,hw:"s",eu:true,comm:null,langs:["eu"],s:{text:2,code:1,masse:3,lang:2,agent:1,bild:0,transp:3},unsicher:true,
+ lohnt:"Wenn Italienisch im Mittelpunkt steht und ein EU-Anbieter gewünscht ist.",vor:"Lizenz und Stand prüfen."},
+
+{id:"command",n:"Command A+",a:"Cohere",l:"Kanada",r:"Naher Osten und Kanada",cls:"o",lic:"Apache 2.0",f:"Unternehmen, RAG mit Quellen",tier:2,cost:2,hw:"m",eu:false,comm:true,langs:["de","eu","ar","ja","ko","zh","pt","ru"],s:{text:3,code:2,masse:3,lang:4,agent:3,bild:2,transp:3},
+ lohnt:"Wenn Antworten mit Quellenangabe aus eigenen Dokumenten (RAG) kommen sollen und das Modell privat auf 1 bis 2 GPUs laufen soll.",vor:"Kleinere Community, bei freier Kreativarbeit schwächer als die Spitze."},
+{id:"jamba",n:"Jamba",a:"AI21 Labs",l:"Israel",r:"Naher Osten und Kanada",cls:"w",lic:"open-weight",f:"Mamba-Hybrid, langer Kontext",tier:1,cost:2,hw:"m",eu:false,comm:true,langs:["de","eu","ar"],s:{text:2,code:2,masse:3,lang:5,agent:2,bild:0,transp:1},
+ lohnt:"Wenn lange Dokumente effizient und mit wenig Speicher verarbeitet werden sollen.",vor:"Bei Qualität hinter den Spitzenmodellen."},
+{id:"falcon",n:"Falcon",a:"TII",l:"Ver. Arab. Emirate",r:"Naher Osten und Kanada",cls:"w",lic:"open-weight (TII-Lizenz)",f:"Effizient, Arabisch",tier:1,cost:1,hw:"s",eu:false,comm:true,langs:["ar"],s:{text:2,code:2,masse:4,lang:3,agent:1,bild:0,transp:2},
+ lohnt:"Wenn Arabisch wichtig ist oder ein sehr effizientes kleines Modell lokal laufen soll.",vor:"Lizenz ist eigene, vor Einsatz lesen."},
+{id:"jais",n:"Jais",a:"G42 · MBZUAI",l:"Ver. Arab. Emirate",r:"Naher Osten und Kanada",cls:"w",lic:"open-weight",f:"Arabisch",tier:1,cost:1,hw:"m",eu:false,comm:null,langs:["ar"],s:{text:2,code:1,masse:3,lang:2,agent:1,bild:0,transp:2},
+ lohnt:"Wenn arabischsprachige Inhalte der Kern sind.",vor:"Lizenzlage prüfen."},
+{id:"allam",n:"ALLaM",a:"SDAIA",l:"Saudi-Arabien",r:"Naher Osten und Kanada",cls:"w",lic:"teils offen",f:"Arabisch",tier:1,cost:1,hw:"m",eu:false,comm:null,langs:["ar"],s:{text:2,code:1,masse:3,lang:2,agent:1,bild:0,transp:2},unsicher:true,
+ lohnt:"Wenn Arabisch im Staats- oder Behördenumfeld gefragt ist.",vor:"Verfügbarkeit und Lizenz unklar, prüfen."},
+
+{id:"sarvam",n:"Sarvam",a:"Sarvam AI",l:"Indien",r:"Asien",cls:"o",lic:"Apache 2.0",f:"22 indische Sprachen",tier:1,cost:1,hw:"m",eu:false,comm:true,langs:["in"],s:{text:2,code:3,masse:3,lang:3,agent:2,bild:0,transp:3},
+ lohnt:"Wenn Kundschaft in Indien in deren Landessprachen bedient werden soll.",vor:"Außerhalb Südasiens kaum Vorteil, Deutsch nicht Weltspitze."},
+{id:"krutrim",n:"Krutrim",a:"Ola",l:"Indien",r:"Asien",cls:"w",lic:"open-weight",f:"Indische Sprachen",tier:1,cost:1,hw:"s",eu:false,comm:null,langs:["in"],s:{text:2,code:1,masse:3,lang:2,agent:1,bild:0,transp:2},unsicher:true,
+ lohnt:"Wenn du zusätzlich zu Sarvam ein zweites indisches Modell testen willst.",vor:"Lizenz und Stand prüfen."},
+{id:"hyperclova",n:"HyperCLOVA X",a:"Naver",l:"Südkorea",r:"Asien",cls:"w",lic:"teils open-weight",f:"Koreanisch",tier:2,cost:1,hw:"s",eu:false,comm:null,langs:["ko"],s:{text:3,code:2,masse:3,lang:2,agent:1,bild:1,transp:1},unsicher:true,
+ lohnt:"Wenn Koreanisch im Vordergrund steht und ein Modell mit lokalem Sprachwissen nötig ist.",vor:"Nur Teile sind offen."},
+{id:"exaone",n:"EXAONE",a:"LG AI Research",l:"Südkorea",r:"Asien",cls:"w",lic:"Forschungslizenz",f:"Wissenschaft, Industrie",tier:2,cost:1,hw:"m",eu:false,comm:false,langs:["ko"],s:{text:3,code:3,masse:3,lang:3,agent:2,bild:1,transp:1},
+ lohnt:"Wenn du Koreanisch und Wissenschaft für Forschung oder Tests brauchst.",vor:"Forschungslizenz, nicht für kommerziellen Einsatz."},
+{id:"solar",n:"Solar",a:"Upstage",l:"Südkorea",r:"Asien",cls:"w",lic:"teils offen",f:"Kompakt, Dokumente",tier:1,cost:1,hw:"s",eu:false,comm:null,langs:["ko"],s:{text:2,code:2,masse:3,lang:3,agent:1,bild:0,transp:1},unsicher:true,
+ lohnt:"Wenn Dokumentenverarbeitung auf Koreanisch mit kleinem Modell reichen soll.",vor:"Lizenz und Stand prüfen."},
+{id:"plamo",n:"PLaMo",a:"Preferred Networks",l:"Japan",r:"Asien",cls:"w",lic:"teils open-weight",f:"Japanisch",tier:1,cost:1,hw:"s",eu:false,comm:null,langs:["ja"],s:{text:2,code:2,masse:3,lang:2,agent:1,bild:0,transp:1},unsicher:true,
+ lohnt:"Wenn Japanisch im Mittelpunkt steht und ein japanischer Anbieter gewünscht ist.",vor:"Lizenz und Stand prüfen."},
+{id:"swallow",n:"Swallow",a:"Tokyo Tech",l:"Japan",r:"Asien",cls:"w",lic:"Lizenz des Basismodells",f:"Japanisch",tier:1,cost:1,hw:"s",eu:false,comm:true,langs:["ja"],s:{text:2,code:2,masse:3,lang:2,agent:1,bild:0,transp:2},
+ lohnt:"Wenn Japanisch lokal auf Basis von Llama oder Gemma verbessert werden soll.",vor:"Es gelten die Lizenzbedingungen des Basismodells."},
+{id:"sealion",n:"Sea-LION",a:"AI Singapore",l:"Singapur",r:"Asien",cls:"w",lic:"open-weight",f:"Südostasiatische Sprachen",tier:1,cost:1,hw:"s",eu:false,comm:null,langs:["sea"],s:{text:2,code:1,masse:3,lang:2,agent:1,bild:0,transp:2},unsicher:true,
+ lohnt:"Wenn Indonesisch, Thai, Vietnamesisch oder andere südostasiatische Sprachen gefragt sind.",vor:"Lizenz und Stand prüfen."},
+{id:"phogpt",n:"PhoGPT",a:"VinAI",l:"Vietnam",r:"Asien",cls:"w",lic:"open-weight",f:"Vietnamesisch",tier:1,cost:1,hw:"s",eu:false,comm:null,langs:["sea"],s:{text:2,code:1,masse:3,lang:2,agent:1,bild:0,transp:2},unsicher:true,
+ lohnt:"Wenn Vietnamesisch im Mittelpunkt steht.",vor:"Lizenz und Stand prüfen."},
+
+{id:"gigachat",n:"GigaChat",a:"Sber",l:"Russland",r:"Rest der Welt",cls:"c",lic:"closed (kleine Varianten offen)",f:"Russisch",tier:1,cost:1,hw:"api",eu:false,comm:true,langs:["ru"],s:{text:2,code:2,masse:3,lang:2,agent:1,bild:1,transp:1},
+ lohnt:"Wenn russischsprachige Inhalte außerhalb sanktionierter Beziehungen bearbeitet werden sollen.",vor:"Sanktionen und Reputationsrisiko genau prüfen."},
+{id:"sabia",n:"Sabiá",a:"Maritaca AI",l:"Brasilien",r:"Rest der Welt",cls:"c",lic:"closed",f:"Portugiesisch",tier:1,cost:1,hw:"api",eu:false,comm:true,langs:["pt"],s:{text:2,code:2,masse:3,lang:2,agent:1,bild:0,transp:1},unsicher:true,
+ lohnt:"Wenn brasilianisches Portugiesisch im Mittelpunkt steht.",vor:"Nur per API, Stand prüfen."},
+{id:"inkuba",n:"InkubaLM",a:"Lelapa AI",l:"Südafrika",r:"Rest der Welt",cls:"w",lic:"open-weight (nicht kommerziell)",f:"Afrikanische Sprachen",tier:1,cost:1,hw:"s",eu:false,comm:false,langs:["af"],s:{text:1,code:1,masse:2,lang:1,agent:0,bild:0,transp:2},unsicher:true,
+ lohnt:"Wenn afrikanische Sprachen wie Swahili, Yoruba oder Zulu für Forschung oder Pilotprojekte gebraucht werden.",vor:"Nicht kommerziell nutzbar."}
+];
+
+var TASKS=[
+ {k:"text",l:"Texte und Recht",d:"Genauigkeit, Ton, Anweisungen"},
+ {k:"code",l:"Programmieren",d:"Code schreiben und prüfen"},
+ {k:"masse",l:"Massen-Klassifikation",d:"viele einfache Fälle, günstig"},
+ {k:"lang",l:"Lange Dokumente",d:"über 200k Tokens"},
+ {k:"agent",l:"Agenten und Werkzeuge",d:"mehrschrittig, Tool-Aufrufe"},
+ {k:"bild",l:"Bild, Audio, Video",d:"mehr als nur Text"},
+ {k:"transp",l:"Quellen und Transparenz",d:"nachvollziehbar, auditierbar"}
+];
+var LANGS=[["de","Deutsch oder Englisch"],["eu","Andere EU-Sprache"],["zh","Chinesisch"],["ja","Japanisch"],["ko","Koreanisch"],["in","Indische Sprachen"],["ar","Arabisch"],["sea","Südostasiatische Sprachen"],["ru","Russisch"],["pt","Portugiesisch"],["af","Afrikanische Sprachen"]];
+var DATA=[["cloud","Cloud ist in Ordnung","API-Nutzung erlaubt"],["eu","EU bevorzugt","DSGVO-Nähe, EU-Anbieter"],["onprem","Muss im Haus bleiben","eigene Hardware, nur offene Modelle"]];
+var BUDGET=[["egal","Qualität zuerst"],["knapp","Kosten zählen"]];
+var PRESETS=[
+ {l:"Recht und Verträge",s:{task:"text",lang:"de",data:"cloud",budget:"egal"}},
+ {l:"Massen-Klassifikation",s:{task:"masse",lang:"de",data:"cloud",budget:"knapp"}},
+ {l:"Dokumente über 200k",s:{task:"lang",lang:"de",data:"cloud",budget:"egal"}},
+ {l:"Im Haus, sensible Daten",s:{task:"text",lang:"de",data:"onprem",budget:"egal"}},
+ {l:"Asien (Chinesisch)",s:{task:"text",lang:"zh",data:"cloud",budget:"knapp"}},
+ {l:"Code im Alltag",s:{task:"code",lang:"de",data:"cloud",budget:"egal"}}
+];
+var RULES=[
+ {t:"Genaue Texte, Recht, Kundenkorrespondenz",p:"Diese Modelle lohnen sich, wenn Genauigkeit und sauberes Deutsch wichtiger sind als der Preis, die Daten in die Cloud dürfen und ein Mensch das Ergebnis prüft.",m:["claude","gpt","gemini"]},
+ {t:"Masse und knappes Budget",p:"Diese Modelle lohnen sich, wenn tausende einfache Fälle zu sortieren oder zu extrahieren sind und die Kosten pro Lauf zählen. Immer an einer Stichprobe gegen eine Referenz prüfen.",m:["deepseek","gemini","gemma","phi","gptoss"]},
+ {t:"Daten müssen im Haus bleiben",p:"Diese Modelle lohnen sich, wenn Gewichte offen sind, die Lizenz kommerzielle Nutzung erlaubt und du Hardware betreibst oder mieten kannst.",m:["mistral","command","gptoss","granite","llama","qwen"]},
+ {t:"Sehr lange Dokumente",p:"Diese Modelle lohnen sich, wenn ganze Akten, Verträge oder Handbücher in einem Durchgang verarbeitet werden sollen.",m:["gemini","claude","gpt","llama","jamba","deepseek"]},
+ {t:"Agenten und lange Aufgaben",p:"Diese Modelle lohnen sich, wenn das Modell viele Werkzeuge aufrufen und über viele Schritte durchhalten muss.",m:["claude","kimi","gpt","glm","gptoss","nemotron"]},
+ {t:"Nachvollziehbarkeit und Compliance",p:"Diese Modelle lohnen sich, wenn Kunden oder Behörden Daten, Code und Training prüfen wollen oder Antworten Quellen tragen sollen.",m:["apertus","olmo","teuken","eurollm","command","granite"]},
+ {t:"Asien und viele Sprachen",p:"Diese Modelle lohnen sich, wenn Chinesisch, Japanisch, Koreanisch, indische oder südostasiatische Sprachen im Mittelpunkt stehen.",m:["qwen","sarvam","hyperclova","plamo","sealion","falcon"]},
+ {t:"Kleine Hardware, Edge, Laptop",p:"Diese Modelle lohnen sich, wenn ein kleines Modell lokal laufen soll, auch ohne Internet, bei einfacheren Aufgaben.",m:["gemma","phi","qwen","granite","falcon","olmo"]}
+];
+var CLSL={c:"Closed",w:"Open-Weight",o:"Open-Source"};
+var HWL={api:"nur per API",s:"läuft auf kleiner GPU",m:"braucht 1 bis 2 Server-GPUs",l:"braucht GPU-Cluster"};
+var HWR={api:9,s:1,m:2,l:3};
+var byId={};M.forEach(function(x){byId[x.id]=x;});
+
+/* ---------- Zustand ---------- */
+var DEF={task:"text",lang:"de",data:"cloud",budget:"egal",hw:"m",comm:true,cn:false};
+var S=Object.assign({},DEF);
+try{var raw=localStorage.getItem("showcase:modell-entscheider-v1");if(raw){var o=JSON.parse(raw);Object.keys(DEF).forEach(function(k){if(k in o)S[k]=o[k];});}}catch(e){}
+function save(){try{localStorage.setItem("showcase:modell-entscheider-v1",JSON.stringify(S));}catch(e){}}
+
+/* ---------- Helfer ---------- */
+function $(id){return document.getElementById(id);}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+var IC={ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+ warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>',
+ no:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+function pill(m){return '<span class="pill '+m.cls+'"><i></i>'+CLSL[m.cls]+'</span>';}
+function taskLabel(k){return TASKS.filter(function(t){return t.k===k;})[0].l;}
+function langLabel(k){return LANGS.filter(function(t){return t[0]===k;})[0][1];}
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on");},1800);}
+
+/* ---------- Bewertung ---------- */
+function evaluate(m){
+  var ex=[],w=[],why=[],score=0;
+  if(S.cn&&(m.l==="China"||m.l==="Russland")){return {out:"Anbieter aus "+m.l+" ausgeschlossen"};}
+  if(S.comm&&m.comm===false){return {out:"Lizenz erlaubt keine kommerzielle Nutzung"};}
+  if(S.data==="onprem"){
+    if(m.cls==="c"||m.hw==="api")return {out:"Nur per API, nicht im Haus betreibbar"};
+    if(HWR[m.hw]>HWR[S.hw])return {out:"Braucht mehr Hardware ("+HWL[m.hw]+")"};
+  }
+  if((S.data==="eu"||S.data==="onprem")&&m.euBlock)return {out:"Lizenz schließt die EU aus"};
+  if(m.euBlock){w.push("Lizenz schließt laut Hersteller die EU aus, vor Einsatz klären.");}
+  var ts=m.s[S.task];
+  if(ts<=1)return {out:"Zu schwach für „"+taskLabel(S.task)+"“ (Einordnung "+ts+" von 5)"};
+  score+=ts*4;
+  why.push({t:"ok",x:"Aufgabe „"+taskLabel(S.task)+"“: Einordnung "+ts+" von 5."});
+  score+=m.tier*2;
+  if(m.tier===3)why.push({t:"ok",x:"Gehört zur Qualitätsspitze."});
+  /* Sprache */
+  var has=m.langs.indexOf(S.lang)>=0;
+  if(S.lang==="de"){
+    if(m.langs.indexOf("de")>=0){score+=(S.task==="text"||S.task==="transp")?4:1;}
+    else if(S.task==="text"||S.task==="transp"){score-=5;w.push("Deutsch ist nicht die Stärke, Stil und Fachwörter prüfen.");}
+    else{score-=1;w.push("Deutsch ist nicht die Stärke. Für diese Aufgabe meist unkritisch, Ergebnis stichprobenartig prüfen.");}
+  }else{
+    if(has){score+=6+((m.langs.length<=3||(m.spec&&m.spec.indexOf(S.lang)>=0))?3:0);why.push({t:"ok",x:"Stark bei "+langLabel(S.lang)+"."});}
+    else{score-=5;w.push("Keine ausgewiesene Stärke bei "+langLabel(S.lang)+".");}
+  }
+  /* Budget */
+  if(S.budget==="knapp"){
+    if(m.cost===1){score+=7;why.push({t:"ok",x:"Günstig im Betrieb."});}
+    else if(m.cost===2){score+=2;}
+    else{score-=5;w.push("Teuer bei großen Mengen, kleinere Stufe des Herstellers prüfen.");}
+  }
+  /* Daten */
+  if(S.data==="eu"){
+    if(m.eu){score+=7;why.push({t:"ok",x:"EU- oder Schweizer Anbieter."});}
+    else if(m.cls==="c"){score-=3;w.push("US-Cloud: Auftragsverarbeitungsvertrag und EU-Region prüfen.");}
+    else{score+=1;why.push({t:"ok",x:"Offene Gewichte, lässt sich in EU-Region selbst hosten."});}
+  }
+  if(S.data==="onprem"){
+    why.push({t:"ok",x:"Läuft im Haus: "+HWL[m.hw]+"."});
+    score+=m.hw==="s"?4:m.hw==="m"?2:0;
+  }
+  if(S.data==="cloud"&&m.cls!=="c"&&m.hw==="l"){w.push("Nur über einen Dienstleister sinnvoll nutzbar, Selbstbetrieb braucht Cluster.");}
+  if((m.l==="China"||m.l==="Russland")&&S.data!=="onprem"){w.push("Anbieter aus "+m.l+": bei Cloud-Nutzung gehen Daten dorthin, für viele Kunden ein Ausschlusskriterium.");}
+  if(m.comm===null){w.push("Kommerzielle Nutzung laut Lizenz unklar, prüfen.");}
+  if(m.unsicher){w.push("Angaben zu diesem Modell sind weniger sicher, vor Einsatz beim Hersteller gegenprüfen.");}
+  return {score:score,why:why,warn:w};
+}
+
+function compute(){
+  var ok=[],out=[];
+  M.forEach(function(m){var e=evaluate(m);if(e.out)out.push({m:m,why:e.out});else ok.push({m:m,e:e});});
+  ok.sort(function(a,b){return b.e.score-a.e.score;});
+  return {ok:ok,out:out};
+}
+
+/* ---------- Render Entscheider ---------- */
+function summary(){
+  var d=DATA.filter(function(x){return x[0]===S.data;})[0][1];
+  return taskLabel(S.task)+", "+langLabel(S.lang)+", "+d.toLowerCase()+", "+(S.budget==="knapp"?"Kosten zählen":"Qualität zuerst");
+}
+function textFor(r){
+  var top=r.ok.slice(0,3).map(function(x,i){return (i+1)+". "+x.m.n+" ("+x.m.a+", "+CLSL[x.m.cls]+")";}).join("\n");
+  return "Modellwahl für: "+summary()+"\n"+top+"\nEinordnung, keine Messung. Vor Einsatz Lizenz und Version prüfen.";
+}
+function renderResults(){
+  var r=compute(),root=$("results");root.innerHTML="";
+  var head=el("div","res-head");
+  head.innerHTML='<h2>Empfehlung</h2><p>'+esc(summary())+'</p>';
+  var row=el("div","row");
+  var cp=el("button","btn pri","Empfehlung kopieren");cp.type="button";
+  cp.onclick=function(){var t=textFor(r);if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast("Kopiert");},function(){toast("Kopieren nicht möglich");});}else{toast("Kopieren nicht möglich");}};
+  row.appendChild(cp);head.appendChild(row);root.appendChild(head);
+
+  if(!r.ok.length){
+    root.appendChild(el("div","empty","<b>Kein Modell passt zu allen Bedingungen.</b><br>Lockere eine Bedingung: andere Hardware wählen, die China-Sperre aufheben oder „Muss im Haus bleiben“ auf „EU bevorzugt“ stellen."));
+  }else{
+    var best=r.ok[0].e.score||1;
+    var t3=el("div","top3");
+    r.ok.slice(0,3).forEach(function(x,i){
+      var m=x.m,e=x.e,pc=Math.max(8,Math.round(Math.max(0,e.score)/Math.max(1,best)*100));
+      var c=el("article","rec");
+      var h='<div class="hd"><div class="rank">'+(i+1)+'</div><div><h3>'+esc(m.n)+' <span class="meta">· '+esc(m.a)+', '+esc(m.l)+'</span></h3>'+
+        '<div class="meta">'+pill(m)+' <span>'+esc(m.lic)+'</span></div></div></div>'+
+        '<div class="bar" aria-hidden="true"><i style="width:'+pc+'%"></i></div><div class="barl">Passung relativ zum besten Treffer: '+pc+' %</div>';
+      h+='<ul class="why">';
+      e.why.forEach(function(w){h+='<li>'+IC.ok+'<span>'+esc(w.x)+'</span></li>';});
+      e.warn.forEach(function(w){h+='<li class="w">'+IC.warn+'<span>'+esc(w)+'</span></li>';});
+      h+='</ul><div class="when"><b>Lohnt sich, wenn</b>'+esc(m.lohnt)+'</div>';
+      h+='<div class="when" style="margin-top:8px"><b>Vorsicht</b>'+esc(m.vor)+'</div>';
+      c.innerHTML=h;t3.appendChild(c);
+    });
+    root.appendChild(t3);
+    if(r.ok.length>3){
+      var more=el("div","more","<h3>Weitere Treffer ("+(r.ok.length-3)+")</h3>");
+      r.ok.slice(3,12).forEach(function(x,i){
+        var b=el("button","mrow");b.type="button";
+        b.innerHTML='<span class="n">'+(i+4)+'</span><span class="nm"><b>'+esc(x.m.n)+'</b><span>'+esc(x.m.a)+', '+esc(x.m.l)+'</span></span><span class="fk">'+pill(x.m)+' '+esc(x.m.f)+'</span><span class="sc">Details</span>';
+        b.onclick=function(){openInList(x.m.id);};
+        more.appendChild(b);
+      });
+      if(r.ok.length>12)more.appendChild(el("p","note","Weitere "+(r.ok.length-12)+" Treffer stehen im Reiter „Alle 50“."));
+      root.appendChild(more);
+    }
+  }
+  if(r.out.length){
+    var d=el("details","excl");
+    d.innerHTML='<summary>Ausgeschlossen ('+r.out.length+')</summary><ul>'+r.out.map(function(o){return '<li><b>'+esc(o.m.n)+'</b>: '+esc(o.why)+'</li>';}).join("")+'</ul>';
+    root.appendChild(d);
+  }
+  root.appendChild(el("p","note","Die Passung ist eine Einordnung nach Herstellerangaben und Erfahrung, kein Benchmark. Versionen und Lizenzen ändern sich schnell. Stand 7. Oktober 2026."));
+}
+
+/* ---------- Wizard bauen ---------- */
+function radio(root,name,items,cur,onch){
+  root.innerHTML="";
+  items.forEach(function(it){
+    var lab=el("label","opt");
+    var inp=el("input");inp.type="radio";inp.name=name;inp.value=it[0];inp.checked=(it[0]===cur);
+    inp.onchange=function(){onch(it[0]);};
+    var sp=el("span","",esc(it[1])+(it[2]?'<small>'+esc(it[2])+'</small>':""));
+    if(it[2]){sp.innerHTML='<span>'+esc(it[1])+'<small>'+esc(it[2])+'</small></span>';}
+    lab.appendChild(inp);lab.appendChild(sp);root.appendChild(lab);
+  });
+}
+function buildWizard(){
+  radio($("g-task"),"task",TASKS.map(function(t){return [t.k,t.l,t.d];}),S.task,function(v){S.task=v;upd(true);});
+  var ls=$("lang");ls.innerHTML=LANGS.map(function(l){return '<option value="'+l[0]+'">'+esc(l[1])+'</option>';}).join("");ls.value=S.lang;
+  ls.onchange=function(){S.lang=ls.value;upd(true);};
+  radio($("g-data"),"data",DATA,S.data,function(v){S.data=v;upd(true);});
+  radio($("g-budget"),"budget",BUDGET,S.budget,function(v){S.budget=v;upd(true);});
+  $("hw").value=S.hw;$("hw").onchange=function(){S.hw=$("hw").value;upd(true);};
+  $("k-comm").checked=S.comm;$("k-comm").onchange=function(){S.comm=$("k-comm").checked;upd(true);};
+  $("k-cn").checked=S.cn;$("k-cn").onchange=function(){S.cn=$("k-cn").checked;upd(true);};
+  $("reset").onclick=function(){S=Object.assign({},DEF);buildWizard();upd(true);toast("Zurückgesetzt");};
+  var pr=$("presets");pr.innerHTML="";
+  PRESETS.forEach(function(p){
+    var b=el("button","chip",esc(p.l));b.type="button";b.setAttribute("aria-pressed","false");
+    b.onclick=function(){Object.keys(p.s).forEach(function(k){S[k]=p.s[k];});buildWizard();upd(true);};
+    pr.appendChild(b);
+  });
+  markPresets();
+}
+function markPresets(){
+  var chips=$("presets").children;
+  PRESETS.forEach(function(p,i){
+    var on=Object.keys(p.s).every(function(k){return S[k]===p.s[k];});
+    chips[i].setAttribute("aria-pressed",on?"true":"false");
+  });
+}
+function upd(persist){
+  $("hwbox").hidden=(S.data!=="onprem");
+  markPresets();renderResults();if(persist)save();
+}
+
+/* ---------- Alle 50 ---------- */
+var F={q:"",cls:"all",reg:"all"};
+var openSet={};
+var REGS=["USA","China","Europa","Naher Osten und Kanada","Asien","Rest der Welt"];
+function buildFilters(){
+  var box=$("fchips");box.innerHTML="";
+  function add(label,grp,val){
+    var b=el("button","chip",esc(label));b.type="button";b.dataset.g=grp;b.dataset.v=val;
+    b.setAttribute("aria-pressed",F[grp]===val?"true":"false");
+    b.onclick=function(){F[grp]=val;buildFilters();renderTable();};
+    box.appendChild(b);
+  }
+  [["all","Alle Lizenzen"],["c","Closed"],["w","Open-Weight"],["o","Open-Source"]].forEach(function(x){add(x[1],"cls",x[0]);});
+  box.appendChild(el("span","",""));
+  add("Alle Regionen","reg","all");REGS.forEach(function(r){add(r,"reg",r);});
+}
+function renderTable(){
+  var q=F.q.trim().toLowerCase();
+  var list=M.filter(function(m){
+    if(F.cls!=="all"&&m.cls!==F.cls)return false;
+    if(F.reg!=="all"&&m.r!==F.reg)return false;
+    if(q&&(m.n+" "+m.a+" "+m.l+" "+m.f+" "+m.lic).toLowerCase().indexOf(q)<0)return false;
+    return true;
+  });
+  $("count").textContent=list.length+" von "+M.length+" Modellen";
+  var t=$("table");t.innerHTML='<div class="thead"><span>Nr</span><span>Modell</span><span>Land</span><span>Lizenz</span><span>Fokus</span><span></span></div>';
+  if(!list.length){t.appendChild(el("div","empty","Kein Modell gefunden. Suchbegriff oder Filter ändern."));return;}
+  list.forEach(function(m){
+    var i=M.indexOf(m)+1,isOpen=!!openSet[m.id];
+    var b=el("button","trow");b.type="button";b.id="row-"+m.id;b.setAttribute("aria-expanded",isOpen?"true":"false");b.setAttribute("aria-controls","det-"+m.id);
+    b.innerHTML='<span class="n" style="color:var(--t2)">'+i+'</span><span class="nm c2"><b>'+esc(m.n)+'</b><span>'+esc(m.a)+'</span></span><span class="c3">'+esc(m.l)+'</span><span class="c4">'+pill(m)+'<span class="lt">'+esc(m.lic)+'</span></span><span class="c5" style="font-size:14px;color:var(--t2)">'+esc(m.f)+'</span><span class="chev" aria-hidden="true">›</span>';
+    var d=el("div","tdetail");d.id="det-"+m.id;d.hidden=!isOpen;
+    var tasks=TASKS.map(function(k){return k.l+" "+m.s[k.k]+"/5";}).join(" · ");
+    d.innerHTML='<div class="when"><b>Lohnt sich, wenn</b>'+esc(m.lohnt)+'</div><div class="when"><b>Vorsicht</b>'+esc(m.vor)+'</div>'+
+      '<div class="full">Einordnung: '+esc(tasks)+'. Betrieb: '+esc(HWL[m.hw])+'. Kosten: '+["","günstig","mittel","teuer"][m.cost]+'.'+(m.unsicher?' <b>Angaben weniger sicher, prüfen.</b>':'')+'</div>';
+    b.onclick=function(){openSet[m.id]=!openSet[m.id];b.setAttribute("aria-expanded",openSet[m.id]?"true":"false");d.hidden=!openSet[m.id];};
+    t.appendChild(b);t.appendChild(d);
+  });
+  var miss=M.filter(function(m){return !m.lic||!m.cls||!m.l||!m.f;}).length;
+  $("selfcheck").innerHTML="Vollständigkeit: <b>"+(M.length-miss)+" von "+M.length+"</b> Zeilen mit Land, Lizenz und Fokus.";
+}
+function openInList(id){
+  openSet[id]=true;F={q:"",cls:"all",reg:"all"};$("q").value="";buildFilters();renderTable();showTab("a");
+  var r=$("row-"+id);if(r){r.scrollIntoView({block:"center"});r.focus();}
+}
+
+/* ---------- Faustregeln ---------- */
+function buildRules(){
+  var box=$("rules");box.innerHTML="";
+  RULES.forEach(function(r){
+    var c=el("div","rule","<h3>"+esc(r.t)+"</h3><p>"+esc(r.p)+"</p>");
+    var ch=el("div","chips");
+    r.m.forEach(function(id){var b=el("button","chip",esc(byId[id].n));b.type="button";b.onclick=function(){openInList(id);};ch.appendChild(b);});
+    c.appendChild(ch);box.appendChild(c);
+  });
+}
+
+/* ---------- Tabs ---------- */
+var TABS=["e","a","f"];
+function showTab(k){
+  TABS.forEach(function(t){
+    var on=(t===k);$("tab-"+t).setAttribute("aria-selected",on?"true":"false");$("tab-"+t).tabIndex=on?0:-1;$("p-"+t).hidden=!on;
+  });
+  window.scrollTo(0,0);
+}
+TABS.forEach(function(t,i){
+  var b=$("tab-"+t);b.onclick=function(){showTab(t);};
+  b.onkeydown=function(e){
+    var n=null;if(e.key==="ArrowRight")n=TABS[(i+1)%3];if(e.key==="ArrowLeft")n=TABS[(i+2)%3];
+    if(n){e.preventDefault();showTab(n);$("tab-"+n).focus();}
+  };
+});
+
+/* ---------- Start ---------- */
+$("q").oninput=function(){F.q=$("q").value;renderTable();};
+$("expall").onclick=function(){
+  var all=M.every(function(m){return openSet[m.id];});
+  M.forEach(function(m){openSet[m.id]=!all;});
+  $("expall").textContent=all?"Alle öffnen":"Alle schließen";renderTable();
+};
+buildWizard();upd(false);buildFilters();renderTable();buildRules();showTab("e");window.scrollTo(0,0);
+})();
+</script>
+</body>
+</html>

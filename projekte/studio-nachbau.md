@@ -10,7 +10,7 @@
 
 Ein Schritt-Sequencer verbindet ein einfaches Eingabeformat mit reproduzierbarer musikalischer Ausgabe.
 
-## Vorführung
+## Vereinfachte Funktionsprobe
 
 Programmiere eine kurze Tonfolge aus acht Schritten. Der Browser erzeugt die Töne.
 
@@ -19,7 +19,7 @@ Programmiere eine kurze Tonfolge aus acht Schritten. Der Browser erzeugt die Tö
 
 **Erwartung.** Null erzeugt eine Pause. Die übrigen Stufen erzeugen im Browser verschiedene Töne.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/studio-nachbau.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/studio-nachbau.html#demo)
 
 ## Rahmen und Ausbau
 

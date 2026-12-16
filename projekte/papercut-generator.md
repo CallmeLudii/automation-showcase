@@ -10,7 +10,11 @@
 
 Bei generativen Grafiken ist ein wiederholbares Ergebnis wichtig, wenn mehrere Formate aus derselben Idee entstehen sollen.
 
-## Vorführung
+## Original-Demo
+
+Original-Generator mit Landschaftsmotiven, Formaten, Favoriten und Export. Fremdes Branding ist entfernt. Ein Preset auswählen und Ebenen oder Motiv verändern. Danach eine Vorschau exportieren. [Original im Browser öffnen](https://callmeludii.github.io/automation-showcase/originale/papercut-generator/index.html)
+
+## Vereinfachte Funktionsprobe
 
 Erzeuge eine kleine geschichtete Landschaft aus einem Seed und einem gewählten Motiv.
 
@@ -19,7 +23,7 @@ Erzeuge eine kleine geschichtete Landschaft aus einem Seed und einem gewählten 
 
 **Erwartung.** Gleicher Seed und gleiches Motiv erzeugen dieselbe Komposition. Die Farbstimmung ändert sich mit dem Motiv.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/papercut-generator.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/papercut-generator.html#demo)
 
 ## Rahmen und Ausbau
 

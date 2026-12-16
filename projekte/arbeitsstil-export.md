@@ -10,7 +10,9 @@
 
 Wiederkehrende Arbeitsregeln sollen beim Wechsel einer KI-Umgebung nachvollziehbar bleiben.
 
-## Vorführung
+## Öffentliche Funktionsprobe
+
+Die öffentliche Vorführung bündelt Beispielregeln. Persönliche Verläufe und private Arbeitsunterlagen bleiben im internen Projektbestand.
 
 Prüfe, wie sich zwei frei formulierte Arbeitsregeln als neutrales Beispiel bündeln lassen.
 
@@ -19,7 +21,7 @@ Prüfe, wie sich zwei frei formulierte Arbeitsregeln als neutrales Beispiel bün
 
 **Erwartung.** Die Demo bündelt die Regeln und nennt eine Vergleichsfrage für zwei Umgebungen. Sie analysiert keine persönlichen Verläufe.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/arbeitsstil-export.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/arbeitsstil-export.html#demo)
 
 ## Rahmen und Ausbau
 

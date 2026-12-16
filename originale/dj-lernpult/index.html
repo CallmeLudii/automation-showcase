@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; media-src blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DJ-Lernpult für Kinder</title>
+<style>
+:root{
+  --bg1:#fff4cf;--bg2:#d9f1ff;--ink:#3b2f4a;--mut:#7b6f8c;--card:#ffffff;
+  --c1:#ff5a5f;--c2:#ff9f1c;--c3:#ffd23f;--c4:#3ddc84;--c5:#2ec4b6;--c6:#4d9be6;--c7:#9b6bff;--c8:#ff7ac8;
+  --a:#ff7a3d;--b:#4d9be6;
+  font-size:clamp(14px,1.15vw,22px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"Arial Rounded MT Bold","Segoe UI","Trebuchet MS",system-ui,sans-serif;color:var(--ink);
+  background:radial-gradient(circle at 12% 8%,#fff 0 8%,transparent 9%),radial-gradient(circle at 88% 14%,#fff 0 6%,transparent 7%),linear-gradient(180deg,var(--bg2),var(--bg1) 78%);
+  background-attachment:fixed;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+/* Wolken und Hügel */
+body::before{content:"";position:fixed;left:0;right:0;bottom:0;height:22vh;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 40% 100% at 15% 100%,#bfe8a8 0 60%,transparent 61%),radial-gradient(ellipse 45% 90% at 60% 100%,#a6dd8e 0 60%,transparent 61%),radial-gradient(ellipse 35% 80% at 98% 100%,#c8eeb2 0 60%,transparent 61%)}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible,input:focus-visible{outline:.25rem solid #7b5cff;outline-offset:.15rem}
+.top{display:flex;align-items:center;gap:1rem;padding:.8rem 1.4rem}
+.top h1{margin:0;font-size:1.9rem;letter-spacing:.01em;color:#ff6a2b;text-shadow:0 .12rem 0 #fff}
+.top .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:.5rem;background:#fff;border-radius:2rem;padding:.4rem 1rem;box-shadow:0 .2rem 0 rgba(0,0,0,.08);font-size:1.1rem}
+.iconbtn{width:3.4rem;height:3.4rem;border-radius:50%;background:#fff;box-shadow:0 .25rem 0 rgba(0,0,0,.1);font-size:1.5rem;display:grid;place-items:center}
+.iconbtn:active{transform:translateY(.15rem);box-shadow:0 .1rem 0 rgba(0,0,0,.1)}
+.stars{font-size:1.25rem}.stars b{color:#ffb000}
+/* Maskottchen */
+.fox{position:relative;width:6.5rem;flex:none}
+.fox svg{width:100%;height:auto;display:block;overflow:visible}
+.fox .lid{animation:blink 5s infinite;transform-origin:center;transform-box:fill-box}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.fox .mouth{transform-origin:50% 0;transform-box:fill-box}
+.fox.talk .mouth{animation:talk .28s infinite}
+@keyframes talk{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1.5)}}
+.fox.hop svg{animation:hop .5s}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-1.2rem) rotate(-4deg)}70%{transform:translateY(0) rotate(3deg)}}
+.say{display:flex;align-items:center;gap:1rem;margin:0 1.4rem}
+.bubble{position:relative;background:#fff;border-radius:1.6rem;padding:.9rem 1.4rem;font-size:1.35rem;line-height:1.3;box-shadow:0 .3rem 0 rgba(0,0,0,.08);max-width:42rem;min-height:3.4rem}
+.bubble::before{content:"";position:absolute;left:-.9rem;top:1.4rem;border:.6rem solid transparent;border-right:.9rem solid #fff}
+/* Startseite */
+main{padding:0 1.4rem 4rem}
+.home{display:none}
+body[data-screen="home"] .home{display:block}
+body[data-screen="play"] .play{display:block}
+.play{display:none}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;margin-top:1.4rem}
+.card{background:var(--card);border-radius:2rem;padding:1.4rem 1.2rem 1.6rem;text-align:center;box-shadow:0 .5rem 0 rgba(0,0,0,.09);border:.35rem solid var(--k);transition:transform .15s}
+.card:hover,.card:focus-visible{transform:translateY(-.3rem) rotate(-.6deg)}
+.card:active{transform:translateY(.1rem)}
+.card .em{font-size:5.5rem;line-height:1;margin:.2rem 0 .3rem}
+.card h2{margin:.2rem 0;font-size:1.8rem;color:var(--k)}
+.card .age{display:inline-block;background:var(--k);color:#fff;border-radius:1.4rem;padding:.2rem 1rem;font-size:1.15rem;margin:.3rem 0 .7rem}
+.card p{margin:.3rem 0 0;font-size:1.15rem;color:var(--mut);line-height:1.35}
+.card .go{display:inline-block;margin-top:1rem;background:var(--k);color:#fff;border-radius:2rem;padding:.7rem 2rem;font-size:1.4rem;box-shadow:0 .25rem 0 rgba(0,0,0,.15)}
+/* Pult */
+.lvlbar{display:flex;align-items:center;gap:.8rem;margin:1rem 0}
+.lvlbar .pill b{color:var(--k)}
+.pult{display:grid;grid-template-columns:1fr minmax(15rem,.8fr) 1fr;gap:1.2rem;align-items:start}
+.unit{background:var(--card);border-radius:2rem;padding:1.1rem;box-shadow:0 .5rem 0 rgba(0,0,0,.09);border:.35rem solid var(--u)}
+.unit.A{--u:var(--a)}.unit.B{--u:var(--b)}
+.unit h3{margin:0 0 .6rem;text-align:center;font-size:1.5rem;color:var(--u)}
+.jog{position:relative;width:min(9rem,100%);aspect-ratio:1;margin:.1rem auto .7rem;border-radius:50%;
+  background:conic-gradient(var(--c1),var(--c2),var(--c3),var(--c4),var(--c5),var(--c6),var(--c7),var(--c8),var(--c1));box-shadow:0 .4rem 0 rgba(0,0,0,.12)}
+.jog::before{content:"";position:absolute;inset:.9rem;border-radius:50%;background:#fff}
+.jog .face{position:absolute;inset:1.5rem;border-radius:50%;display:grid;place-items:center;font-size:2.6rem;background:radial-gradient(circle at 35% 30%,#fff,#ffe9c4);box-shadow:inset 0 0 0 .2rem #ffd9a0}
+.jog.spin{animation:spin var(--spd,3s) linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.jog .dot{position:absolute;left:50%;top:.2rem;width:1.3rem;height:1.3rem;margin-left:-.65rem;border-radius:50%;background:#fff;box-shadow:0 0 0 .22rem var(--u)}
+.bank{display:flex;gap:.5rem;margin:0 0 .7rem}.chip{flex:1;border-radius:1.2rem;background:#f3ecff;padding:.5rem .4rem;font-size:1.05rem;box-shadow:0 .2rem 0 rgba(0,0,0,.1);white-space:nowrap}.chip:active{transform:translateY(.15rem)}
+.pad small{display:block;font-size:.72rem;color:#fff;text-shadow:0 .05rem .1rem rgba(0,0,0,.4);margin-top:.1rem}.pad span{display:block;line-height:1}
+.pads{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem}
+.pad{aspect-ratio:1.25;border-radius:1.2rem;font-size:2.2rem;background:var(--k);box-shadow:0 .35rem 0 color-mix(in srgb,var(--k) 62%,#000);display:grid;place-items:center;touch-action:manipulation;user-select:none;position:relative}
+.pad:active,.pad.on{transform:translateY(.25rem);box-shadow:0 .1rem 0 color-mix(in srgb,var(--k) 62%,#000);filter:brightness(1.12)}
+.pad.on::after{content:"";position:absolute;inset:-.4rem;border-radius:1.5rem;border:.28rem solid #fff;box-shadow:0 0 1.2rem var(--k);animation:pop .3s forwards}
+@keyframes pop{from{opacity:1;transform:scale(.9)}to{opacity:0;transform:scale(1.15)}}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:1rem}
+.big{border-radius:1.4rem;padding:.8rem;font-size:1.5rem;color:#fff;box-shadow:0 .35rem 0 rgba(0,0,0,.18);min-height:4rem}
+.big:active,.big.on{transform:translateY(.25rem);box-shadow:0 .1rem 0 rgba(0,0,0,.18)}
+.big.play{background:var(--c4)}.big.play.on{background:var(--c1)}
+.big.cue{background:var(--c3);color:#5a4500}
+.tempo{margin-top:1rem;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.6rem;font-size:2rem}
+/* Regler */
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;width:100%;height:3.4rem;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:1.1rem;border-radius:1rem;background:linear-gradient(90deg,#ffe0b2,#ffd1e8);box-shadow:inset 0 .15rem 0 rgba(0,0,0,.12)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:3.2rem;height:3.2rem;margin-top:-1.05rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--t,#ff7a3d) 55%);border:.25rem solid #fff;box-shadow:0 .25rem 0 rgba(0,0,0,.2)}
+.mixer{background:var(--card);border-radius:2rem;padding:1.1rem;box-shadow:0 .5rem 0 rgba(0,0,0,.09);border:.35rem solid var(--c7)}
+.mixer h3{margin:0 0 .6rem;text-align:center;font-size:1.5rem;color:var(--c7)}
+.faders{display:flex;justify-content:space-around;gap:1rem;height:9rem}
+.fcol{display:flex;flex-direction:column;align-items:center;gap:.4rem;font-size:1.3rem}
+.fcol input[type=range]{writing-mode:vertical-lr;direction:rtl;width:3.4rem;height:100%}
+.fcol input[type=range]::-webkit-slider-runnable-track{width:1.1rem;height:auto;background:linear-gradient(0deg,#ffe0b2,#ffd1e8)}
+.fcol input[type=range]::-webkit-slider-thumb{margin-top:0;margin-left:-1.05rem}
+.fcol.A input{--t:var(--a)}.fcol.B input{--t:var(--b)}
+.xf{margin-top:1rem;text-align:center;font-size:1.3rem}
+.xf .row{display:grid;grid-template-columns:auto 1fr auto;gap:.5rem;align-items:center}
+.xf input{--t:var(--c7)}
+.eq{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.8rem}
+.eq label{display:block;font-size:1.1rem;text-align:center}
+.eq input{--t:var(--c5)}
+body[data-level="1"] .adv,body[data-level="2"] .adv{display:none}
+body[data-level="1"] .tempo,body[data-level="2"] .tempo{display:none}
+body[data-level="1"] .chip .tx{display:none}
+body:not([data-level="1"]) .e1{display:none}
+.meterrow{display:flex;gap:.2rem;justify-content:center;margin-top:.5rem}
+/* Eltern */
+dialog{border:0;border-radius:2rem;padding:1.6rem 1.8rem;max-width:min(36rem,94vw);box-shadow:0 1rem 3rem rgba(0,0,0,.35);color:var(--ink);font-size:1.1rem}
+dialog::backdrop{background:rgba(60,40,90,.45)}
+dialog h2{margin:.1rem 0 .8rem;color:var(--c7)}
+.set{display:grid;gap:.9rem}
+.set label{display:grid;gap:.3rem}
+.set .row{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.pt{border-radius:.6rem;padding:.35rem;text-align:center;font-size:.85rem;background:#eee;color:#555}.pt.ok{background:var(--c4);color:#fff}
+.hint{animation:glow .9s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 .55rem rgba(255,210,63,.85)}}
+.conf{position:fixed;top:-3rem;font-size:2.2rem;z-index:50;pointer-events:none;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.note{color:var(--mut);font-size:.95rem}
+.btn{background:var(--c7);color:#fff;border-radius:1.2rem;padding:.7rem 1.3rem;box-shadow:0 .25rem 0 rgba(0,0,0,.18);font-size:1.1rem}
+.btn.grey{background:#8f87a0}
+.sw{width:3.8rem;height:2.2rem;border-radius:2rem;background:#cfc8dc;position:relative}
+.sw::after{content:"";position:absolute;left:.25rem;top:.25rem;width:1.7rem;height:1.7rem;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked="true"]{background:var(--c4)}.sw[aria-checked="true"]::after{left:1.85rem}
+@media(max-width:1000px){.cards{grid-template-columns:1fr}.pult{grid-template-columns:1fr}body[data-level="1"] .pult{grid-template-columns:1fr}.faders{height:9rem}.top h1{font-size:1.4rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-screen="home" data-level="1">
+<div class="top">
+  <button class="iconbtn" id="homeBtn" aria-label="Zurück zum Start" title="Zurück zum Start" style="display:none">🏠</button>
+  <h1>DJ-Lernpult</h1>
+  <span class="sp"></span>
+  <span class="pill" id="pultChip" title="Pult-Status">🎛️ Pult: aus</span>
+  <span class="pill stars" id="stars" title="Deine Sterne">⭐ <b id="starN">0</b></span>
+  <button class="iconbtn" id="parentBtn" aria-label="Eltern: Einstellungen" title="Eltern: Einstellungen">⚙️</button>
+</div>
+
+<div class="say">
+  <div class="fox" id="fox" aria-hidden="true">
+    <svg viewBox="0 0 120 120">
+      <path d="M18 50 L10 8 L48 30 Z" fill="#ff7a3d"/><path d="M102 50 L110 8 L72 30 Z" fill="#ff7a3d"/>
+      <path d="M21 42 L16 17 L38 31 Z" fill="#ffd0b0"/><path d="M99 42 L104 17 L82 31 Z" fill="#ffd0b0"/>
+      <ellipse cx="60" cy="68" rx="50" ry="44" fill="#ff7a3d"/>
+      <path d="M10 76 Q30 108 60 108 Q90 108 110 76 Q90 84 60 84 Q30 84 10 76Z" fill="#fff"/>
+      <ellipse cx="60" cy="88" rx="22" ry="16" fill="#fff"/>
+      <g class="lid"><ellipse cx="40" cy="62" rx="7" ry="9" fill="#3b2f4a"/><ellipse cx="80" cy="62" rx="7" ry="9" fill="#3b2f4a"/>
+      <circle cx="42.5" cy="58.5" r="2.6" fill="#fff"/><circle cx="82.5" cy="58.5" r="2.6" fill="#fff"/></g>
+      <ellipse cx="60" cy="78" rx="7" ry="5" fill="#3b2f4a"/>
+      <ellipse class="mouth" cx="60" cy="90" rx="7" ry="4.5" fill="#d9453f"/>
+      <circle cx="26" cy="78" r="6" fill="#ff9a9a" opacity=".6"/><circle cx="94" cy="78" r="6" fill="#ff9a9a" opacity=".6"/>
+      <g fill="#3b2f4a"><path d="M62 38 l6 -14 l-3 -2z" opacity="0"/></g>
+    </svg>
+  </div>
+  <div class="bubble" id="bubble" role="status" aria-live="polite">Hallo! Ich bin Fuchs. Such dir ein Spiel aus!</div>
+</div>
+
+<main>
+  <section class="home" aria-label="Stufenwahl">
+    <div class="cards">
+      <button class="card" style="--k:#ff7a3d" data-level="1"><div class="em">🐣</div><h2>Entdecker</h2><span class="age">2 bis 4 Jahre</span><p>Drück auf bunte Tasten, dreh an den Reglern und hör zu, was passiert.</p><span class="go">Los geht's!</span></button>
+      <button class="card" style="--k:#2ec4b6" data-level="2"><div class="em">🥁</div><h2>Rhythmus-Spiel</h2><span class="age">5 bis 7 Jahre</span><p>Spiele Rhythmen nach, zähle mit und sammle Sterne.</p><span class="go">Los geht's!</span></button>
+      <button class="card" style="--k:#9b6bff" data-level="3"><div class="em">🎧</div><h2>DJ-Schule</h2><span class="age">8 bis 10 Jahre</span><p>Mische zwei Beats, finde das Tempo und löse Missionen.</p><span class="go">Los geht's!</span></button>
+    </div>
+  </section>
+
+  <section class="play" aria-label="Pult">
+    <div class="lvlbar"><span class="pill" id="lvlName" style="--k:#ff7a3d">Stufe: <b>Entdecker</b></span><span class="pill" id="qProg" style="display:none"></span><button class="chip" id="eAgain" aria-label="Fuchs sagt es nochmal" style="flex:none;padding:.5rem 1.2rem">🔊 Nochmal</button><button class="chip e1" id="eMode" aria-label="Spiel oder frei spielen" style="flex:none;padding:.5rem 1.2rem">🎹 Frei spielen</button></div>
+    <div class="pult">
+      <div class="unit A" id="unitA">
+        <h3>🧡 Links</h3>
+        <div class="bank"><button class="chip" id="bankA" aria-label="Andere Töne"></button><button class="chip" id="loopA" aria-label="Anderer Beat"></button></div>
+        <div class="jog" id="jogA"><div class="dot"></div><div class="face">🦁</div></div>
+        <div class="pads" id="padsA"></div>
+        <div class="ctrl"><button class="big play" id="playA">▶ Play</button><button class="big cue" id="cueA">⏮ Anfang</button></div>
+        <div class="tempo"><span>🐌</span><input type="range" id="tA" min="70" max="130" value="100" aria-label="Tempo links"><span>🐇</span></div>
+      </div>
+      <div class="mixer">
+        <h3>🎚️ Mischen</h3>
+        <div class="faders">
+          <div class="fcol A"><span>🧡</span><input type="range" id="vA" min="0" max="100" value="80" orient="vertical" aria-label="Lautstärke links"><span>🔊</span></div>
+          <div class="fcol B"><span>💙</span><input type="range" id="vB" min="0" max="100" value="80" orient="vertical" aria-label="Lautstärke rechts"><span>🔊</span></div>
+        </div>
+        <div class="xf adv"><div>Überblenden</div><div class="row"><span>🧡</span><input type="range" id="xf" min="0" max="100" value="50" aria-label="Überblenden"><span>💙</span></div></div>
+        <div class="eq adv">
+          <label>🐻 Tief<input type="range" id="eqL" min="0" max="100" value="50"></label>
+          <label>🐦 Hoch<input type="range" id="eqH" min="0" max="100" value="50"></label>
+        </div>
+      </div>
+      <div class="unit B" id="unitB">
+        <h3>💙 Rechts</h3>
+        <div class="bank"><button class="chip" id="bankB" aria-label="Andere Töne"></button><button class="chip" id="loopB" aria-label="Anderer Beat"></button></div>
+        <div class="jog" id="jogB"><div class="dot"></div><div class="face">🐘</div></div>
+        <div class="pads" id="padsB"></div>
+        <div class="ctrl"><button class="big play" id="playB">▶ Play</button><button class="big cue" id="cueB">⏮ Anfang</button></div>
+        <div class="tempo"><span>🐌</span><input type="range" id="tB" min="70" max="130" value="100" aria-label="Tempo rechts"><span>🐇</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="ptd" aria-label="Pult-Test"><h2>🎛️ Pult-Test</h2><div class="note" id="ptInfo">Drücke Tasten und bewege Regler. Was reagiert, wird grün.</div><div id="ptGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin:.8rem 0"></div><textarea readonly id="ptLog" style="width:100%;height:5rem" onclick="this.select()"></textarea><div class="row" style="margin-top:.8rem"><button class="btn grey" id="ptReset">Zurücksetzen</button><button class="btn" id="ptClose">Schließen</button></div></dialog>
+<dialog id="pbox" aria-label="Pause"><h2>🌈 Zeit für eine Pause!</h2><p style="font-size:1.4rem;margin:.4rem 0 1rem">Trink einen Schluck, streck dich und hüpf dreimal. Gleich geht es weiter!</p><div style="font-size:3rem;text-align:center" id="pCount">30</div><div class="row" style="margin-top:1rem"><button class="btn" id="pGo" disabled>Weiter spielen</button></div></dialog>
+<dialog id="parent" aria-label="Eltern-Einstellungen">
+  <h2>⚙️ Für Eltern</h2>
+  <div class="set">
+    <label>Höchste Lautstärke (schützt die Ohren)
+      <input type="range" id="sVol" min="10" max="100" value="50"><span class="note" id="sVolT"></span></label>
+    <div class="row"><span>Fuchs spricht (deutsche Stimme)</span><button class="sw" id="sVoice" role="switch" aria-checked="true" aria-label="Stimme an oder aus"></button></div>
+    <div class="row"><span>Bedienung am Bildschirm (Maus und Touch)</span><button class="sw" id="sTouch" role="switch" aria-checked="true" aria-label="Bildschirm-Bedienung an oder aus"></button></div>
+    <div class="note" id="sVoiceInfo"></div>
+    <label>Pause-Erinnerung nach
+      <select id="sPause"><option value="0">nie</option><option value="10">10 Minuten Spielen</option><option value="15">15 Minuten Spielen</option><option value="20">20 Minuten Spielen</option></select></label>
+    <label>Ausgleich für Verzögerung bei Bluetooth-Boxen (nur für die Takt-Aufgaben)
+      <input type="range" id="sLat" min="0" max="300" value="0" step="10"><span class="note" id="sLatT"></span></label>
+    <div class="row"><span>Pult (Kontrol S2 MK3)</span><button class="btn" id="hidConnect">Verbinden</button></div>
+    <div class="note" id="hidState">Nicht verbunden. Chrome oder Edge nötig; Traktor und Native Access müssen geschlossen sein.</div>
+    <div class="row"><span>Alle Tasten prüfen</span><button class="btn grey" id="ptBtn">Pult-Test</button></div>
+    <div class="row"><span>Sterne</span><button class="btn grey" id="sReset">auf 0 setzen</button></div>
+    <div class="row"><span></span><button class="btn" id="sClose">Fertig</button></div>
+  </div>
+</dialog>
+
+<script src="klaenge.js"></script>
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('showcase:lp:' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('showcase:lp:' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const S = { pause: store.get('pause', 15), lat: store.get('lat', 0), vol: store.get('vol', 50), voice: store.get('voice', true), touch: store.get('touch', true), stars: store.get('stars', 0), level: 1 };
+const LEVELS = { 1: ['Entdecker', '#ff7a3d'], 2: ['Rhythmus-Spiel', '#2ec4b6'], 3: ['DJ-Schule', '#9b6bff'] };
+
+/* ---------- Ton: weicher Klang, immer über eine Lautstärke-Grenze der Eltern ---------- */
+let AC = null, master, comp, eqLo, eqHi, lim, outAn;
+function eqApply() { if (!eqLo) return; eqLo.gain.value = (+$('#eqL').value - 50) / 50 * 12; eqHi.gain.value = (+$('#eqH').value - 50) / 50 * 12; }
+function audio() {
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return AC; }
+  AC = new (window.AudioContext || window.webkitAudioContext)();
+  master = AC.createGain(); comp = AC.createDynamicsCompressor();
+  comp.threshold.value = -14; comp.ratio.value = 12; comp.attack.value = 0.003; comp.release.value = 0.15;
+  eqLo = AC.createBiquadFilter(); eqLo.type = 'lowshelf'; eqLo.frequency.value = 200; eqHi = AC.createBiquadFilter(); eqHi.type = 'highshelf'; eqHi.frequency.value = 3000;
+  master.connect(eqLo); eqLo.connect(eqHi); eqHi.connect(comp); lim = AC.createDynamicsCompressor(); lim.threshold.value = -8; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.1; outAn = AC.createAnalyser(); outAn.fftSize = 2048; comp.connect(lim); lim.connect(outAn); outAn.connect(AC.destination); applyVol(); eqApply();
+  return AC;
+}
+function applyVol() { if (master) master.gain.value = Math.pow(S.vol / 100, 1.6) * 0.9 * (S.kn === undefined ? 1 : S.kn); }
+const PENTA = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25]; /* C-Dur-Pentatonik: klingt immer schön */
+function bell(out, f, t, dur = 0.9, peak = 0.5) {
+  const o = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain();
+  o.type = 'sine'; o2.type = 'triangle'; o.frequency.value = f; o2.frequency.value = f * 2.005;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  const g2 = AC.createGain(); g2.gain.value = 0.25; o.connect(g); o2.connect(g2); g2.connect(g); g.connect(out); o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+}
+function kick(out, t, peak = 0.9) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.12); g.gain.setValueAtTime(peak, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.4); }
+let nz = null;
+function tick(out, t, peak = 0.25) { if (!nz) { nz = AC.createBuffer(1, AC.sampleRate / 4, AC.sampleRate); const d = nz.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = nz; f.type = 'highpass'; f.frequency.value = 6000; g.gain.setValueAtTime(peak, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05); s.connect(f); f.connect(g); g.connect(out); s.start(t); s.stop(t + 0.06); }
+
+/* ---------- Zwei Seiten: je ein Beat, getrennt lautstark, mit Überblenden ---------- */
+const decks = {};
+for (const k of ['A', 'B']) decks[k] = { k, playing: false, tempo: 100, beat: 0, next: 0, vol: 0.8, gain: null, bank: k === 'A' ? 0 : 1, loop: k === 'A' ? 1 : 2 };
+function wireDecks() {
+  for (const k of ['A', 'B']) { const d = decks[k]; d.gain = AC.createGain(); d.gain.connect(master); }
+  mixApply();
+}
+function mixApply() {
+  if (!AC) return; const x = +$('#xf').value / 100;
+  const xa = S.level >= 3 ? Math.cos(x * Math.PI / 2) : 1, xb = S.level >= 3 ? Math.sin(x * Math.PI / 2) : 1;
+  decks.A.gain.gain.value = (+$('#vA').value / 100) * xa * 1.1; decks.B.gain.gain.value = (+$('#vB').value / 100) * xb * 1.1;
+}
+function sched() {
+  if (!AC) return; const now = AC.currentTime;
+  for (const k of ['A', 'B']) {
+    const d = decks[k]; if (!d.playing) continue; const spb = 60 / d.tempo / 2; /* Achtel */
+    while (d.next < now + 0.12) {
+      const i = d.beat % 8, t = d.next;
+      KL.loops[d.loop].f(AC, d.gain, t, i);
+      if (d.beat % 2 === 0) d.qT = t;
+      d.next += spb; d.beat++;
+    }
+  }
+}
+setInterval(sched, 25);
+function setPlay(k, on) {
+  const d = decks[k]; audio(); if (!d.gain) wireDecks();
+  d.playing = on; if (on) { d.next = AC.currentTime + 0.05; d.beat = 0; }
+  if (on) E.on('play'); $('#play' + k).classList.toggle('on', on); $('#play' + k).textContent = on ? '⏸ Stopp' : '▶ Play';
+  const j = $('#jog' + k); j.classList.toggle('spin', on); j.style.setProperty('--spd', (60 / d.tempo * 4) + 's');
+}
+
+/* ---------- Pads ---------- */
+const PADCOL = ['--c1', '--c2', '--c3', '--c4', '--c5', '--c6', '--c7', '--c8'];
+function buildPads() {
+  for (const k of ['A', 'B']) {
+    const sn = KL.banks[decks[k].bank].s;
+    $('#pads' + k).innerHTML = PADCOL.map((c, i) => `<button class="pad" data-k="${k}" data-i="${i}" style="--k:var(${c})" aria-label="${sn[i][1]}"><span>${sn[i][0]}</span><small>${sn[i][1]}</small></button>`).join('');
+    bankUi(k);
+  }
+}
+function bankUi(k) { const b = KL.banks[decks[k].bank], l = KL.loops[decks[k].loop]; $('#bank' + k).innerHTML = b.e + '<span class="tx"> ' + b.n + '</span> ▸'; $('#loop' + k).innerHTML = l.e + '<span class="tx"> ' + l.n + '</span> ▸'; }
+function setBank(k, n) { const m = KL.banks.length; decks[k].bank = ((n % m) + m) % m; buildPads(); if (document.body.dataset.screen === 'play' && !(S.level === 1 && E.mode !== 'free')) $('#bubble').textContent = 'Neue Töne: ' + KL.banks[decks[k].bank].n + '!'; if (E.mode === 'find') E.pick(); E.on('bank'); }
+function setLoop(k, n) { const m = KL.loops.length; decks[k].loop = ((n % m) + m) % m; bankUi(k); if (document.body.dataset.screen === 'play') $('#bubble').textContent = 'Neuer Beat: ' + KL.loops[decks[k].loop].n + '!'; }
+let padHits = 0;
+function pad(k, i) {
+  audio(); if (!decks.A.gain) wireDecks();
+  const d = decks[k], t = AC.currentTime + 0.005; KL.play(d.bank, i, AC, d.gain, t);
+  if (S.level === 1) { const sn = KL.banks[d.bank].s[i]; $('#bubble').textContent = sn[0] + ' ' + sn[1] + '!'; }
+  const b = $(`.pad[data-k="${k}"][data-i="${i}"]`); b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 300);
+  E.on('pad', k, i); Q.on('pad', k, i);
+}
+
+/* ---------- Fuchs: Sprechblase und deutsche Stimme ---------- */
+let voiceDE = null;
+function pickVoice() { const v = speechSynthesis.getVoices(); voiceDE = v.find(x => /^de(-|_)/i.test(x.lang) && /female|katja|hedda|anna|petra|marlene|vicki/i.test(x.name)) || v.find(x => /^de(-|_)/i.test(x.lang)) || null; $('#sVoiceInfo').textContent = voiceDE ? 'Stimme: ' + voiceDE.name : 'Auf diesem Gerät ist keine deutsche Stimme installiert. Fuchs zeigt den Text dann nur in der Sprechblase.'; }
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } else $('#sVoiceInfo').textContent = 'Dieser Browser hat keine Sprachausgabe. Fuchs zeigt den Text nur in der Sprechblase.';
+let talkT = 0;
+function fox(text, hop, say) {
+  $('#bubble').textContent = text; const f = $('#fox');
+  if (hop) { f.classList.remove('hop'); void f.offsetWidth; f.classList.add('hop'); }
+  f.classList.add('talk'); clearTimeout(talkT); talkT = setTimeout(() => f.classList.remove('talk'), Math.min(6000, 600 + text.length * 70));
+  if (S.voice && voiceDE && 'speechSynthesis' in window) {
+    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(say || text); u.voice = voiceDE; u.lang = voiceDE.lang; u.rate = 0.88; u.pitch = 1.25; u.volume = Math.min(1, 0.4 + S.vol / 130);
+    u.onend = () => { clearTimeout(talkT); f.classList.remove('talk'); }; speechSynthesis.speak(u);
+  }
+}
+
+/* ---------- Sterne ---------- */
+function star() { S.stars++; store.set('stars', S.stars); $('#starN').textContent = S.stars; const p = $('#stars'); p.classList.remove('hop'); }
+$('#starN').textContent = S.stars;
+
+/* ---------- Seiten ---------- */
+const HINTS = {
+  1: 'Drück auf die bunten Tasten! Jede macht einen anderen Ton.',
+  2: 'Wir spielen Rhythmen! Aufgaben kommen bald dazu. Probier schon mal die Tasten aus.',
+  3: 'Willkommen in der DJ-Schule! Starte links und rechts einen Beat und mische sie mit dem Überblender.'
+};
+function go(level) {
+  S.level = level; document.body.dataset.level = level; document.body.dataset.screen = 'play'; $('#homeBtn').style.display = '';
+  $('#lvlName').innerHTML = 'Stufe: <b style="color:' + LEVELS[level][1] + '">' + LEVELS[level][0] + '</b>'; padHits = 0;
+  E.stop(); Q.stop(); if (level === 1) E.start(); else Q.start(level); mixApply();
+}
+function home() {
+  for (const k of ['A', 'B']) if (decks[k].gain) setPlay(k, false);
+  E.stop(); Q.stop(); document.body.dataset.screen = 'home'; $('#homeBtn').style.display = 'none'; fox('Hallo! Ich bin Fuchs. Such dir ein Spiel aus!');
+}
+$$('.card').forEach(c => c.onclick = () => { audio(); go(+c.dataset.level); });
+$('#homeBtn').onclick = home;
+
+/* ---------- Eingaben (Bildschirm, später das Pult) ---------- */
+buildPads();
+$('#bankA').onclick = () => { audio(); setBank('A', decks.A.bank + 1); }; $('#bankB').onclick = () => { audio(); setBank('B', decks.B.bank + 1); };
+$('#loopA').onclick = () => setLoop('A', decks.A.loop + 1); $('#loopB').onclick = () => setLoop('B', decks.B.loop + 1);
+document.addEventListener('pointerdown', e => {
+  if (!S.touch) return; const p = e.target.closest('.pad'); if (p) pad(p.dataset.k, +p.dataset.i);
+});
+for (const k of ['A', 'B']) {
+  $('#play' + k).onclick = () => { if (S.touch) { setPlay(k, !decks[k].playing); if (decks[k].playing && S.level === 1) fox('Hör mal, die Musik läuft!', true); } };
+  $('#cue' + k).onclick = () => { if (S.touch) { decks[k].beat = 0; decks[k].next = AC ? AC.currentTime + 0.05 : 0; } };
+  $('#t' + k).oninput = e => { decks[k].tempo = +e.target.value; $('#jog' + k).style.setProperty('--spd', (60 / decks[k].tempo * 4) + 's'); };
+}
+['eqL', 'eqH'].forEach(id => $('#' + id).oninput = () => { audio(); eqApply(); });
+['vA', 'vB', 'xf'].forEach(id => $('#' + id).oninput = () => { audio(); if (!decks.A.gain) wireDecks(); mixApply(); if (id !== 'xf') E.on('vol'); });
+['A', 'B'].forEach(k => $('#jog' + k).onclick = () => pultJog(k, 45, true));
+
+/* ---------- Eltern ---------- */
+const dlg = $('#parent');
+$('#parentBtn').onclick = () => { $('#sVol').value = S.vol; $('#sVolT').textContent = S.vol + ' von 100'; dlg.showModal(); };
+$('#sClose').onclick = () => dlg.close();
+$('#sVol').oninput = e => { S.vol = +e.target.value; store.set('vol', S.vol); $('#sVolT').textContent = S.vol + ' von 100'; applyVol(); };
+$('#sVol').onchange = () => { audio(); const t = AC.currentTime; bell(master, PENTA[2], t, 0.6, 0.4); };
+const sw = (el, key) => { el.setAttribute('aria-checked', S[key]); el.onclick = () => { S[key] = !S[key]; el.setAttribute('aria-checked', S[key]); store.set(key, S[key]); }; };
+sw($('#sVoice'), 'voice'); sw($('#sTouch'), 'touch');
+$('#sReset').onclick = () => { S.stars = 0; store.set('stars', 0); $('#starN').textContent = 0; };
+
+/* ---------- Pult: Traktor Kontrol S2 MK3 per WebHID ----------
+   Belegung aus dem Mixxx-Projekt (Byte-Nummern minus 1, weil WebHID ohne Bericht-Nummer liefert), gleiche Werte wie im DJ-Nachbau.
+   Nicht bestätigt am echten Pult: Richtung von Fadern, Tempo und Jog, Zuordnung Höhen/Mitten/Tiefen. Dafür gibt es den Pult-Test. */
+const PB = []; /* Tasten (Bericht 1) */
+const PAX = []; /* Regler (Bericht 2, 16 Bit, 0 bis 4095) */
+const JOGI = { A: 11, B: 15 };
+(function () {
+  const D = { A: { play: [1, 8], cue: [1, 4], sync: [1, 1], load: [6, 1], hot: [[1, 0x10], [1, 0x20], [1, 0x40], [1, 0x80], [2, 1], [2, 2], [2, 4], [2, 8]], tempo: 0, vol: 2, gain: 10, high: 12, mid: 14, low: 16, filt: 18 },
+    B: { play: [4, 0x20], cue: [4, 0x10], sync: [4, 4], load: [6, 8], hot: [[4, 0x40], [4, 0x80], [5, 1], [5, 2], [5, 4], [5, 8], [5, 0x10], [5, 0x20]], tempo: 8, vol: 6, gain: 28, high: 30, mid: 32, low: 34, filt: 36 } };
+  const NAME = { play: 'Play', cue: 'Cue', sync: 'Sync', load: 'Load' }, ANAME = { tempo: 'Tempo', vol: 'Lautstärke', high: 'Höhen', mid: 'Mitten', low: 'Tiefen', gain: 'Gain', filt: 'Filter' };
+  for (const k of ['A', 'B']) { const c = D[k], side = k === 'A' ? 'Links ' : 'Rechts ';
+    for (const a of ['play', 'cue', 'sync', 'load']) PB.push({ id: k + '.' + a, k, a, i: c[a][0], m: c[a][1], label: side + NAME[a] });
+    c.hot.forEach((h, n) => PB.push({ id: k + '.pad' + n, k, a: 'pad', n, i: h[0], m: h[1], label: side + 'Pad ' + (n + 1) }));
+    for (const a of ['tempo', 'vol', 'high', 'mid', 'low', 'gain', 'filt']) PAX.push({ id: k + '.' + a, k, a, i: c[a], label: side + ANAME[a] }); }
+  PAX.push({ id: 'xfade', a: 'xfade', i: 4, label: 'Überblender' }, { id: 'master', a: 'master', i: 20, label: 'Master' });
+})();
+const hid = { dev: null, last: {}, n: 0, seen: new Set(), raw: [], axv: {}, jogAcc: { A: 0, B: 0 }, jogIdx: { A: 3, B: 3 }, ang: { A: 0, B: 0 } };
+function setSlider(id, v) { const el = $('#' + id); el.value = v; el.dispatchEvent(new Event('input')); }
+function pultPress(b) {
+  if (!AC || AC.state !== 'running') { audio(); if (AC.state !== 'running') { fox('Tipp einmal auf den Bildschirm, dann hört man mich!', true); return; } }
+  const isHome = document.body.dataset.screen === 'home'; hid.seen.add(b.id);
+  if (b.a === 'pad') { if (isHome) { if (b.n < 3) go(b.n + 1); return; } pad(b.k, b.n); }
+  else if (b.a === 'play') { if (!isHome) setPlay(b.k, !decks[b.k].playing); }
+  else if (b.a === 'cue') { if (!isHome) { decks[b.k].beat = 0; if (AC) decks[b.k].next = AC.currentTime + 0.05; } }
+  else if (b.a === 'load') { if (!isHome) home(); }
+  else if (b.a === 'sync') { if (!isHome) setBank(b.k, decks[b.k].bank + 1); }
+}
+function pultAxis(a, raw) {
+  hid.seen.add(a.id); const v = Math.max(0, Math.min(1, raw / 4095));
+  if (a.a === 'vol') setSlider('v' + a.k, Math.round(v * 100));
+  else if (a.a === 'tempo') setSlider('t' + a.k, Math.round(70 + 60 * v));
+  else if (a.a === 'xfade') setSlider('xf', Math.round(v * 100));
+  else if (a.a === 'high') setSlider('eqH', Math.round(v * 100));
+  else if (a.a === 'low') setSlider('eqL', Math.round(v * 100));
+  else if (a.a === 'gain') { const n = Math.min(7, Math.floor(v * 8)); if (n !== decks[a.k].loop) setLoop(a.k, n); }
+  else if (a.a === 'master') { S.kn = Math.max(0.15, v); applyVol(); }
+}
+function pultJog(k, dl, screen) {
+  if (!screen) hid.seen.add(k + '.jog'); E.on('jog'); if (document.body.dataset.screen === 'home') return;
+  hid.ang[k] += dl * 0.6; $('#jog' + k).style.transform = 'rotate(' + hid.ang[k] + 'deg)';
+  hid.jogAcc[k] += dl; const STEP = 30;
+  while (Math.abs(hid.jogAcc[k]) >= STEP) {
+    const up = hid.jogAcc[k] > 0; hid.jogAcc[k] -= up ? STEP : -STEP; hid.jogIdx[k] = Math.max(0, Math.min(7, hid.jogIdx[k] + (up ? 1 : -1)));
+    audio(); if (!decks.A.gain) wireDecks(); bell(decks[k].gain, PENTA[hid.jogIdx[k]] * 2, AC.currentTime + 0.002, 0.35, 0.3);
+  }
+}
+function hidOnReport(e) {
+  const id = e.reportId, d = new Uint8Array(e.data.buffer, e.data.byteOffset, e.data.byteLength);
+  PT.act = Date.now(); hid.n++; const prev = hid.last[id]; hid.last[id] = d.slice(); if (!prev) return;
+  if (id === 1) {
+    for (const b of PB) if (prev[b.i] !== d[b.i] && !(prev[b.i] & b.m) && (d[b.i] & b.m)) pultPress(b);
+    for (const k of ['A', 'B']) { const i = JOGI[k]; if (d.length < i + 4) continue; const w = a => ((a[i] | (a[i + 1] << 8)) & 0x3FF);
+      let dl = (w(d) - w(prev)) & 0x3FF; if (dl === 0) continue; if (dl > 512) dl -= 1024; pultJog(k, dl); }
+    for (let i = 0; i < d.length; i++) { if (prev[i] === d[i] || (i >= 11 && i <= 18)) continue; const ch = prev[i] ^ d[i];
+      if (!PB.some(b => b.i === i && (b.m & ch))) { hid.raw.push('Bericht 1, Byte ' + i + ', Bit ' + ch.toString(16) + (d[i] & ch ? ' gedrückt' : ' losgelassen')); if (hid.raw.length > 20) hid.raw.shift(); } }
+  } else if (id === 2) {
+    for (const a of PAX) { if (d.length < a.i + 2) continue; const r = d[a.i] | (d[a.i + 1] << 8);
+      const old = hid.axv[a.id]; if (old === undefined) { hid.axv[a.id] = r; continue; } if (Math.abs(r - old) < 8) continue; hid.axv[a.id] = r; pultAxis(a, r); }
+  }
+  if ($('#ptd').open) ptRender();
+}
+const led = { on: true, last: '' };
+const LEDO = { A: { sync: 9, cue: 11, play: 12, pad: 13 }, B: { sync: 48, cue: 50, play: 51, pad: 52 } };
+const LEDCOL = [0x04, 0x12, 0x1E, 0x2A, 0x30, 0x3A, 0x06, 0x7E];
+setInterval(() => { /* LEDs: Pads bunt, Play leuchtet beim Spielen (Werte aus dem Mixxx-Skript, am echten Pult nicht geprüft) */
+  if (!led.on || !hid.dev || !hid.dev.opened) return; const f = new Uint8Array(61);
+  for (const k of ['A', 'B']) { const o = LEDO[k]; f[o.play - 1] = decks[k].playing ? 0x7E : 0x7C; f[o.cue - 1] = 0x7C; f[o.sync - 1] = 0x7C; const tg = E.mode === 'find' && E.target && E.target.k === k ? E.target : null, bl = Math.floor(Date.now() / 400) % 2; LEDCOL.forEach((c, i) => { f[o.pad + i - 1] = tg ? (i === tg.i ? (bl ? 0x7E : c) : 0x7C) : c; }); }
+  const key = f.join(','); if (key === led.last) return; led.last = key;
+  hid.dev.sendReport(0x80, f).catch(e => { led.on = false; $('#hidState').textContent = 'LEDs senden nicht möglich: ' + e.message; });
+}, 80);
+async function hidOpen(dev) {
+  if (!dev.opened) await dev.open();
+  hid.dev = dev; hid.last = {}; hid.axv = {}; dev.oninputreport = hidOnReport;
+  $('#hidState').textContent = 'Verbunden: ' + dev.productName + '. Drücke eine Taste.'; $('#hidConnect').textContent = 'Neu verbinden';
+}
+$('#hidConnect').onclick = async () => {
+  audio();
+  if (!navigator.hid) { $('#hidState').textContent = 'WebHID fehlt. Bitte Chrome oder Edge nutzen.'; return; }
+  try { const ds = await navigator.hid.requestDevice({ filters: [{ vendorId: 0x17cc }] }); if (!ds.length) { $('#hidState').textContent = 'Kein Gerät gewählt.'; return; } await hidOpen(ds[0]); }
+  catch (err) { $('#hidState').textContent = 'Fehler: ' + err.message + ' (läuft Traktor oder Native Access?)'; }
+};
+if (navigator.hid) navigator.hid.getDevices().then(ds => { const d = ds.find(x => x.vendorId === 0x17cc); if (d) hidOpen(d).catch(() => {}); });
+setInterval(() => { const on = !!(hid.dev && hid.dev.opened), c = $('#pultChip'); c.textContent = on ? '🎛️ Pult: verbunden' : '🎛️ Pult: aus'; c.style.background = on ? '#c9f5da' : '#fff'; }, 500);
+/* Pult-Test: alles, was reagiert, wird grün */
+function ptRender() {
+  const all = [...PB, ...PAX.filter(a => !['gain', 'filt', 'mid'].includes(a.a)), { id: 'A.jog', label: 'Links Jogwheel' }, { id: 'B.jog', label: 'Rechts Jogwheel' }];
+  $('#ptGrid').innerHTML = all.map(x => `<div class="pt ${hid.seen.has(x.id) ? 'ok' : ''}">${x.label}</div>`).join('');
+  $('#ptInfo').textContent = hid.dev ? hid.seen.size + ' reagiert. Drücke Tasten, bewege Regler und drehe die Jogwheels.' : 'Erst das Pult verbinden.';
+  $('#ptLog').value = hid.raw.length ? 'Unbekannte Tasten (bitte an Erik/Claude schicken):\n' + hid.raw.join('\n') : '';
+}
+$('#ptBtn').onclick = () => { dlg.close(); ptRender(); $('#ptd').showModal(); };
+$('#ptClose').onclick = () => $('#ptd').close(); $('#ptReset').onclick = () => { hid.seen.clear(); hid.raw = []; ptRender(); };
+
+
+/* ---------- Stufe 1 (Entdecker): Fuchs führt in 5 Schritten, danach "Finde den Klang". Es gibt kein Falsch: Fehler werden nur freundlich benannt. ---------- */
+function confetti(n = 12) { const em = ['⭐', '🎈', '🎉', '✨', '💖']; for (let i = 0; i < n; i++) { const e = document.createElement('div'); e.className = 'conf'; e.textContent = em[i % em.length]; e.style.left = (8 + Math.random() * 84) + 'vw'; e.style.animationDelay = (Math.random() * 0.3) + 's'; document.body.appendChild(e); setTimeout(() => e.remove(), 2300); } }
+function cheer() { audio(); if (!decks.A.gain) wireDecks(); KL.play(3, 5, AC, master, AC.currentTime + 0.01, 0.8); confetti(10); }
+const E = {
+  mode: 'off', step: 0, n: 0, target: null, th: 0, tn: 0, marked: [],
+  GUIDE: [['Hallo! Drück eine bunte Taste!', 'pad', 1, []], ['Toll! Jetzt drück Play. Dann kommt Musik!', 'play', 1, ['#playA', '#playB']], ['Hörst du das? Schieb einen Regler hoch und runter!', 'vol', 4, ['#vA', '#vB']], ['Super! Dreh am bunten Rad!', 'jog', 3, ['#jogA', '#jogB']], ['Wow! Drück den Knopf mit dem Bild. Dann klingen die Tasten neu!', 'bank', 1, ['#bankA', '#bankB']]],
+  mark(sel) { this.unmark(); this.marked = sel.map(x => $(x)); this.marked.forEach(el => el && el.classList.add('hint')); },
+  unmark() { this.marked.forEach(el => el && el.classList.remove('hint')); this.marked = []; },
+  clear() { clearTimeout(this.th); clearTimeout(this.tn); this.unmark(); },
+  start() { this.clear(); this.mode = 'guide'; this.step = 0; this.n = 0; this.target = null; $('#eMode').textContent = '🎹 Frei spielen'; this.say(); },
+  stop() { this.clear(); this.mode = 'off'; this.target = null; },
+  say() { if (this.mode === 'guide') { const g = this.GUIDE[this.step]; fox(g[0], true); this.mark(g[3]); } else if (this.mode === 'find' && this.target) this.ask(); },
+  ask() { const t = this.target, sn = KL.banks[decks[t.k].bank].s[t.i]; fox('🔍 ' + sn[0] + ' ' + sn[1] + '?', true, 'Finde ' + sn[1] + '!'); clearTimeout(this.th); this.th = setTimeout(() => { const b = $(`.pad[data-k="${t.k}"][data-i="${t.i}"]`); if (b) b.classList.add('hint'); }, 9000); },
+  pick() { if (this.mode !== 'find') return; this.clear(); const k = Math.random() < 0.5 ? 'A' : 'B'; let i = Math.floor(Math.random() * 8); if (this.target && this.target.k === k && this.target.i === i) i = (i + 3) % 8; this.target = { k, i }; this.ask(); },
+  on(ev, k, i) {
+    if (S.level !== 1) return;
+    if (this.mode === 'guide') {
+      const g = this.GUIDE[this.step]; if (ev !== g[1]) return; if (++this.n < g[2]) return; this.n = 0; this.unmark(); star(); cheer(); this.step++;
+      if (this.step >= this.GUIDE.length) { this.mode = 'find'; fox('Du bist ein echter DJ! Jetzt spielen wir: Finde den Klang!', true); this.tn = setTimeout(() => this.pick(), 4500); }
+      else this.tn = setTimeout(() => this.say(), 1600);
+    } else if (this.mode === 'find' && ev === 'pad' && this.target) {
+      const t = this.target, sn = KL.banks[decks[k].bank].s[i], want = KL.banks[decks[t.k].bank].s[t.i];
+      if (k === t.k && i === t.i) { this.target = null; this.clear(); star(); cheer(); fox('⭐ ' + want[0] + ' ' + want[1] + '! Richtig!', true, 'Richtig! Das ist ' + want[1] + '!'); this.tn = setTimeout(() => this.pick(), 2800); }
+      else { fox(sn[0] + ' ' + sn[1] + '. Such weiter: ' + want[0], false, 'Das war ' + sn[1] + '. Such weiter!'); }
+    }
+  }
+};
+$('#eAgain').onclick = () => { audio(); if (S.level === 1) E.say(); else Q.again(); };
+$('#eMode').onclick = () => { audio(); if (E.mode === 'find') { E.clear(); E.mode = 'free'; E.target = null; $('#eMode').textContent = '🎮 Spiel'; fox('Spiel einfach frei! Drück alles, was du magst!', true); } else if (E.mode === 'free') { E.mode = 'find'; $('#eMode').textContent = '🎹 Frei spielen'; E.pick(); } else if (E.mode === 'guide') { E.clear(); E.mode = 'find'; $('#eMode').textContent = '🎹 Frei spielen'; E.pick(); } };
+
+/* ---------- Stufe 2 (Rhythmus-Spiel) und Stufe 3 (DJ-Schule): Aufgaben nacheinander, je Runde ein Stern. Fehler kosten nichts, Fuchs hilft. ---------- */
+const COLN = ['rot', 'orange', 'gelb', 'grün', 'türkis', 'blau', 'lila', 'rosa'], COLA = ['rote', 'orange', 'gelbe', 'grüne', 'türkise', 'blaue', 'lila', 'rosa'], COLE = ['🔴', '🟠', '🟡', '🟢', '💠', '🔵', '🟣', '🩷'];
+/* Abstand des Tastendrucks zum nächsten Schlag (in Bruchteilen eines Schlags, 0 = genau, 0,5 = ganz daneben); null = Musik läuft nicht */
+function beatErr(k) { const d = decks[k]; if (!AC || !d.playing || d.qT === undefined) return null; const qP = 60 / d.tempo, e = (((AC.currentTime - S.lat / 1000 - d.qT) % qP) + qP) % qP; return Math.min(e, qP - e) / qP; }
+function ensurePlay(ks) { audio(); if (!decks.A.gain) wireDecks(); for (const k of ks) if (!decks[k].playing) setPlay(k, true); }
+function judgeBeat(q, k, tol, need, win) { /* Fenster der letzten Schläge */
+  const e = beatErr(k); if (e === null) { Q.talk('Die Musik läuft nicht. Drück Play!'); return; } const ok = e <= tol; q.res.push(ok); if (q.res.length > win) q.res.shift();
+  const good = q.res.filter(x => x).length; if (good >= need) { q.res = []; Q.win('Im Takt! Das klingt richtig gut.'); return; }
+  Q.talk(ok ? '👍 Im Takt! (' + good + ' von ' + need + ')' : '⏱️ Fast! Warte auf den Schlag.', ok ? 'Im Takt!' : 'Fast! Warte auf den Schlag.');
+}
+const MISSIONS = {
+  2: [
+    { n: 'Farben', e: '🎨', rounds: 3, begin() { this.c = Math.floor(Math.random() * 8); Q.talk(COLE[this.c] + ' Drück eine ' + COLA[this.c] + ' Taste!'); },
+      on(ev, k, i) { if (ev !== 'pad') return; if (i === this.c) Q.win('Richtig, das war ' + COLN[i] + '!'); else Q.talk('Das war ' + COLN[i] + '. Such ' + COLN[this.c] + '! ' + COLE[this.c]); } },
+    { n: 'Zählen', e: '🔢', rounds: 3, begin() { this.want = 2 + Q.ri; this.cnt = 0; Q.talk('🔢 Drück genau ' + this.want + ' Mal eine Taste und zähl laut mit!'); },
+      on(ev) { if (ev !== 'pad') return; this.cnt++; clearTimeout(Q.th); Q.th = setTimeout(() => { if (this.cnt === this.want) Q.win('Genau ' + this.want + ' Mal. Super gezählt!'); else { Q.talk('Das waren ' + this.cnt + '. Versuch es nochmal mit ' + this.want + '!'); this.cnt = 0; } }, 1900); } },
+    { n: 'Nachspielen', e: '👂', rounds: 3, begin() { const n = 2 + Q.ri; this.seq = Array.from({ length: n }, () => Math.floor(Math.random() * 4)); this.pos = 0; this.demo(); },
+      again() { this.pos = 0; this.demo(); },
+      demo() { Q.busy = true; Q.talk('👂 Hör gut zu!'); this.seq.forEach((i, n) => setTimeout(() => { if (Q.mode === 'on') pad('A', i); }, 1500 + n * 750)); Q.th = setTimeout(() => { Q.busy = false; Q.talk('🎹 Jetzt du! Spiel links nach.'); }, 1500 + this.seq.length * 750 + 300); },
+      on(ev, k, i) { if (ev !== 'pad' || k !== 'A') return; if (i === this.seq[this.pos]) { if (++this.pos >= this.seq.length) Q.win('Genau nachgespielt!'); } else { this.pos = 0; Q.busy = true; Q.talk('Fast! Hör noch mal zu.'); Q.th = setTimeout(() => this.demo(), 1800); } } },
+    { n: 'Im Takt', e: '🥁', rounds: 3, start() { setLoop('A', 0); setSlider('tA', 100); ensurePlay(['A']); },
+      begin() { this.res = []; Q.talk('🥁 Drück links im Takt mit der Musik! 4 von 6 müssen passen.', 'Drück links im Takt mit der Musik!'); },
+      on(ev, k) { if (ev === 'pad' && k === 'A') judgeBeat(this, 'A', 0.28, 4, 6); } }
+  ],
+  3: [
+    { n: 'Tempo', e: '🎚️', rounds: 1, start() { setLoop('A', 1); setLoop('B', 2); setSlider('tA', 85); setSlider('tB', 115); ensurePlay(['A', 'B']); },
+      begin() { this.st = 0; Q.talk('🎚️ Beide Beats sollen gleich schnell sein. Schieb die zwei Tempo-Regler, bis es zusammen läuft!'); },
+      tick() { if (Math.abs(+$('#tA').value - +$('#tB').value) <= 3) { if (++this.st >= 3) Q.win('Gleiches Tempo! Das nennt man Beatmatching.'); } else this.st = 0; } },
+    { n: 'Überblenden', e: '↔️', rounds: 1, start() { setSlider('xf', 50); ensurePlay(['A', 'B']); },
+      begin() { this.l = this.r = false; Q.talk('↔️ Schieb den Überblender ganz nach links und dann ganz nach rechts. Hör, wie die Seiten wechseln!'); },
+      tick() { const x = +$('#xf').value; if (x <= 10) this.l = true; if (x >= 90) this.r = true; if (this.l && this.r) Q.win('So wechselt ein DJ von einem Song zum anderen.'); } },
+    { n: 'Bass', e: '🐻', rounds: 1, start() { ensurePlay(['A', 'B']); },
+      begin() { this.down = false; Q.talk('🐻 Dreh den Regler "Tief" (Bass) ganz runter und dann wieder in die Mitte.'); },
+      tick() { const v = +$('#eqL').value; if (v <= 12) this.down = true; if (this.down && v >= 40 && v <= 60) Q.win('Bass raus und wieder rein: der Trick für jeden Übergang.'); } },
+    { n: 'Takt', e: '🥁', rounds: 1, start() { setLoop('A', 0); setSlider('tA', 100); setSlider('xf', 50); ensurePlay(['A']); },
+      begin() { this.res = []; Q.talk('🥁 Triff den Takt! 4 von 5 Schlägen müssen passen. Spiel auf den Pads links.', 'Triff den Takt! Spiel auf den Pads links.'); },
+      on(ev, k) { if (ev === 'pad' && k === 'A') judgeBeat(this, 'A', 0.2, 4, 5); } },
+    { n: 'Mini-Mix', e: '🎧', rounds: 1, start() { ensurePlay(['A', 'B']); },
+      begin() { this.st = 0; Q.talk('🎧 Dein Mini-Mix: Beide Seiten spielen, der Überblender steht in der Mitte, beide Lautstärken über der Hälfte. Halte das 5 Sekunden!'); },
+      tick() { const x = +$('#xf').value, ok = decks.A.playing && decks.B.playing && x >= 30 && x <= 70 && +$('#vA').value > 50 && +$('#vB').value > 50; this.st = ok ? this.st + 1 : 0; if (this.st >= 25) Q.win('Dein erster Mix!'); } }
+  ]
+};
+const Q = {
+  mode: 'off', list: [], mi: 0, ri: 0, busy: false, th: 0, tn: 0, last: null,
+  cur() { return this.list[this.mi]; },
+  talk(t, say) { this.last = { t, s: say }; fox(t, false, say || t.replace(/[\p{Extended_Pictographic}‍️]/gu, '').replace(/\s+/g, ' ').trim()); },
+  prog() { const c = this.cur(), p = $('#qProg'); if (!c) { p.style.display = 'none'; return; } p.style.display = ''; p.textContent = c.e + ' ' + c.n + ' (' + (this.mi + 1) + '/' + this.list.length + ') ' + '⭐'.repeat(this.ri) + '▫️'.repeat(c.rounds - this.ri); },
+  start(level) { this.stop(); this.list = MISSIONS[level]; this.mode = 'on'; this.mi = 0; this.ri = 0; this.go(); },
+  stop() { clearTimeout(this.th); clearTimeout(this.tn); this.mode = 'off'; this.busy = false; $('#qProg').style.display = 'none'; },
+  go() { const c = this.cur(); this.ri = 0; this.busy = true; if (c.start) c.start(); this.tn = setTimeout(() => { this.busy = false; this.prog(); c.begin(); }, 600); this.prog(); },
+  win(msg) {
+    this.busy = true; clearTimeout(this.th); star(); cheer(); const c = this.cur(); this.ri++; this.prog();
+    if (this.ri < c.rounds) { this.talk('⭐ ' + msg); this.tn = setTimeout(() => { this.busy = false; this.prog(); c.begin(); }, 2600); return; }
+    this.mi++;
+    if (this.mi >= this.list.length) { this.mode = 'done'; this.talk('🏆 ' + msg + ' Du hast alle Aufgaben geschafft! Jetzt darfst du frei spielen.', msg + ' Du hast alle Aufgaben geschafft! Jetzt darfst du frei spielen.'); confetti(40); this.busy = false; return; }
+    this.talk('⭐ ' + msg + ' Gleich kommt die nächste Aufgabe!', msg + ' Gleich kommt die nächste Aufgabe!'); this.tn = setTimeout(() => this.go(), 3200);
+  },
+  on(ev, k, i) { if (this.mode !== 'on' || this.busy || S.level === 1) return; const c = this.cur(); if (c && c.on) c.on(ev, k, i); },
+  again() { const c = this.cur(); if (this.mode !== 'on') return; if (c && c.again) c.again(); else if (this.last) this.talk(this.last.t, this.last.s); }
+};
+setInterval(() => { if (Q.mode === 'on' && !Q.busy && S.level !== 1) { const c = Q.cur(); if (c && c.tick) c.tick(); } }, 200);
+
+/* ---------- Feinschliff: Pause-Erinnerung, Verzögerungs-Ausgleich ---------- */
+const PT = { sec: 0, act: Date.now(), on: false, cd: 0 };
+document.addEventListener('pointerdown', () => { PT.act = Date.now(); }, true);
+function pauseStart() {
+  PT.on = true; PT.sec = 0; PT.cd = 30; for (const k of ['A', 'B']) if (decks[k].playing) setPlay(k, false);
+  $('#pCount').textContent = PT.cd; $('#pGo').disabled = true; $('#pbox').showModal(); fox('Zeit für eine Pause! Trink einen Schluck und streck dich.', true);
+  const iv = setInterval(() => { PT.cd--; $('#pCount').textContent = Math.max(0, PT.cd); if (PT.cd <= 0) { clearInterval(iv); $('#pGo').disabled = false; } }, 1000);
+}
+$('#pbox').addEventListener('cancel', e => e.preventDefault());
+$('#pGo').onclick = () => { $('#pbox').close(); PT.on = false; PT.act = Date.now(); };
+setInterval(() => { if (!S.pause || PT.on || document.body.dataset.screen !== 'play') return; if (Date.now() - PT.act < 60000) PT.sec++; if (PT.sec >= S.pause * 60) pauseStart(); }, 1000);
+$('#sPause').value = String(S.pause); $('#sPause').onchange = e => { S.pause = +e.target.value; store.set('pause', S.pause); PT.sec = 0; };
+$('#sLat').value = S.lat; $('#sLatT').textContent = S.lat + ' Millisekunden'; $('#sLat').oninput = e => { S.lat = +e.target.value; store.set('lat', S.lat); $('#sLatT').textContent = S.lat + ' Millisekunden'; };
+
+window.lp = { PT, pauseStart, outAn: () => outAn, Q, beatErr, E, PB, PAX, hid, hidOnReport, S, decks, pad, fox, go, home, star, setPlay, audio };
+</script>
+</body>
+</html>

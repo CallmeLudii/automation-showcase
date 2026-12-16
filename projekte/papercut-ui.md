@@ -10,7 +10,9 @@
 
 Projektinformationen sollen für eine Vorführung konsistent strukturiert sein, ohne jede Folie einzeln zu gestalten.
 
-## Vorführung
+## Öffentliche Funktionsprobe
+
+Die ursprünglichen Beispiele enthalten eingebettete Medien. Öffentlich verfügbar ist eine kleine Präsentations-Funktionsprobe. Der separate Papercut-Generator ist als Original-Demo verfügbar.
 
 Erstelle eine Mini-Präsentation aus einer Überschrift, einem Ziel und einem Ergebnis.
 
@@ -19,7 +21,7 @@ Erstelle eine Mini-Präsentation aus einer Überschrift, einem Ziel und einem Er
 
 **Erwartung.** Die Vorschau zeigt drei Folien. Die Werte werden aus den Eingabefeldern übernommen.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/papercut-ui.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/papercut-ui.html#demo)
 
 ## Rahmen und Ausbau
 

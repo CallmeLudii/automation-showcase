@@ -10,7 +10,11 @@
 
 Ein sinnvoller Modellvergleich hängt von Aufgabe, Datenort und verfügbarem Budget ab. Die Demo übersetzt diese Anforderungen in einen Prüfplan.
 
-## Vorführung
+## Original-Demo
+
+Original-Eingabemaske, Modellkatalog und Empfehlungen des gespeicherten Datenstands. Eine Aufgabe und den gewünschten Datenort wählen; anschließend die Ergebnisrubrik öffnen. [Original im Browser öffnen](https://callmeludii.github.io/automation-showcase/originale/modell-entscheider/index.html)
+
+## Vereinfachte Funktionsprobe
 
 Leite aus Aufgabe und Datenort Kriterien für einen Modellvergleich ab.
 
@@ -19,7 +23,7 @@ Leite aus Aufgabe und Datenort Kriterien für einen Modellvergleich ab.
 
 **Erwartung.** Der Prüfplan ändert Datengrundlage und Kriterien. Die Demo verwendet keine aktuelle Modell- oder Preisliste.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/modell-entscheider.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/modell-entscheider.html#demo)
 
 ## Rahmen und Ausbau
 

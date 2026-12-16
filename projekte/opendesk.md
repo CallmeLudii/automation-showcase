@@ -10,7 +10,9 @@
 
 Eine Serviceanfrage braucht eine klare Zuständigkeit und einen Status, bevor sie weiterbearbeitet werden kann.
 
-## Vorführung
+## Öffentliche Funktionsprobe
+
+Die Originaloberfläche benötigt den Ticketserver und eine separat vorbereitete Beispieldatenbank. Öffentlich verfügbar ist der Ticketablauf als Funktionsprobe.
 
 Erstelle eine Ticketvorschau und entscheide, wohin sie weitergeleitet würde.
 
@@ -19,7 +21,7 @@ Erstelle eine Ticketvorschau und entscheide, wohin sie weitergeleitet würde.
 
 **Erwartung.** Die Ticketvorschau leitet an unterschiedliche Teams weiter und zeigt Status und Priorität. Ein externes Ticketsystem wird nicht aufgerufen.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/opendesk.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/opendesk.html#demo)
 
 ## Rahmen und Ausbau
 

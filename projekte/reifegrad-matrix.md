@@ -10,7 +10,11 @@
 
 Teams bewerten denselben digitalen Ablauf oft unterschiedlich. Stufen und Dimensionen bringen die Bewertungen auf eine gemeinsame Grundlage.
 
-## Vorführung
+## Original-Demo
+
+Reifegrade in mehreren Dimensionen bewerten und das Originalprofil ansehen. Werte in zwei Kategorien ändern und Gesamtbild vergleichen. [Original im Browser öffnen](https://callmeludii.github.io/automation-showcase/originale/reifegrad-matrix/index.html)
+
+## Vereinfachte Funktionsprobe
 
 Vergleiche drei Dimensionen anhand einer vereinfachten Reifegrad-Skala von 1 bis 5.
 
@@ -19,7 +23,7 @@ Vergleiche drei Dimensionen anhand einer vereinfachten Reifegrad-Skala von 1 bis
 
 **Erwartung.** Der Durchschnitt wird berechnet. Bei Gleichstand werden alle Dimensionen mit der niedrigsten Bewertung genannt.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/reifegrad-matrix.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/reifegrad-matrix.html#demo)
 
 ## Rahmen und Ausbau
 

@@ -1,0 +1,640 @@
+<!doctype html>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; media-src blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Müller Angebots-Tracker</title>
+<meta name="description" content="Lebendes Werkzeug für den Angebotsprozess: Anfragen erfassen, Nachfassen wird automatisch farblich markiert, Aufmaß-Slots und Preisliste – alles direkt im Browser speicherbar und als CSV exportierbar.">
+
+
+<style>
+  :root{
+    --ink:#1B2430; --ink-soft:#2B3646;
+    --muted:#5C6B7A; --muted-2:#8C99A6;
+    --accent:#D9531E; --accent-ink:#7A2E0F;
+    --surface:#F4F6F7; --surface-2:#EAEDEF; --line:#DCE1E4;
+    --paper:#FFFFFF; --bg:#FFFFFF;
+    --amber-bg:#FBE9D9; --amber-fg:#95511C;
+    --red-bg:#F7DAD4; --red-fg:#8C2A0C;
+    --green-bg:#DCEFE2; --green-fg:#1F6B40;
+    --grey-bg:#E8E8E8; --grey-fg:#5C6B7A;
+    --shadow: 0 1px 2px rgba(20,26,34,.06), 0 6px 16px -8px rgba(20,26,34,.12);
+    --focus: var(--accent);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ink:#EDEFF1; --ink-soft:#D7DCE0;
+      --muted:#9AA7B4; --muted-2:#6C7885;
+      --accent:#E8703C; --accent-ink:#FFD9C2;
+      --surface:#161B21; --surface-2:#1E2530; --line:#2B333D;
+      --paper:#12161B; --bg:#0D1116;
+      --amber-bg:#3A2C18; --amber-fg:#F0B064;
+      --red-bg:#3B1E19; --red-fg:#F0897B;
+      --green-bg:#173226; --green-fg:#6FC796;
+      --grey-bg:#232A32; --grey-fg:#9AA7B4;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 24px -10px rgba(0,0,0,.6);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#EDEFF1; --ink-soft:#D7DCE0;
+    --muted:#9AA7B4; --muted-2:#6C7885;
+    --accent:#E8703C; --accent-ink:#FFD9C2;
+    --surface:#161B21; --surface-2:#1E2530; --line:#2B333D;
+    --paper:#12161B; --bg:#0D1116;
+    --amber-bg:#3A2C18; --amber-fg:#F0B064;
+    --red-bg:#3B1E19; --red-fg:#F0897B;
+    --green-bg:#173226; --green-fg:#6FC796;
+    --grey-bg:#232A32; --grey-fg:#9AA7B4;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 24px -10px rgba(0,0,0,.6);
+  }
+
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"IBM Plex Sans","Segoe UI",Arial,sans-serif;
+    font-size:14px; line-height:1.45;
+  }
+  .mono{ font-family:"IBM Plex Mono",Consolas,monospace; font-variant-numeric:tabular-nums; }
+
+  .shell{ max-width:1180px; margin:0 auto; padding:1.6rem 1.4rem 3rem; }
+
+  header.top{ display:flex; align-items:baseline; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:.3rem; }
+  header.top h1{ margin:0; font-size:1.55rem; font-weight:700; letter-spacing:-.01em; }
+  header.top .sync{ font-size:.78rem; color:var(--muted); display:flex; align-items:center; gap:.4rem; }
+  .dot{ width:.5rem; height:.5rem; border-radius:50%; background:var(--muted-2); flex:0 0 auto; }
+  .dot.live{ background:var(--green-fg); }
+  .lede{ color:var(--muted); font-size:.92rem; margin:0 0 1.4rem; max-width:62ch; }
+
+  nav.tabs{ display:flex; gap:.35rem; border-bottom:1px solid var(--line); margin-bottom:1.3rem; }
+  nav.tabs button{
+    appearance:none; border:none; background:none; cursor:pointer;
+    font-family:inherit; font-size:.88rem; font-weight:600; color:var(--muted);
+    padding:.65rem .2rem; margin-right:1.1rem; border-bottom:2px solid transparent;
+    transition:color .12s ease, border-color .12s ease;
+  }
+  nav.tabs button .cnt{ font-family:"IBM Plex Mono",monospace; font-weight:500; color:var(--muted-2); margin-left:.35rem; }
+  nav.tabs button:hover{ color:var(--ink); }
+  nav.tabs button.active{ color:var(--ink); border-bottom-color:var(--accent); }
+  nav.tabs button:focus-visible{ outline:2px solid var(--focus); outline-offset:2px; border-radius:2px; }
+
+  .panel{ display:none; }
+  .panel.active{ display:block; }
+
+  .panelhead{ display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; margin-bottom:.9rem; flex-wrap:wrap; }
+  .panelhead h2{ margin:0 0 .2rem; font-size:1.05rem; font-weight:600; }
+  .panelhead p{ margin:0; font-size:.84rem; color:var(--muted); max-width:60ch; }
+  .actions{ display:flex; gap:.5rem; flex:0 0 auto; }
+
+  button.btn{
+    appearance:none; border:1px solid var(--line); background:var(--paper); color:var(--ink);
+    font-family:inherit; font-size:.82rem; font-weight:600; padding:.5rem .8rem; border-radius:7px;
+    cursor:pointer; display:inline-flex; align-items:center; gap:.4rem; white-space:nowrap;
+    transition:background .12s ease, border-color .12s ease, transform .06s ease;
+  }
+  button.btn:hover{ border-color:var(--muted-2); }
+  button.btn:active{ transform:scale(.98); }
+  button.btn:focus-visible{ outline:2px solid var(--focus); outline-offset:1px; }
+  button.btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.btn.primary:hover{ filter:brightness(1.06); }
+  button.btn.ghost{ border-color:transparent; color:var(--muted); padding:.4rem .5rem; }
+  button.btn.ghost:hover{ color:var(--red-fg); background:var(--red-bg); border-color:transparent; }
+  button.btn[disabled]{ opacity:.45; cursor:default; }
+
+  .tablewrap{ overflow-x:auto; border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow); background:var(--paper); }
+  table.grid{ width:100%; border-collapse:collapse; min-width:760px; }
+  table.grid th{
+    text-align:left; font-size:.72rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em;
+    color:var(--muted); background:var(--surface); padding:.6rem .7rem; border-bottom:1px solid var(--line);
+    white-space:nowrap; position:sticky; top:0;
+  }
+  table.grid td{ padding:.45rem .7rem; border-bottom:1px solid var(--line); vertical-align:middle; }
+  table.grid tr:last-child td{ border-bottom:none; }
+  table.grid tr.example td{ background:color-mix(in srgb, var(--accent) 6%, transparent); }
+  table.grid input, table.grid select{
+    width:100%; border:1px solid transparent; background:transparent; color:var(--ink);
+    font-family:inherit; font-size:.85rem; padding:.3rem .35rem; border-radius:5px; min-width:5.5em;
+  }
+  table.grid input.mono, table.grid td.mono{ font-family:"IBM Plex Mono",monospace; }
+  table.grid input:hover, table.grid select:hover{ border-color:var(--line); }
+  table.grid input:focus, table.grid select:focus{ border-color:var(--accent); outline:none; background:var(--surface); }
+  table.grid td.notiz input{ min-width:11em; }
+  table.grid td.was input{ min-width:11em; }
+  table.grid td.kunde input{ min-width:9em; }
+
+  .pill{ display:inline-flex; align-items:center; padding:.22rem .55rem; border-radius:20px; font-size:.76rem; font-weight:600; white-space:nowrap; }
+  .pill.amber{ background:var(--amber-bg); color:var(--amber-fg); }
+  .pill.red{ background:var(--red-bg); color:var(--red-fg); }
+  .pill.green{ background:var(--green-bg); color:var(--green-fg); }
+  .pill.grey{ background:var(--grey-bg); color:var(--grey-fg); }
+  .pill.blank{ background:var(--surface-2); color:var(--muted); }
+
+  .empty{ padding:2.4rem 1rem; text-align:center; color:var(--muted); font-size:.9rem; }
+  .empty b{ color:var(--ink); }
+
+  .legend{ display:flex; gap:1.1rem; flex-wrap:wrap; margin-top:.8rem; font-size:.78rem; color:var(--muted); }
+  .legend span{ display:inline-flex; align-items:center; gap:.35rem; }
+  .sw{ width:.6rem; height:.6rem; border-radius:2px; display:inline-block; }
+
+  .toast{
+    position:fixed; bottom:1.2rem; left:50%; transform:translateX(-50%) translateY(10px); opacity:0;
+    background:var(--ink); color:var(--bg); font-size:.82rem; font-weight:500; padding:.6rem 1rem; border-radius:8px;
+    box-shadow:var(--shadow); pointer-events:none; transition:opacity .18s ease, transform .18s ease; z-index:50;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){ * { transition:none !important; } }
+  @media (max-width:640px){
+    .shell{ padding:1.1rem .9rem 2.4rem; }
+    header.top h1{ font-size:1.25rem; }
+  }
+.r3-intro-overlay{position:fixed;inset:0;z-index:99999;background:#0b0d10;display:flex;align-items:center;justify-content:center;transition:opacity .4s ease;cursor:pointer;}
+.r3-intro-overlay.r3-intro-hide{opacity:0;pointer-events:none;}
+.r3-intro-video{max-width:100%;max-height:100%;width:auto;height:auto;display:block;}
+.r3-intro-skip{position:absolute;bottom:26px;right:26px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);padding:9px 18px;border-radius:999px;font:500 13px system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;backdrop-filter:blur(4px);}
+.r3-intro-skip:hover{background:rgba(255,255,255,.22);}
+.r3-brand-bar{padding:12px 24px;border-bottom:1px solid var(--line);background:var(--bg);}
+.r3-brand-bar img{height:38px;width:auto;display:block;opacity:.92;}
+</style>
+
+
+
+<div class="shell">
+  <header class="top">
+    <h1>Angebots-Tracker &mdash; Schreinerei M&uuml;ller</h1>
+    <div class="sync" id="syncIndicator"><span class="dot" id="syncDot"></span><span id="syncText">verbinde&hellip;</span></div>
+  </header>
+  <p class="lede">Ersetzt den Zettel am Telefon, das Nachfassen und die Preisanfrage beim Lieferanten. &Auml;nderungen speichern sich sofort &mdash; f&uuml;r alle, die diese Seite ge&ouml;ffnet haben.</p>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="anfragen" role="tab" aria-selected="true">Anfragen &amp; Nachfassen<span class="cnt" id="cntAnfragen"></span></button>
+    <button class="tab" data-tab="wochenplan" role="tab" aria-selected="false">Aufma&szlig;-Wochenplan<span class="cnt" id="cntWochenplan"></span></button>
+    <button class="tab" data-tab="preisliste" role="tab" aria-selected="false">Preisliste Sondermaterial<span class="cnt" id="cntPreisliste"></span></button>
+  </nav>
+
+  <!-- ===================== ANFRAGEN ===================== -->
+  <section class="panel active" id="panel-anfragen">
+    <div class="panelhead">
+      <div>
+        <h2>Anfragen &amp; Nachfassen</h2>
+        <p>Sobald ein Versanddatum eingetragen ist, berechnet die Seite die Tage seit Versand selbst und f&auml;rbt die Zeile ein &mdash; ab 14 Tagen amber, ab 30 Tagen rot.</p>
+      </div>
+      <div class="actions">
+        <button class="btn" id="exportAnfragen" type="button">CSV exportieren</button>
+        <button class="btn primary" id="addAnfrage" type="button">+ Neue Anfrage</button>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table class="grid" id="tblAnfragen">
+        <thead><tr>
+          <th>Datum Anfrage</th><th>Kunde</th><th>Telefon</th><th>Was gebraucht</th>
+          <th>Aufma&szlig;termin</th><th>Versendet am</th><th>Wert (&euro;)</th>
+          <th>Tage</th><th>Status</th><th>Nachgefasst</th><th>Ergebnis</th><th>Notizen</th><th></th>
+        </tr></thead>
+        <tbody id="bodyAnfragen"></tbody>
+      </table>
+      <div class="empty" id="emptyAnfragen" hidden>Noch keine Anfrage erfasst. <b>+ Neue Anfrage</b> legt die erste Zeile an.</div>
+    </div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--amber-bg);border:1px solid var(--amber-fg);"></i>Nachfassen f&auml;llig (14&ndash;29 Tage)</span>
+      <span><i class="sw" style="background:var(--red-bg);border:1px solid var(--red-fg);"></i>Verloren (30+ Tage)</span>
+      <span><i class="sw" style="background:var(--green-bg);border:1px solid var(--green-fg);"></i>Angenommen</span>
+    </div>
+  </section>
+
+  <!-- ===================== WOCHENPLAN ===================== -->
+  <section class="panel" id="panel-wochenplan">
+    <div class="panelhead">
+      <div>
+        <h2>Aufma&szlig;-Wochenplan</h2>
+        <p>Fester Slot: jeden Mittwoch ab 14:00 Uhr, 45-Minuten-Takt. Neue Anfragen direkt in den n&auml;chsten freien Slot eintragen.</p>
+      </div>
+      <div class="actions">
+        <button class="btn" id="exportWochenplan" type="button">CSV exportieren</button>
+        <button class="btn primary" id="addSlot" type="button">+ Slot hinzuf&uuml;gen</button>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table class="grid" id="tblWochenplan">
+        <thead><tr><th>Datum</th><th>Uhrzeit</th><th>Kunde</th><th>Adresse</th><th>Wer f&auml;hrt raus</th><th>Erledigt</th><th></th></tr></thead>
+        <tbody id="bodyWochenplan"></tbody>
+      </table>
+      <div class="empty" id="emptyWochenplan" hidden>Noch keine Slots angelegt. <b>+ Slot hinzuf&uuml;gen</b> tr&auml;gt den n&auml;chsten Mittwoch ein.</div>
+    </div>
+  </section>
+
+  <!-- ===================== PREISLISTE ===================== -->
+  <section class="panel" id="panel-preisliste">
+    <div class="panelhead">
+      <div>
+        <h2>Preisliste Sondermaterial</h2>
+        <p>Mit dem Stammlieferanten vereinbarte Preise &mdash; hier nachschlagen statt jedes Mal einzeln anzufragen und zu warten.</p>
+      </div>
+      <div class="actions">
+        <button class="btn" id="exportPreisliste" type="button">CSV exportieren</button>
+        <button class="btn primary" id="addMaterial" type="button">+ Material hinzuf&uuml;gen</button>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table class="grid" id="tblPreisliste">
+        <thead><tr><th>Material</th><th>Lieferant</th><th>Preis</th><th>Einheit</th><th>G&uuml;ltig bis</th><th>Notizen</th><th></th></tr></thead>
+        <tbody id="bodyPreisliste"></tbody>
+      </table>
+      <div class="empty" id="emptyPreisliste" hidden>Noch kein Material erfasst. <b>+ Material hinzuf&uuml;gen</b> legt die erste Zeile an.</div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  // ---------- capability wiring ----------
+  var db = null, downloads = null;
+  var syncDot = document.getElementById('syncDot');
+  var syncText = document.getElementById('syncText');
+
+  function setSyncState(state){
+    if (state === 'live'){ syncDot.classList.add('live'); syncText.textContent = 'gespeichert für alle'; }
+    else if (state === 'local'){ syncDot.classList.remove('live'); syncText.textContent = 'nur in diesem Fenster (keine Verbindung)'; }
+    else { syncDot.classList.remove('live'); syncText.textContent = 'verbinde…'; }
+  }
+  setSyncState('connecting');
+
+  function toast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._h);
+    toast._h = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+  }
+
+  // ---------- local fallback store (used only if db capability is unavailable) ----------
+  // Seeded with the same example rows as the hosted version, so anyone opening
+  // this file fresh (e.g. received by email) sees a working demo, not a blank
+  // tool. Clearly marked "BEISPIEL —" and safe to delete via the ✕ button.
+  var LOCAL_KEY = 'showcase:mueller-tracker-fallback-v1';
+  function seedData(){
+  return {anfragen:{
+   ex1:{datumAnfrage:'2026-12-01',kunde:'Beispielkunde A',telefon:'',was:'Musterregal',aufmasstermin:'',versendetAm:'2026-12-05',wert:950,nachgefasstAm:'',ergebnis:'',notiz:'Fiktiver Testvorgang',example:true,createdAt:1796551200000},
+   ex2:{datumAnfrage:'2026-12-06',kunde:'Beispielkunde B',telefon:'',was:'Beispieltisch',aufmasstermin:'',versendetAm:'',wert:1400,nachgefasstAm:'',ergebnis:'',notiz:'Fiktiver Testvorgang',example:true,createdAt:1796551200001}
+  },wochenplan:{},preisliste:{}};
+}
+function loadLocal(){
+    try { return JSON.parse(localStorage.getItem(LOCAL_KEY)) || seedData(); }
+    catch(e){ return seedData(); }
+  }
+  function saveLocal(store){
+    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(store)); } catch(e){}
+  }
+  var localStore = loadLocal();
+  var localListeners = { anfragen: [], wochenplan: [], preisliste: [] };
+  function notifyLocal(coll){
+    var docs = Object.keys(localStore[coll]).map(function(id){ return { id: id, data: localStore[coll][id] }; });
+    localListeners[coll].forEach(function(fn){ fn(docs); });
+  }
+
+  // ---------- unified data access: uses db capability when available, else localStorage ----------
+  function makeCollection(name){
+    return {
+      onChange: function(fn){
+        if (db) {
+          db.collection(name).onSnapshot(function(snap){
+            fn(snap.docs.map(function(d){ return { id: d.id, data: d.data() || {} }; }));
+          }, function(err){
+            console.error('db onSnapshot error', name, err);
+            setSyncState('local');
+          });
+        } else {
+          localListeners[name].push(fn);
+          notifyLocal(name);
+        }
+      },
+      add: function(data){
+        if (db) return db.collection(name).add(data);
+        var id = 'r' + Date.now() + Math.random().toString(36).slice(2, 7);
+        localStore[name][id] = data;
+        saveLocal(localStore);
+        notifyLocal(name);
+        return Promise.resolve({ id: id });
+      },
+      update: function(id, data){
+        if (db) return db.collection(name).doc(id).update(data);
+        localStore[name][id] = Object.assign({}, localStore[name][id], data);
+        saveLocal(localStore);
+        notifyLocal(name);
+        return Promise.resolve();
+      },
+      remove: function(id){
+        if (db) return db.collection(name).doc(id).delete();
+        delete localStore[name][id];
+        saveLocal(localStore);
+        notifyLocal(name);
+        return Promise.resolve();
+      },
+    };
+  }
+
+  var colAnfragen = makeCollection('anfragen');
+  var colWochenplan = makeCollection('wochenplan');
+  var colPreisliste = makeCollection('preisliste');
+
+  // ---------- helpers ----------
+  function esc(s){ return String(s == null ? '' : s); }
+  function debounce(fn, ms){
+    var timers = {};
+    return function(key){
+      var args = arguments;
+      clearTimeout(timers[key]);
+      timers[key] = setTimeout(function(){ fn.apply(null, args); }, ms);
+    };
+  }
+  function fieldRow(tr, cls, html){ var td = document.createElement('td'); if (cls) td.className = cls; td.innerHTML = html; tr.appendChild(td); return td; }
+  function todayISO(){ var d = new Date(); return d.toISOString().slice(0,10); }
+  function daysSince(iso){
+    if (!iso) return null;
+    var d = new Date(iso + 'T00:00:00');
+    if (isNaN(d)) return null;
+    var now = new Date();
+    var todayUTC = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.max(0, Math.round((todayUTC - d.getTime()) / 86400000));
+  }
+  function statusFor(row){
+    if (row.ergebnis) return { text: row.ergebnis, cls: row.ergebnis === 'Angenommen' ? 'green' : (row.ergebnis === 'Abgelehnt' ? 'grey' : 'red') };
+    if (!row.versendetAm) return { text: 'noch nicht versendet', cls: 'blank' };
+    var days = daysSince(row.versendetAm);
+    if (days >= 30) return { text: 'Verloren (' + days + ' Tage)', cls: 'red' };
+    if (days >= 14) return { text: 'Nachfassen fällig (' + days + ' Tage)', cls: 'amber' };
+    return { text: 'In Wartezeit (' + days + ' Tage)', cls: 'blank' };
+  }
+  function csvEscape(v){
+    v = v == null ? '' : String(v);
+    if (/[",;\n]/.test(v)) return '"' + v.replace(/"/g, '""') + '"';
+    return v;
+  }
+  function downloadCsv(filename, headers, rows){
+    var lines = [headers.map(csvEscape).join(';')];
+    rows.forEach(function(r){ lines.push(r.map(csvEscape).join(';')); });
+    var csv = '﻿' + lines.join('\r\n');
+    if (downloads) {
+      downloads.save({ filename: filename, data: csv }).then(function(res){
+        toast(res.status === 'saved' ? 'Gespeichert: ' + filename : 'Übergeben: ' + filename);
+      }).catch(function(err){
+        if (err && err.code === 'declined') return;
+        toast('Export nicht möglich: ' + (err && err.message ? err.message : 'unbekannter Fehler'));
+      });
+    } else {
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      toast('Heruntergeladen: ' + filename);
+    }
+  }
+
+  // ================= Anfragen & Nachfassen =================
+  var bodyAnfragen = document.getElementById('bodyAnfragen');
+  var emptyAnfragen = document.getElementById('emptyAnfragen');
+  var cntAnfragen = document.getElementById('cntAnfragen');
+  var anfragenCache = [];
+
+  var updAnfrage = debounce(function(id, field, value){ colAnfragen.update(id, mkPatch(field, value)); }, 400);
+  function mkPatch(field, value){ var p = {}; p[field] = value; return p; }
+
+  function renderAnfragen(docs){
+    docs.sort(function(a, b){ return (b.data.createdAt || 0) - (a.data.createdAt || 0); });
+    anfragenCache = docs;
+    cntAnfragen.textContent = docs.length ? docs.length : '';
+    emptyAnfragen.hidden = docs.length > 0;
+    bodyAnfragen.innerHTML = '';
+    docs.forEach(function(doc){
+      var row = doc.data;
+      var tr = document.createElement('tr');
+      if (row.example) tr.className = 'example';
+
+      function textCell(field, value, ph, cls){
+        var td = document.createElement('td'); if (cls) td.className = cls;
+        var inp = document.createElement('input');
+        inp.type = 'text'; inp.value = value || ''; inp.placeholder = ph || '';
+        inp.addEventListener('input', function(){ updAnfrage(doc.id, field, inp.value); });
+        td.appendChild(inp); tr.appendChild(td);
+      }
+      function dateCell(field, value){
+        var td = document.createElement('td');
+        var inp = document.createElement('input');
+        inp.type = 'date'; inp.className = 'mono'; inp.value = value || '';
+        inp.addEventListener('change', function(){ updAnfrage(doc.id, field, inp.value); renderAnfragen(anfragenCache); });
+        td.appendChild(inp); tr.appendChild(td);
+      }
+      function numCell(field, value){
+        var td = document.createElement('td');
+        var inp = document.createElement('input');
+        inp.type = 'number'; inp.className = 'mono'; inp.min = '0'; inp.step = '10';
+        inp.value = value != null ? value : '';
+        inp.addEventListener('input', function(){ updAnfrage(doc.id, field, inp.value === '' ? null : Number(inp.value)); });
+        td.appendChild(inp); tr.appendChild(td);
+      }
+
+      dateCell('datumAnfrage', row.datumAnfrage);
+      textCell('kunde', row.kunde, 'Name', 'kunde');
+      textCell('telefon', row.telefon, 'Telefon');
+      textCell('was', row.was, 'Beschreibung', 'was');
+      dateCell('aufmasstermin', row.aufmasstermin);
+      dateCell('versendetAm', row.versendetAm);
+      numCell('wert', row.wert);
+
+      var days = daysSince(row.versendetAm);
+      var tdDays = document.createElement('td'); tdDays.className = 'mono';
+      tdDays.textContent = days == null ? '–' : days;
+      tr.appendChild(tdDays);
+
+      var st = statusFor(row);
+      var tdStatus = document.createElement('td');
+      var pill = document.createElement('span'); pill.className = 'pill ' + st.cls; pill.textContent = st.text;
+      tdStatus.appendChild(pill); tr.appendChild(tdStatus);
+
+      dateCell('nachgefasstAm', row.nachgefasstAm);
+
+      var tdErg = document.createElement('td');
+      var sel = document.createElement('select');
+      ['', 'Angenommen', 'Abgelehnt'].forEach(function(opt){
+        var o = document.createElement('option'); o.value = opt; o.textContent = opt || '–'; if (row.ergebnis === opt) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener('change', function(){ colAnfragen.update(doc.id, { ergebnis: sel.value }); });
+      tdErg.appendChild(sel); tr.appendChild(tdErg);
+
+      textCell('notiz', row.notiz, 'Notiz', 'notiz');
+
+      var tdDel = document.createElement('td');
+      var delBtn = document.createElement('button'); delBtn.className = 'btn ghost'; delBtn.type = 'button'; delBtn.title = 'Zeile löschen'; delBtn.textContent = '✕';
+      delBtn.addEventListener('click', function(){ if (confirm('Diese Anfrage wirklich löschen?')) colAnfragen.remove(doc.id); });
+      tdDel.appendChild(delBtn); tr.appendChild(tdDel);
+
+      bodyAnfragen.appendChild(tr);
+    });
+  }
+
+  document.getElementById('addAnfrage').addEventListener('click', function(){
+    colAnfragen.add({ datumAnfrage: todayISO(), kunde: '', telefon: '', was: '', aufmasstermin: '', versendetAm: '', wert: null, nachgefasstAm: '', ergebnis: '', notiz: '', createdAt: Date.now() });
+  });
+  document.getElementById('exportAnfragen').addEventListener('click', function(){
+    var headers = ['Datum Anfrage','Kunde','Telefon','Was gebraucht','Aufmaßtermin','Versendet am','Wert (€)','Tage seit Versand','Status','Nachgefasst am','Ergebnis','Notizen'];
+    var rows = anfragenCache.map(function(doc){
+      var r = doc.data; var st = statusFor(r); var d = daysSince(r.versendetAm);
+      return [r.datumAnfrage, r.kunde, r.telefon, r.was, r.aufmasstermin, r.versendetAm, r.wert, d == null ? '' : d, st.text, r.nachgefasstAm, r.ergebnis, r.notiz];
+    });
+    downloadCsv('anfragen-nachfassen.csv', headers, rows);
+  });
+  colAnfragen.onChange(renderAnfragen);
+
+  // ================= Aufmaß-Wochenplan =================
+  var bodyWochenplan = document.getElementById('bodyWochenplan');
+  var emptyWochenplan = document.getElementById('emptyWochenplan');
+  var cntWochenplan = document.getElementById('cntWochenplan');
+  var wochenplanCache = [];
+  var updSlot = debounce(function(id, field, value){ colWochenplan.update(id, mkPatch(field, value)); }, 400);
+
+  function nextWednesdayISO(afterISO){
+    var base = afterISO ? new Date(afterISO + 'T00:00:00Z') : new Date();
+    var d = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate()));
+    var day = d.getUTCDay();
+    var diff = (3 - day + 7) % 7 || 7;
+    d.setUTCDate(d.getUTCDate() + diff);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function renderWochenplan(docs){
+    docs.sort(function(a, b){ return (a.data.datum || '').localeCompare(b.data.datum || '') || (a.data.uhrzeit || '').localeCompare(b.data.uhrzeit || ''); });
+    wochenplanCache = docs;
+    cntWochenplan.textContent = docs.length ? docs.length : '';
+    emptyWochenplan.hidden = docs.length > 0;
+    bodyWochenplan.innerHTML = '';
+    docs.forEach(function(doc){
+      var row = doc.data;
+      var tr = document.createElement('tr');
+      if (row.example) tr.className = 'example';
+
+      var tdDate = document.createElement('td');
+      var inpDate = document.createElement('input'); inpDate.type = 'date'; inpDate.className = 'mono'; inpDate.value = row.datum || '';
+      inpDate.addEventListener('change', function(){ updSlot(doc.id, 'datum', inpDate.value); });
+      tdDate.appendChild(inpDate); tr.appendChild(tdDate);
+
+      var tdTime = document.createElement('td');
+      var inpTime = document.createElement('input'); inpTime.type = 'time'; inpTime.className = 'mono'; inpTime.value = row.uhrzeit || '';
+      inpTime.addEventListener('change', function(){ updSlot(doc.id, 'uhrzeit', inpTime.value); });
+      tdTime.appendChild(inpTime); tr.appendChild(tdTime);
+
+      ['kunde', 'adresse', 'wer'].forEach(function(field){
+        var td = document.createElement('td');
+        var inp = document.createElement('input'); inp.type = 'text'; inp.value = row[field] || '';
+        inp.addEventListener('input', function(){ updSlot(doc.id, field, inp.value); });
+        td.appendChild(inp); tr.appendChild(td);
+      });
+
+      var tdErl = document.createElement('td');
+      var chk = document.createElement('input'); chk.type = 'checkbox'; chk.checked = !!row.erledigt;
+      chk.addEventListener('change', function(){ colWochenplan.update(doc.id, { erledigt: chk.checked }); });
+      tdErl.appendChild(chk); tr.appendChild(tdErl);
+
+      var tdDel = document.createElement('td');
+      var delBtn = document.createElement('button'); delBtn.className = 'btn ghost'; delBtn.type = 'button'; delBtn.title = 'Slot löschen'; delBtn.textContent = '✕';
+      delBtn.addEventListener('click', function(){ if (confirm('Diesen Slot wirklich löschen?')) colWochenplan.remove(doc.id); });
+      tdDel.appendChild(delBtn); tr.appendChild(tdDel);
+
+      bodyWochenplan.appendChild(tr);
+    });
+  }
+
+  document.getElementById('addSlot').addEventListener('click', function(){
+    var lastDate = wochenplanCache.length ? wochenplanCache[wochenplanCache.length - 1].data.datum : null;
+    var next = nextWednesdayISO(lastDate);
+    colWochenplan.add({ datum: next, uhrzeit: '14:00', kunde: '', adresse: '', wer: '', erledigt: false, createdAt: Date.now() });
+  });
+  document.getElementById('exportWochenplan').addEventListener('click', function(){
+    var headers = ['Datum','Uhrzeit','Kunde','Adresse','Wer fährt raus','Erledigt'];
+    var rows = wochenplanCache.map(function(doc){ var r = doc.data; return [r.datum, r.uhrzeit, r.kunde, r.adresse, r.wer, r.erledigt ? 'ja' : 'nein']; });
+    downloadCsv('aufmass-wochenplan.csv', headers, rows);
+  });
+  colWochenplan.onChange(renderWochenplan);
+
+  // ================= Preisliste Sondermaterial =================
+  var bodyPreisliste = document.getElementById('bodyPreisliste');
+  var emptyPreisliste = document.getElementById('emptyPreisliste');
+  var cntPreisliste = document.getElementById('cntPreisliste');
+  var preislisteCache = [];
+  var updMat = debounce(function(id, field, value){ colPreisliste.update(id, mkPatch(field, value)); }, 400);
+
+  function renderPreisliste(docs){
+    docs.sort(function(a, b){ return (a.data.material || '').localeCompare(b.data.material || ''); });
+    preislisteCache = docs;
+    cntPreisliste.textContent = docs.length ? docs.length : '';
+    emptyPreisliste.hidden = docs.length > 0;
+    bodyPreisliste.innerHTML = '';
+    docs.forEach(function(doc){
+      var row = doc.data;
+      var tr = document.createElement('tr');
+      if (row.example) tr.className = 'example';
+
+      ['material', 'lieferant'].forEach(function(field){
+        var td = document.createElement('td');
+        var inp = document.createElement('input'); inp.type = 'text'; inp.value = row[field] || '';
+        inp.addEventListener('input', function(){ updMat(doc.id, field, inp.value); });
+        td.appendChild(inp); tr.appendChild(td);
+      });
+
+      var tdPreis = document.createElement('td');
+      var inpPreis = document.createElement('input'); inpPreis.type = 'number'; inpPreis.className = 'mono'; inpPreis.min = '0'; inpPreis.step = '0.5';
+      inpPreis.value = row.preis != null ? row.preis : '';
+      inpPreis.addEventListener('input', function(){ updMat(doc.id, 'preis', inpPreis.value === '' ? null : Number(inpPreis.value)); });
+      tdPreis.appendChild(inpPreis); tr.appendChild(tdPreis);
+
+      var tdEinheit = document.createElement('td');
+      var inpEinheit = document.createElement('input'); inpEinheit.type = 'text'; inpEinheit.value = row.einheit || ''; inpEinheit.placeholder = 'm² / Stk.';
+      inpEinheit.addEventListener('input', function(){ updMat(doc.id, 'einheit', inpEinheit.value); });
+      tdEinheit.appendChild(inpEinheit); tr.appendChild(tdEinheit);
+
+      var tdGueltig = document.createElement('td');
+      var inpGueltig = document.createElement('input'); inpGueltig.type = 'date'; inpGueltig.className = 'mono'; inpGueltig.value = row.gueltigBis || '';
+      inpGueltig.addEventListener('change', function(){ updMat(doc.id, 'gueltigBis', inpGueltig.value); });
+      tdGueltig.appendChild(inpGueltig); tr.appendChild(tdGueltig);
+
+      var tdNotiz = document.createElement('td'); tdNotiz.className = 'notiz';
+      var inpNotiz = document.createElement('input'); inpNotiz.type = 'text'; inpNotiz.value = row.notizen || '';
+      inpNotiz.addEventListener('input', function(){ updMat(doc.id, 'notizen', inpNotiz.value); });
+      tdNotiz.appendChild(inpNotiz); tr.appendChild(tdNotiz);
+
+      var tdDel = document.createElement('td');
+      var delBtn = document.createElement('button'); delBtn.className = 'btn ghost'; delBtn.type = 'button'; delBtn.title = 'Material löschen'; delBtn.textContent = '✕';
+      delBtn.addEventListener('click', function(){ if (confirm('Dieses Material wirklich löschen?')) colPreisliste.remove(doc.id); });
+      tdDel.appendChild(delBtn); tr.appendChild(tdDel);
+
+      bodyPreisliste.appendChild(tr);
+    });
+  }
+
+  document.getElementById('addMaterial').addEventListener('click', function(){
+    colPreisliste.add({ material: '', lieferant: '', preis: null, einheit: '', gueltigBis: '', notizen: '', createdAt: Date.now() });
+  });
+  document.getElementById('exportPreisliste').addEventListener('click', function(){
+    var headers = ['Material','Lieferant','Preis','Einheit','Gültig bis','Notizen'];
+    var rows = preislisteCache.map(function(doc){ var r = doc.data; return [r.material, r.lieferant, r.preis, r.einheit, r.gueltigBis, r.notizen]; });
+    downloadCsv('preisliste-sondermaterial.csv', headers, rows);
+  });
+  colPreisliste.onChange(renderPreisliste);
+
+  // ---------- tabs ----------
+  document.querySelectorAll('nav.tabs button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('nav.tabs button').forEach(function(b){ b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+      document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+      btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Die Vorführung verwendet nur den lokalen Speicher.
+  setSyncState('local');
+})();
+</script>

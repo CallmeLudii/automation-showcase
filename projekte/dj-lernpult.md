@@ -10,7 +10,11 @@
 
 Rhythmus lässt sich am schnellsten mit einem kurzen hörbaren Beispiel erklären.
 
-## Vorführung
+## Original-Demo
+
+Original-Lernstufen und Bildschirm-Pult mit im Browser erzeugten Klängen. Eine Altersstufe wählen und die Rhythmuspads mit Maus oder Touch ausprobieren. [Original im Browser öffnen](https://callmeludii.github.io/automation-showcase/originale/dj-lernpult/index.html)
+
+## Vereinfachte Funktionsprobe
 
 Erzeuge einen kurzen Rhythmus zum Nachklatschen. Die Töne werden im Browser synthetisiert.
 
@@ -19,7 +23,7 @@ Erzeuge einen kurzen Rhythmus zum Nachklatschen. Die Töne werden im Browser syn
 
 **Erwartung.** Die Abstände zwischen den Tönen werden kürzer. Die Vorführung verwendet erzeugte Töne ohne Audio-Dateien.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/dj-lernpult.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/dj-lernpult.html#demo)
 
 ## Rahmen und Ausbau
 

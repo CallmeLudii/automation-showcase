@@ -1,0 +1,1195 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; media-src blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Change Kompass</title>
+<meta name="description" content="Veränderungsprojekte Schritt für Schritt prüfen und ausarbeiten: Kotter, Lewin und ADKAR in einem Werkzeug.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23725885'/%3E%3Cpath d='M16 6l4 10-4 10-4-10z' fill='%23fff'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23c9a227'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#faf9fc; --bg2:#f3f0f8; --card:#ffffff; --text:#1f1b2e; --text2:#6a647a;
+  --line:rgba(86,75,109,.14); --accent:#6b5287; --accent2:#564b6d; --accent-ink:#ffffff; --accent-soft:rgba(107,82,135,.11);
+  --gold:#c9a227; --gold-soft:rgba(201,162,39,.18); --gold-ink:#7d6208; --toast-act:#e3d084;
+  --ok:#1a7f45; --ok-soft:rgba(52,199,89,.16);
+  --warn:#a8480a; --warn-soft:rgba(232,106,35,.15);
+  --bad:#c4271c; --bad-soft:rgba(255,59,48,.12);
+  --idle:#6a647a; --idle-soft:rgba(106,100,122,.13);
+  --shadow:0 1px 2px rgba(60,40,90,.06),0 12px 36px rgba(60,40,90,.09); --glass:rgba(250,249,252,.74);
+  --grad:linear-gradient(135deg,#564b6d 0%,#8972aa 55%,#c9a227 100%);
+  --r-card:1.5rem; --r-btn:.875rem;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f0c16; --bg2:#1a1626; --card:#1c1828; --text:#f4f1fa; --text2:#a79fb8;
+    --line:rgba(200,185,230,.16); --accent:#b9a2e0; --accent2:#8972aa; --accent-ink:#1a1226; --accent-soft:rgba(185,162,224,.17);
+    --gold:#e3d084; --gold-soft:rgba(227,208,132,.17); --gold-ink:#e3d084; --toast-act:#7d6208;
+    --ok:#30d158; --ok-soft:rgba(48,209,88,.18); --warn:#ff9b57; --warn-soft:rgba(255,155,87,.20);
+    --bad:#ff6961; --bad-soft:rgba(255,105,97,.18); --idle:#a79fb8; --idle-soft:rgba(167,159,184,.18);
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 36px rgba(0,0,0,.45); --glass:rgba(15,12,22,.68);
+    --grad:linear-gradient(135deg,#8972aa 0%,#b9a2e0 55%,#e3d084 100%);
+  }
+}
+*{box-sizing:border-box;margin:0}
+html{font-size:clamp(14px,calc(10px + .4vw),17px);-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter",system-ui,"Segoe UI",sans-serif;
+  background:radial-gradient(60rem 28rem at 85% -8rem,var(--gold-soft),transparent 70%),radial-gradient(50rem 26rem at 5% -6rem,var(--accent-soft),transparent 70%),var(--bg);
+  background-repeat:no-repeat;color:var(--text);line-height:1.45;font-size:1rem;-webkit-font-smoothing:antialiased;min-height:100vh;
+  padding-bottom:env(safe-area-inset-bottom);overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:.5rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:74rem;margin:0 auto;padding:0 clamp(1rem,4vw,2rem)}
+
+/* Navigation */
+.nav{position:sticky;top:0;z-index:20;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.nav .wrap{display:flex;align-items:center;gap:.75rem;min-height:3.5rem;flex-wrap:wrap;padding-block:.375rem}
+.brand{display:flex;align-items:center;gap:.625rem;font-weight:650;letter-spacing:-.01em;margin-right:auto;min-height:2.75rem}
+.brand svg{width:1.75rem;height:1.75rem;flex:none}
+.sel{appearance:none;-webkit-appearance:none;background:var(--bg2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%236e6e73' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right .875rem center;
+  border:1px solid var(--line);border-radius:var(--r-btn);padding:0 2.25rem 0 .875rem;min-height:2.75rem;max-width:min(22rem,60vw);text-overflow:ellipsis}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:2.75rem;padding:0 1.125rem;border-radius:var(--r-btn);font-weight:600;transition:transform .15s ease,background-color .2s ease,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--accent2),var(--accent));color:var(--accent-ink);box-shadow:0 6px 18px -6px var(--accent)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.soft{background:var(--accent-soft);color:var(--accent)}
+.btn.soft:hover{filter:brightness(.97)}
+.btn.ghost{color:var(--accent)}
+.btn.ghost:hover{background:var(--accent-soft)}
+.btn.danger{color:var(--bad)}
+.btn.danger:hover{background:var(--bad-soft)}
+.btn.big{min-height:3.25rem;padding:0 1.75rem;font-size:1.0625rem;border-radius:999px}
+.menu{position:relative}
+.menu>summary{list-style:none;cursor:pointer}
+.menu>summary::-webkit-details-marker{display:none}
+.menu .pop{position:absolute;right:0;top:calc(100% + .5rem);min-width:15rem;background:var(--card);border:1px solid var(--line);border-radius:1.125rem;box-shadow:var(--shadow);padding:.375rem;z-index:30}
+.menu .pop button{display:flex;width:100%;text-align:left;align-items:center;min-height:2.75rem;padding:0 .875rem;border-radius:.75rem}
+.menu .pop button:hover{background:var(--bg2)}
+.menu .pop hr{border:0;border-top:1px solid var(--line);margin:.25rem .5rem}
+
+/* Typografie */
+.eyebrow{font-size:.8125rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text2)}
+h1{font-size:clamp(2rem,4.2vw,3.25rem);line-height:1.08;letter-spacing:-.03em;font-weight:700}
+h2{font-size:1.5rem;line-height:1.2;letter-spacing:-.02em;font-weight:650}
+h3{font-size:1.0625rem;font-weight:650;letter-spacing:-.01em}
+.lead{font-size:1.1875rem;color:var(--text2);max-width:40rem}
+.muted{color:var(--text2)}
+small,.small{font-size:.875rem}
+
+/* Start */
+.hero{padding:clamp(3rem,9vw,7rem) 0 clamp(2rem,5vw,3.5rem);max-width:52rem}
+.hero h1{margin:.75rem 0 1.25rem}
+.hero .actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:2rem}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow);padding:1.5rem}
+.card.flat{box-shadow:none;background:var(--bg2);border-color:transparent}
+.tile{display:flex;flex-direction:column;gap:.625rem;text-align:left;width:100%;transition:transform .2s ease}
+.tile:hover{transform:translateY(-3px)}
+.tile .tag{align-self:flex-start;font-size:.8125rem;font-weight:600;padding:.25rem .625rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.how{counter-reset:s;margin:3rem 0 4rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem}
+.how div{counter-increment:s}
+.how div::before{content:counter(s);display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--text);color:var(--bg);font-weight:700;margin-bottom:.75rem}
+.how b{display:block;margin-bottom:.25rem}
+
+/* Projektkopf */
+.head{padding:clamp(1.75rem,4vw,3rem) 0 1.25rem}
+.h1in{width:100%;background:transparent;border:0;font:inherit;font-size:clamp(1.75rem,3.6vw,2.75rem);font-weight:700;letter-spacing:-.03em;line-height:1.12;padding:.25rem 0;border-radius:.5rem}
+.h1in:hover{background:var(--bg2)}
+.subin{width:100%;background:transparent;border:0;color:var(--text2);font-size:1.0625rem;padding:.25rem 0;border-radius:.5rem}
+.subin:hover{background:var(--bg2)}
+.seg{display:inline-flex;background:var(--idle-soft);border-radius:999px;padding:.25rem;gap:.125rem;flex-wrap:wrap;margin-top:1rem}
+.seg button{min-height:2.5rem;padding:0 1.125rem;border-radius:999px;font-weight:600;color:var(--text2);transition:background-color .25s,color .25s,box-shadow .25s;display:flex;align-items:center;gap:.5rem;white-space:nowrap}
+.seg button small{font-weight:500;opacity:.8}
+.seg button[aria-pressed="true"],.seg button[aria-selected="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.modeltext{margin-top:.875rem;color:var(--text2);max-width:46rem}
+
+/* Zusammenfassung */
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem;margin:1rem 0 1.5rem}
+.sum{display:flex;gap:1.25rem;align-items:center;min-height:9.5rem}
+.ringbox{position:relative;width:7rem;height:7rem;flex:none}
+.ring{width:100%;height:100%}
+.ring circle{fill:none;stroke-width:9;stroke-linecap:round}
+.ring .trk{stroke:var(--idle-soft)}
+.ring .val{transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+.rv{position:absolute;inset:0;display:grid;place-items:center;font-size:1.75rem;font-weight:700;letter-spacing:-.03em}
+.rv span{font-size:.9rem;font-weight:600;color:var(--text2);margin-left:.1rem}
+.tallies{display:grid;grid-template-columns:1fr 1fr;gap:.5rem 1.25rem;width:100%}
+.tally b{display:block;font-size:1.75rem;line-height:1.1;letter-spacing:-.02em}
+.tally span{font-size:.875rem;color:var(--text2)}
+.focus{flex-direction:column;align-items:flex-start;justify-content:center;gap:.5rem}
+.focus p{font-size:1.0625rem;font-weight:600;letter-spacing:-.01em}
+.bars{display:flex;gap:.625rem;align-items:flex-end;height:5.5rem;width:100%}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:.25rem;font-size:.75rem;color:var(--text2)}
+.bars i{display:block;width:100%;border-radius:.5rem .5rem .25rem .25rem;background:var(--accent);transform-origin:bottom;min-height:.25rem}
+.bars i.low{background:var(--warn)}
+.bars b{font-size:.8125rem;color:var(--text)}
+
+/* Arbeitsbereich */
+.work{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:1.5rem;align-items:start;margin-bottom:4rem}
+@media (max-width:900px){.work{grid-template-columns:minmax(0,1fr)}}
+.work>*,.summary>*{min-width:0}
+.panel{padding:.75rem}
+.panel.detail{padding:1.75rem;position:sticky;top:4.75rem}
+@media (max-width:900px){.panel.detail{position:static}}
+.steps{list-style:none;padding:0;display:flex;flex-direction:column;gap:.125rem}
+.row{display:grid;grid-template-columns:2.25rem minmax(0,1fr) auto;gap:.25rem .875rem;align-items:center;width:100%;text-align:left;padding:.875rem;border-radius:1.125rem;min-height:3.75rem;transition:background-color .2s}
+.row:hover{background:var(--bg2)}
+.row[aria-current="true"]{background:var(--accent-soft)}
+.num{display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:50%;background:var(--idle-soft);font-weight:700;font-size:.9375rem}
+.row[aria-current="true"] .num{background:var(--accent);color:var(--accent-ink)}
+.rt b{display:block;font-weight:600;letter-spacing:-.01em}
+.rt small{color:var(--text2);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{grid-column:2 / 4;height:.3125rem;border-radius:99px;background:var(--idle-soft);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left;transition:transform .5s cubic-bezier(.2,.8,.2,1);border-radius:99px}
+.pill{display:inline-flex;align-items:center;gap:.375rem;font-size:.8125rem;font-weight:600;padding:.25rem .625rem;border-radius:999px;white-space:nowrap}
+.pill::before{content:"";width:.4375rem;height:.4375rem;border-radius:50%;background:currentColor}
+.st-open{background:var(--idle-soft);color:var(--idle)}
+.st-run{background:var(--accent-soft);color:var(--accent)}
+.st-crit{background:var(--warn-soft);color:var(--warn)}
+.st-done{background:var(--ok-soft);color:var(--ok)}
+.st-bad{background:var(--bad-soft);color:var(--bad)}
+.late{color:var(--bad);font-weight:600}
+
+/* Detail */
+.detail h2{margin:.25rem 0 .5rem}
+.detail .q{color:var(--text2);font-size:1.0625rem;margin-bottom:1.25rem}
+.segs{display:grid;grid-template-columns:repeat(4,1fr);gap:.25rem;background:var(--idle-soft);padding:.25rem;border-radius:1rem;margin-bottom:1.25rem}
+.segs button{min-height:2.75rem;border-radius:.75rem;font-weight:600;color:var(--text2);font-size:.9375rem;transition:background-color .2s,color .2s}
+.segs button[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.hint{display:flex;gap:.75rem;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--ok-soft);color:var(--ok);padding:.75rem 1rem;border-radius:1rem;margin-bottom:1.25rem;font-weight:600;font-size:.9375rem}
+.hint .btn{min-height:2.25rem;padding:0 .875rem;background:var(--ok);color:var(--card)}
+fieldset{border:0;padding:0;margin:0 0 1.25rem;min-width:0}
+legend{font-size:.8125rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);margin-bottom:.5rem;padding:0}
+.chk{display:flex;gap:.875rem;align-items:flex-start;padding:.625rem .25rem;min-height:2.75rem;cursor:pointer;border-radius:.75rem}
+.chk:hover{background:var(--bg2)}
+.chk input{position:absolute;opacity:0;width:1.5rem;height:1.5rem;margin:0}
+.chk .box{flex:none;width:1.5rem;height:1.5rem;border-radius:.5rem;border:2px solid var(--text2);display:grid;place-items:center;transition:background-color .2s,border-color .2s,transform .2s;margin-top:.0625rem}
+.chk .box::after{content:"";width:.4rem;height:.75rem;border:solid var(--accent-ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) scale(0);margin-top:-.125rem;transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
+.chk input:checked+.box{background:var(--accent);border-color:var(--accent)}
+.chk input:checked+.box::after{transform:rotate(45deg) scale(1)}
+.chk input:focus-visible+.box{outline:3px solid var(--accent);outline-offset:2px}
+.chk input:checked~span:last-child{color:var(--text2)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:.875rem;margin-bottom:.875rem}
+@media (max-width:520px){.fields{grid-template-columns:1fr}}
+label.f{display:flex;flex-direction:column;gap:.375rem;font-size:.875rem;font-weight:600;color:var(--text2)}
+.in,textarea.in{width:100%;background:var(--bg2);border:1px solid transparent;border-radius:.875rem;padding:.625rem .875rem;min-height:2.75rem;color:var(--text);font-weight:400;font-size:1rem;transition:border-color .2s,background-color .2s}
+.in:focus{outline:none;border-color:var(--accent);background:var(--card);box-shadow:0 0 0 3px var(--accent-soft)}
+textarea.in{resize:vertical;min-height:6rem}
+details.tip{background:var(--bg2);border-radius:1rem;padding:.25rem 1rem;margin-top:1rem}
+details.tip summary{min-height:2.75rem;display:flex;align-items:center;cursor:pointer;font-weight:600;list-style:none}
+details.tip summary::-webkit-details-marker{display:none}
+details.tip summary::after{content:"+";margin-left:auto;font-size:1.25rem;color:var(--text2)}
+details.tip[open] summary::after{content:"–"}
+details.tip p{padding-bottom:.875rem}
+details.tip p b{display:block;font-size:.8125rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);margin-bottom:.125rem}
+
+/* ADKAR-Tabelle */
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:30rem}
+th{font-size:.75rem;font-weight:600;color:var(--text2);text-align:center;padding:.5rem .25rem;letter-spacing:.02em}
+th:first-child,td:first-child{text-align:left}
+th i{display:block;font-style:normal;font-size:1.0625rem;font-weight:700;color:var(--text);letter-spacing:0}
+td{padding:.375rem .25rem;border-top:1px solid var(--line);vertical-align:middle}
+tr.prow{cursor:pointer}
+tr.prow td:first-child{border-radius:1rem 0 0 1rem;padding-left:.5rem}
+tr.prow td:last-child{border-radius:0 1rem 1rem 0;padding-right:.5rem}
+tr.prow:hover td{background:var(--bg2)}
+tr.prow.cur td{background:var(--accent-soft);border-top-color:transparent}
+.nameIn{background:transparent;border:1px solid transparent;border-radius:.625rem;padding:.375rem .5rem;min-height:2.75rem;width:100%;min-width:7rem;font-weight:600}
+.nameIn:focus{outline:none;border-color:var(--accent);background:var(--card)}
+.score{appearance:none;-webkit-appearance:none;width:2.75rem;height:2.75rem;border-radius:.75rem;border:1px solid var(--line);background:var(--bg2);text-align:center;text-align-last:center;font-weight:700;cursor:pointer;padding:0}
+.score[data-v="0"]{color:var(--text2);font-weight:400}
+.score[data-v="1"],.score[data-v="2"]{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.score[data-v="4"],.score[data-v="5"]{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.legend{font-size:.8125rem;color:var(--text2);padding:.75rem .5rem .25rem}
+.addrow{padding:.5rem}
+.barrier{background:var(--warn-soft);border-radius:1.125rem;padding:1rem 1.125rem;margin-bottom:1.25rem}
+.barrier.ok{background:var(--ok-soft)}
+.barrier b{display:block;margin-bottom:.25rem}
+.barrier ul{padding-left:1.125rem;margin-top:.5rem}
+.barrier li{margin:.25rem 0}
+.profile{display:grid;gap:.5rem;margin-bottom:1.25rem}
+.profile div{display:grid;grid-template-columns:7.5rem 1fr 1.5rem;gap:.75rem;align-items:center;font-size:.9375rem}
+.profile .tr{height:.5rem;background:var(--idle-soft);border-radius:99px;overflow:hidden}
+.profile .tr i{display:block;height:100%;background:var(--accent);border-radius:99px;transform-origin:left}
+.profile .tr i.low{background:var(--warn)}
+
+/* Dialog, Toast */
+dialog{border:0;border-radius:1.75rem;padding:0;background:var(--card);color:var(--text);box-shadow:0 30px 80px rgba(0,0,0,.35);width:min(36rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dlg{padding:clamp(1.25rem,3vw,2rem)}
+.dlg h2{margin-bottom:.5rem}
+.dlg .acts{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1.5rem;flex-wrap:wrap}
+.choices{display:grid;gap:.5rem;margin:.75rem 0 1.25rem;border:0;padding:0}
+.choice{display:flex;gap:.75rem;align-items:flex-start;padding:.875rem 1rem;border:1px solid var(--line);border-radius:1.125rem;cursor:pointer;min-height:3rem;transition:border-color .2s,background-color .2s}
+.choice:hover{background:var(--bg2)}
+.choice input{accent-color:var(--accent);width:1.25rem;height:1.25rem;margin-top:.125rem;flex:none}
+.choice:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.choice span small{display:block;color:var(--text2)}
+.qtitle{font-weight:650;margin-top:1rem;font-size:1.0625rem}
+.result{background:var(--accent-soft);border-radius:1.25rem;padding:1.25rem;margin-top:1.25rem}
+.result h3{font-size:1.5rem;letter-spacing:-.02em;margin:.25rem 0 .5rem}
+.toast{position:fixed;left:50%;bottom:calc(1.5rem + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--text);color:var(--bg);padding:.75rem 1.25rem;border-radius:999px;box-shadow:var(--shadow);display:flex;gap:1rem;align-items:center;font-weight:500;visibility:hidden;max-width:calc(100vw - 2rem)}
+.toast button{font-weight:700;min-height:2rem}
+.toast button{color:var(--toast-act)}
+
+/* Marken-Feinschliff: Violett und Gold */
+.eyebrow{color:var(--gold-ink)}
+.gt{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.nav{border-bottom:0;box-shadow:0 1px 0 var(--line)}
+.nav::after{content:"";display:block;height:2px;background:var(--grad);opacity:.85}
+.card{position:relative;transition:box-shadow .3s,transform .3s}
+.row{position:relative}
+.row[aria-current="true"]{background:linear-gradient(90deg,var(--accent-soft),transparent 85%)}
+.row[aria-current="true"]::before{content:"";position:absolute;left:0;top:.75rem;bottom:.75rem;width:.1875rem;border-radius:99px;background:var(--gold)}
+.row[aria-current="true"] .num{background:var(--accent);color:var(--accent-ink)}
+.num.done{background:var(--gold);color:#1f1b2e}
+.row[aria-current="true"] .num.done{background:var(--gold);color:#1f1b2e}
+.bar i{background:linear-gradient(90deg,var(--accent2),var(--accent) 55%,var(--gold))}
+.profile .tr i{background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.profile .tr i.low,.bars i.low{background:var(--warn)}
+.bars i{background:linear-gradient(0deg,var(--accent2),var(--accent))}
+.st-run{background:var(--accent-soft);color:var(--accent)}
+.st-done{background:var(--gold-soft);color:var(--gold-ink)}
+.st-ok{background:var(--ok-soft);color:var(--ok)}
+.seg,.segs{box-shadow:inset 0 0 0 1px var(--line)}
+.seg button[aria-pressed="true"],.segs button[aria-pressed="true"]{box-shadow:0 1px 4px rgba(60,40,90,.2),inset 0 -2px 0 var(--gold)}
+.chk input:checked+.box{background:var(--accent);border-color:var(--accent)}
+.hint{background:var(--gold-soft);color:var(--gold-ink)}
+.hint .btn{background:var(--accent);color:var(--accent-ink)}
+.tag{background:var(--gold-soft)!important;color:var(--gold-ink)!important}
+.brand svg{filter:drop-shadow(0 2px 6px rgba(107,82,135,.35))}
+.hero{position:relative}
+.orbs{position:absolute;inset:-4rem -2rem auto auto;width:min(34rem,70vw);height:26rem;pointer-events:none;z-index:-1}
+.orbs i{position:absolute;border-radius:50%;filter:blur(38px);opacity:.55}
+.orbs i:nth-child(1){width:15rem;height:15rem;right:6rem;top:1rem;background:radial-gradient(circle,#8972aa,transparent 70%)}
+.orbs i:nth-child(2){width:12rem;height:12rem;right:0;top:8rem;background:radial-gradient(circle,#e3d084,transparent 70%)}
+.orbs i:nth-child(3){width:10rem;height:10rem;right:15rem;top:11rem;background:radial-gradient(circle,#564b6d,transparent 70%);opacity:.35}
+.sechead{margin:3rem 0 1rem}
+.sechead h2{margin-top:.25rem}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(15.5rem,1fr));gap:.875rem;margin-bottom:1rem}
+.gal .card{padding:1.125rem 1.25rem;min-height:9rem;gap:.375rem}
+.gal .card:hover{box-shadow:0 0 0 1.5px var(--accent),var(--shadow)}
+.gal h3{display:flex;align-items:baseline;gap:.5rem}
+.gal small{color:var(--text2);display:block}
+.glabel{font-size:.8125rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-ink);margin:1.25rem 0 .5rem}
+.mgroups{display:grid;gap:.75rem;margin-top:1rem}
+.mgroup{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
+.mgroup>span{flex:0 0 9.5rem;font-size:.8125rem;font-weight:600;color:var(--text2);letter-spacing:.04em;text-transform:uppercase}
+@media (max-width:700px){.mgroup>span{flex-basis:100%}}
+.mchips{display:flex;gap:.375rem;flex-wrap:wrap}
+.mchip{min-height:2.5rem;padding:0 1rem;border-radius:999px;font-weight:600;background:var(--card);border:1px solid var(--line);color:var(--text2);transition:background-color .2s,color .2s,border-color .2s,transform .15s}
+.mchip:hover{border-color:var(--accent);color:var(--text)}
+.mchip:active{transform:scale(.97)}
+.mchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 6px 16px -8px var(--accent)}
+.use{display:inline-block;margin-top:.5rem;font-size:.9375rem;color:var(--text)}
+.use b{color:var(--gold-ink)}
+/* Kraftfeld */
+.forces{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;padding:.5rem}
+@media (max-width:620px){.forces{grid-template-columns:1fr}}
+.fcol{background:var(--bg2);border-radius:1.125rem;padding:1rem}
+.fcol h3{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.25rem}
+.fcol h3 small{font-weight:500;color:var(--text2)}
+.fcol.for h3{color:var(--accent)}
+.fcol.against h3{color:var(--warn)}
+.fitem{display:grid;grid-template-columns:minmax(0,1fr) 2.75rem 2.25rem;gap:.375rem;align-items:center;margin:.375rem 0}
+.fitem .in{background:var(--card)}
+.fitem .x{width:2.25rem;height:2.75rem;color:var(--text2);border-radius:.625rem;font-size:1.125rem}
+.fitem .x:hover{background:var(--bad-soft);color:var(--bad)}
+.fcol .score{background:var(--card)}
+.balance{display:flex;height:1.25rem;border-radius:99px;overflow:hidden;background:var(--idle-soft);margin:.5rem 0 1rem}
+.balance i{display:block;height:100%;transition:flex-grow .6s cubic-bezier(.2,.8,.2,1)}
+.balance .u{background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.balance .d{background:var(--warn)}
+.cap{display:flex;justify-content:space-between;font-size:.875rem;font-weight:600}
+.cap .u{color:var(--accent)}.cap .d{color:var(--warn)}
+.steplist{padding-left:1.125rem;margin:.5rem 0 1rem}
+.steplist li{margin:.375rem 0}
+
+/* Druck */
+@media print{
+  .nav,.noprint,.menu,.btn,.seg,.toast{display:none!important}
+  body{background:#fff;color:#000}
+  .card{box-shadow:none;border:1px solid #ccc}
+  .panel.detail{position:static}
+  .work{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#564b6d"/><stop offset=".6" stop-color="#8972aa"/><stop offset="1" stop-color="#c9a227"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#bm)"/><path d="M16 6l4 10-4 10-4-10z" fill="#fff"/><circle cx="16" cy="16" r="2" fill="#c9a227"/></svg>
+      Change Kompass
+    </div>
+    <label class="sr" for="projSel">Projekt wählen</label>
+    <select class="sel noprint" id="projSel" hidden></select>
+    <button class="btn ghost noprint" data-act="finder" type="button">Welches Modell?</button>
+    <button class="btn soft noprint" data-act="new" type="button">Neues Projekt</button>
+    <details class="menu noprint" id="moreMenu">
+      <summary class="btn ghost" role="button" aria-label="Weitere Aktionen">Mehr</summary>
+      <div class="pop" role="menu">
+        <button type="button" data-act="md" role="menuitem">Zusammenfassung kopieren</button>
+        <button type="button" data-act="print" role="menuitem">Drucken / als PDF sichern</button>
+        <hr>
+        <button type="button" data-act="json" role="menuitem">Alle Projekte sichern (Datei)</button>
+        <button type="button" data-act="import" role="menuitem">Projekte laden (Datei)</button>
+        <hr>
+        <button type="button" data-act="delete" role="menuitem" class="danger" style="color:var(--bad)">Dieses Projekt löschen</button>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main class="wrap" id="app" tabindex="-1"></main>
+
+<dialog id="dlgNew" aria-labelledby="dnT"></dialog>
+<dialog id="dlgFinder" aria-labelledby="dfT"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="fileIn" accept="application/json,.json" hidden>
+
+
+<script>
+/* ============ Inhalte ============ */
+const KOTTER=[
+ {id:"k1",t:"Dringlichkeit erzeugen",q:"Warum können wir nicht einfach so weitermachen?",
+  c:["Der Anlass ist mit konkreten Zahlen oder Beispielen belegt","Mindestens drei Schlüsselpersonen bestätigen ihn selbst","Es gibt eine Antwort auf: Was passiert, wenn wir nichts tun?"],
+  f:"Alle sind eigentlich zufrieden, deshalb bewegt sich nichts.",tip:"Ein echter Kundenfall oder ein Fehler aus dem Alltag wirkt stärker als jede Folie."},
+ {id:"k2",t:"Führungskoalition bilden",q:"Wer trägt das mit, auch wenn es unbequem wird?",
+  c:["Jemand aus der Geschäftsführung steht öffentlich dahinter","Fachleute und im Team geschätzte Personen sind dabei","Die Gruppe trifft sich regelmäßig, mindestens alle zwei Wochen"],
+  f:"Das Projekt hängt an einer einzelnen Person.",tip:"Nimm auch jemanden auf, der skeptisch ist. Das macht die Gruppe glaubwürdig."},
+ {id:"k3",t:"Vision und Strategie entwickeln",q:"Wie sieht gut aus, und in welchen Schritten kommen wir hin?",
+  c:["Das Zielbild passt in einen Satz","Es gibt drei bis fünf messbare Meilensteine","Zielbild und Meilensteine sind in der Koalition abgestimmt"],
+  f:"Die Vision ist eine Technikliste statt eines Bildes vom Alltag danach.",tip:"Beschreibe den Alltag in einem Jahr: Wer macht was anders, und was ist leichter?"},
+ {id:"k4",t:"Vision kommunizieren",q:"Haben alle das Ziel verstanden, nicht nur gehört?",
+  c:["Jede Zielgruppe bekommt die Botschaft in ihrer Sprache","Es gibt mehr als einen Kanal und mehr als einen Termin","Stichprobe: Drei Personen geben das Ziel in eigenen Worten wieder"],
+  f:"Einmal informiert und dann nie wieder darüber gesprochen.",tip:"Teste die Botschaft vorab bei zwei Betroffenen und frage, was sie verstanden haben."},
+ {id:"k5",t:"Breite Basis befähigen",q:"Was hält Leute davon ab, loszulegen?",
+  c:["Eine Hindernisliste liegt vor (Abläufe, Technik, Vorgesetzte, Fähigkeiten)","Schulung oder persönliche Hilfe steht bereit","Das größte Hindernis ist beseitigt"],
+  f:"Vorgesetzte bremsen, weil sie selbst nicht überzeugt sind.",tip:"Frage die Betroffenen direkt: Was würde dir morgen am meisten helfen?"},
+ {id:"k6",t:"Schnelle Erfolge erzielen",q:"Was können wir in sechs bis zwölf Wochen sichtbar zeigen?",
+  c:["Ein bis zwei kleine, messbare Erfolge sind geplant","Ein Erfolg ist erreicht und dokumentiert","Der Erfolg wurde im Haus bekannt gemacht und gefeiert"],
+  f:"Nur große Ziele, nichts, das früh Mut macht.",tip:"Wähle einen Erfolg, den die Skeptiker selbst sehen können."},
+ {id:"k7",t:"Erfolge festigen",q:"Bleiben wir dran, auch wenn der erste Erfolg da ist?",
+  c:["Lehren aus den ersten Erfolgen sind festgehalten","Nächste Bereiche oder Standorte sind geplant","Ein Termin zur Rückschau ist gesetzt"],
+  f:"Zu früh Sieg verkündet, alte Gewohnheiten kommen zurück.",tip:"Plane die Rückschau schon jetzt in den Kalender, nicht erst, wenn es brennt."},
+ {id:"k8",t:"In der Kultur verankern",q:"Ist das Neue zur Normalität geworden?",
+  c:["Neue Abläufe stehen in Arbeitsanweisungen und Einarbeitung","Ziele und Beförderungen berücksichtigen das neue Verhalten","Nach sechs Monaten läuft es ohne Erinnerung"],
+  f:"Die Veränderung bleibt ein Projekt und wird nie zum Standard.",tip:"Neue Mitarbeitende lernen von Anfang an nur noch den neuen Weg."}
+];
+const LEWIN=[
+ {id:"l1",t:"Auftauen",q:"Warum ist das Alte nicht mehr gut genug?",
+  c:["Die Schwächen des Alten sind benannt","Betroffene durften ihre Sorgen äußern","Es gibt einen sicheren Ort zum Ausprobieren"],
+  f:"Man startet das Neue, ohne dass das Alte losgelassen wurde.",tip:"Kein Druck, sondern ein ehrliches Bild: Was kostet uns der heutige Weg?"},
+ {id:"l2",t:"Verändern",q:"Werden die neuen Abläufe wirklich gelebt?",
+  c:["Die neuen Abläufe sind beschrieben","Training und Ansprechpersonen sind vorhanden","Erste Rückmeldungen werden ausgewertet"],
+  f:"Die Schulung fand statt, aber niemand begleitet im Alltag.",tip:"Plane in den ersten Wochen feste Sprechzeiten für Fragen ein."},
+ {id:"l3",t:"Stabilisieren",q:"Hält das Neue im Alltag?",
+  c:["Regeln und Standards sind angepasst","Rückfälle werden bemerkt und besprochen","Der Erfolg wird regelmäßig gemessen"],
+  f:"Das alte System läuft nebenher weiter.",tip:"Schalte alte Wege bewusst ab, sonst ist der Rückfall bequemer."}
+];
+const ADK=[
+ {k:"Bewusstsein",l:"A",q:"Wissen die Menschen, warum wir das tun?",
+  m:["Einzelgespräch: den Anlass an einem echten Alltagsfall zeigen","Offene Fragen sammeln und ehrlich beantworten"]},
+ {k:"Wille",l:"D",q:"Wollen sie mitmachen?",
+  m:["Sorgen einzeln besprechen und ernst nehmen","Den persönlichen Nutzen im Alltag zeigen","Vorbilder aus dem eigenen Team einbinden"]},
+ {k:"Wissen",l:"K",q:"Wissen sie, wie es geht?",
+  m:["Kurze Schulung mit echten Alltagsfällen","Spickzettel oder Kurzvideo bereitstellen","Eine feste Ansprechperson benennen"]},
+ {k:"Können",l:"A",q:"Können sie es im Alltag umsetzen?",
+  m:["Übungszeit einplanen und Fehler erlauben","Begleitung vor Ort, zum Beispiel ein Kollege als Pate","Technische Hürden prüfen und beseitigen"]},
+ {k:"Verankerung",l:"R",q:"Bleiben sie dabei?",
+  m:["Erfolge sichtbar machen und Rückmeldung geben","Alte Wege abschalten","Anerkennung für gutes Verhalten zeigen"]}
+];
+const X=(id,t,q,c,f,tip)=>({id,t,q,c,f,tip});
+const BRIDGES=[
+ X("b1","Abschied nehmen","Was verlieren die Menschen, und haben wir es ausgesprochen?",
+  ["Verluste sind benannt: Routinen, Status, Können, Beziehungen","Es gibt einen bewussten Abschied vom Alten","Niemand muss so tun, als wäre alles gut"],
+  "Das Alte wird kleingeredet, obwohl Menschen daran hängen.","Frage im Team: Was wirst du am alten Weg vermissen?"),
+ X("b2","Neutrale Zone","Wie kommen wir durch das Durcheinander dazwischen?",
+  ["Es gibt kurzfristige Orientierung: Regeln, Termine, Ansprechpersonen","Vorläufige Lösungen sind ausdrücklich erlaubt","Der Stand wird regelmäßig zurückgemeldet"],
+  "Man erwartet sofort volle Leistung, obwohl alles neu ist.","Zeitlich begrenzte Experimente machen die Unsicherheit erträglich."),
+ X("b3","Neuanfang","Fühlt sich das Neue wie ein Anfang an und nicht wie eine Pflicht?",
+  ["Der Sinn des Neuen ist verständlich","Jede Person kennt ihre neue Rolle","Erste kleine Erfolge werden gefeiert"],
+  "Der Neuanfang wird ausgerufen, bevor die Menschen innerlich bereit sind.","Beginne mit Erfolgen, die jede Person selbst erlebt.")
+];
+const KUEBLER=[
+ X("e1","Schock und Verneinung","Haben die Menschen die Nachricht wirklich aufgenommen?",
+  ["Die Information kam persönlich, nicht nur per Rundmail","Fragen sind ausdrücklich erlaubt","Niemand wird für die erste Reaktion bewertet"],
+  "Eine Mail genügt, und man wundert sich über Schweigen.","Wiederhole die Botschaft nach einer Woche noch einmal."),
+ X("e2","Ärger und Widerstand","Wohin kann der Ärger gehen?",
+  ["Es gibt einen Ort für offene Kritik","Kritik wird ernst genommen und beantwortet","Die Gründe hinter dem Widerstand sind verstanden"],
+  "Widerstand wird als Störung behandelt statt als Information.","Frage nach: Was genau macht dir Sorgen?"),
+ X("e3","Tiefpunkt","Wer fängt die Leute auf, wenn es am schwersten ist?",
+  ["Unterstützung steht bereit: Gespräche, Pate, Zeit","Ein Leistungseinbruch ist eingeplant","Führungskräfte zeigen Verständnis"],
+  "Genau jetzt wird Druck gemacht.","Plane im Tiefpunkt kurze, spürbare Entlastung ein."),
+ X("e4","Ausprobieren","Dürfen die Menschen üben, ohne dass es peinlich wird?",
+  ["Es gibt einen geschützten Raum zum Üben","Fehler sind ausdrücklich erlaubt","Erste Erfolge werden sichtbar gemacht"],
+  "Üben wird nur unter Beobachtung der Chefs erlaubt.","Lass Kolleginnen und Kollegen sich gegenseitig zeigen, wie es geht."),
+ X("e5","Annehmen und Integrieren","Wird das Neue zum eigenen Weg?",
+  ["Menschen berichten selbst von Vorteilen","Die neuen Abläufe sind Standard","Erfahrene helfen den Neuen"],
+  "Man hält die Kurve für beendet und hört auf, hinzusehen.","Frage nach drei Monaten noch einmal, wie es wirklich läuft.")
+];
+const SATIR=[
+ X("s1","Gewohnter Zustand","Ist klar, wie gut das Alte heute wirklich läuft?",
+  ["Die heutige Leistung ist gemessen (Basiswert)","Die Stärken des Alten sind benannt","Das Team kennt seine Stolz-Punkte"],
+  "Ohne Basiswert lässt sich später nicht zeigen, was besser wurde.","Miss vorher, sonst gibt es nachher keinen Beweis."),
+ X("s2","Fremdes Element","Was bringt die Veränderung ins Spiel?",
+  ["Der Auslöser ist klar benannt","Betroffene wissen, was auf sie zukommt","Erste Reaktionen sind gesammelt"],
+  "Das Neue taucht ohne Vorwarnung auf.","Sprich früh darüber, auch wenn noch nicht alles feststeht."),
+ X("s3","Chaos","Wie bleiben die Menschen im Durcheinander handlungsfähig?",
+  ["Feste Anker bleiben: Zeiten, Teams, Regeln","Fragen werden schnell beantwortet","Die Leistungsdelle ist eingeplant"],
+  "Im Chaos kommen zusätzlich neue Regeln dazu.","Halte so viel Gewohntes wie möglich stabil."),
+ X("s4","Integration","Findet das Team eigene Wege, das Neue zu nutzen?",
+  ["Kleine Praxistests laufen","Ideen aus dem Team werden aufgegriffen","Rückmeldungen verändern etwas"],
+  "Das Team darf das Neue nur genau nach Vorschrift nutzen.","Lass das Team das Vorgehen anpassen."),
+ X("s5","Neuer Zustand","Ist die Leistung besser als vorher?",
+  ["Der Vergleich zum Basiswert liegt vor","Das Neue ist Alltag","Die Lehren sind festgehalten"],
+  "Der Erfolg wird nicht gemessen, nur gefühlt.","Zeige den Vergleich vorher und nachher im Team.")
+];
+const S7=[
+ X("m1","Strategie","Passt das Vorhaben zur Richtung der Firma?",
+  ["Das Vorhaben dient einem erklärten Firmenziel","Markt und Wettbewerb sind berücksichtigt","Es ist klar, was wir bewusst nicht tun"],
+  "Ein Projekt läuft neben der Strategie her.","Prüfe: Welches Firmenziel unterstützt das?"),
+ X("m2","Struktur","Passen Zuständigkeiten und Berichtswege?",
+  ["Die Zuständigkeiten für das Neue sind klar","Entscheidungswege sind kurz genug","Schnittstellen zwischen den Abteilungen sind geklärt"],
+  "Niemand fühlt sich zuständig, wenn es schwierig wird.","Benenne eine Person, die das Ganze verantwortet."),
+ X("m3","Systeme","Unterstützen Abläufe und Technik das Neue?",
+  ["Die Prozesse sind angepasst","Technik und Daten sind bereit","Kennzahlen messen das Neue"],
+  "Neue Ziele, aber alte Abläufe und alte Formulare.","Gehe einen typischen Arbeitstag Schritt für Schritt durch."),
+ X("m4","Gemeinsame Werte","Passt das Neue zu dem, was uns wichtig ist?",
+  ["Die Werte der Firma sind benannt","Das Vorhaben widerspricht ihnen nicht","Vorbilder leben es vor"],
+  "Das Neue verletzt unausgesprochene Regeln im Haus.","Frage: Was würden die Dienstältesten daran stören?"),
+ X("m5","Führungsstil","Führen die Chefs so, wie das Neue es braucht?",
+  ["Führungskräfte nutzen das Neue selbst","Rückmeldungen sind erwünscht","Entscheidungen werden erklärt"],
+  "Es wird Eigenverantwortung verlangt, aber kontrolliert.","Die Führung muss es zuerst vorleben."),
+ X("m6","Mitarbeitende","Sind die richtigen Menschen an den richtigen Stellen?",
+  ["Die Rollen sind besetzt","Die Belastung ist realistisch","Neue Stellen oder Hilfe sind geklärt"],
+  "Das Projekt kommt obendrauf, ohne dass etwas wegfällt.","Streiche bewusst etwas, damit Zeit entsteht."),
+ X("m7","Fähigkeiten","Können wir, was wir künftig brauchen?",
+  ["Fehlende Fähigkeiten sind benannt","Schulung ist geplant","Erfahrene geben ihr Wissen weiter"],
+  "Man schult einmal und hofft, dass es reicht.","Plane Auffrischung nach vier bis sechs Wochen ein.")
+];
+const ROGERS=[
+ X("r1","Pioniere (etwa 3 %)","Wer probiert das Neue gern als Erster aus?",
+  ["Neugierige Personen sind benannt","Sie bekommen Zeit und Rückendeckung","Ihre Erfahrungen werden gesammelt"],
+  "Man startet gleich mit allen auf einmal.","Suche nach Menschen, die von selbst fragen."),
+ X("r2","Frühe Anwender (etwa 13 %)","Wer ist angesehen und macht anderen Mut?",
+  ["Meinungsführer sind gewonnen","Sie erzählen anderen von ihren Erfahrungen","Sie dürfen das Vorgehen mitgestalten"],
+  "Man wählt nur Begeisterte, denen die anderen nicht folgen.","Wähle Personen, auf die im Team gehört wird."),
+ X("r3","Frühe Mehrheit (etwa 34 %)","Was überzeugt die Vorsichtigen?",
+  ["Belegte Erfolge liegen vor","Anleitung und Hilfe sind einfach","Der Einstieg ist kurz und ohne Risiko"],
+  "Es gibt Versprechen, aber keine Beweise aus dem eigenen Haus.","Zeige Ergebnisse aus dem eigenen Betrieb."),
+ X("r4","Späte Mehrheit (etwa 34 %)","Wie holen wir die Skeptiker ab?",
+  ["Die Mehrheit nutzt es bereits","Skeptische bekommen persönliche Begleitung","Alte Wege laufen aus"],
+  "Man drängt, bevor die Mehrheit es selbst gesehen hat.","Sozialer Druck wirkt hier stärker als Argumente."),
+ X("r5","Nachzügler (etwa 16 %)","Was machen wir mit denen, die beim Alten bleiben wollen?",
+  ["Die Gründe sind verstanden","Alternativen oder Übergänge sind geklärt","Eine klare Frist für das Alte ist gesetzt"],
+  "Man wartet endlos auf die Letzten.","Setze ein Datum, ab dem nur noch der neue Weg gilt.")
+];
+const AGIL=[
+ X("a1","Annahme festlegen","Was glauben wir, und woran würden wir es merken?",
+  ["Eine klare Annahme ist formuliert","Ein messbares Erfolgsmerkmal ist festgelegt","Das Risiko ist begrenzt"],
+  "Man testet, ohne zu wissen, was Erfolg heißt.","Formuliere: Wenn wir X tun, dann passiert Y."),
+ X("a2","Kleiner Pilot","Wo und mit wem testen wir zuerst?",
+  ["Ein kleines Team oder ein Standort ist gewählt","Der Zeitraum ist festgelegt (zwei bis sechs Wochen)","Die Beteiligten wissen, dass es ein Test ist"],
+  "Der Pilot wird so groß, dass er kein Test mehr ist.","Wähle ein Team mit Mut, aber nicht das einfachste."),
+ X("a3","Messen","Was zeigen Zahlen und Stimmen?",
+  ["Zahlen sind erfasst","Die Beteiligten wurden befragt","Überraschungen sind notiert"],
+  "Nur Zahlen, keine Stimmen, oder umgekehrt.","Kombiniere beides: Zahlen und kurze Gespräche."),
+ X("a4","Lernen und anpassen","Was ändern wir, bevor wir ausweiten?",
+  ["Die Probleme sind sortiert","Die Anpassungen sind umgesetzt","Die Entscheidung ist getroffen: weiter, ändern oder stoppen"],
+  "Aus Stolz wird ein schwacher Pilot trotzdem ausgerollt.","Stoppen ist ein gültiges Ergebnis."),
+ X("a5","Ausweiten","Wie wird aus dem Pilot der Standard?",
+  ["Die nächste Gruppe ist gewählt","Pilot-Beteiligte helfen als Paten","Der Rollout-Plan steht"],
+  "Der Rollout vergisst, was im Pilot gelernt wurde.","Lass die Pilotgruppe selbst berichten.")
+];
+const GLEICHER=[
+ X("g1","Unzufriedenheit mit heute","Leidet jemand am heutigen Zustand?",
+  ["Die Probleme sind belegt","Betroffene bestätigen sie","Die Kosten des Nichtstuns sind benannt"],
+  "Nur die Chefs sehen das Problem.","Sammle Beispiele von der Basis."),
+ X("g2","Vision vom Besseren","Ist das Ziel klar und anziehend?",
+  ["Das Zielbild passt in einen Satz","Der Nutzen für die Betroffenen ist sichtbar","Das Zielbild ist erreichbar"],
+  "Das Ziel klingt nach Sparprogramm.","Beschreibe, was für die Menschen leichter wird."),
+ X("g3","Erste Schritte","Wissen alle, was morgen konkret zu tun ist?",
+  ["Die ersten Schritte sind klein und konkret","Verantwortliche sind benannt","Die ersten Schritte starten innerhalb von 14 Tagen"],
+  "Viel Vision, aber niemand weiß, womit er anfangen soll.","Plane die ersten drei Schritte so klein, dass sie nicht scheitern können."),
+ X("g4","Widerstand und Wechselkosten","Was kostet der Wechsel die Menschen, und wie senken wir es?",
+  ["Aufwand und Ängste sind gesammelt","Die größte Hürde wird abgebaut","Ein Ausgleich für Mehraufwand ist geklärt"],
+  "Der Aufwand der Menschen wird nicht gesehen.","Die Formel: Unzufriedenheit × Vision × erste Schritte muss größer sein als der Widerstand.")
+];
+const MODELS={
+ kotter:{name:"Kotter",sub:"8 Schritte",lvl:"Organisation",kind:"steps",steps:KOTTER,
+  text:"Von oben nach unten: Was muss die Führung tun, damit das ganze Haus mitzieht?",
+  use:"Große, sichtbare Veränderungen, bei denen die Führung Richtung geben muss."},
+ lewin:{name:"Lewin",sub:"3 Phasen",lvl:"Organisation",kind:"steps",steps:LEWIN,
+  text:"Das einfachste Raster: Altes lösen, Neues einüben, Neues festigen.",
+  use:"Kleine Vorhaben und als Grundgerüst für andere Modelle."},
+ mckinsey:{name:"7S",sub:"McKinsey",lvl:"Organisation",kind:"steps",steps:S7,
+  text:"Sieben Faktoren müssen zusammenpassen: Strategie, Struktur, Systeme, Werte, Führung, Menschen, Fähigkeiten.",
+  use:"Eine Firma vor oder nach einer Veränderung als Ganzes durchleuchten."},
+ agil:{name:"Pilot-Zyklus",sub:"Agil",lvl:"Organisation",kind:"steps",steps:AGIL,
+  text:"Nicht alles planen, sondern klein testen, messen, lernen und dann ausweiten.",
+  use:"Wenn das Ergebnis unklar ist oder die Firma klein und beweglich ist."},
+ gleicher:{name:"Veränderungsformel",sub:"Gleicher",lvl:"Organisation",kind:"steps",steps:GLEICHER,
+  text:"Unzufriedenheit × Vision × erste Schritte muss größer sein als der Widerstand. Ist ein Faktor null, gewinnt der Widerstand.",
+  use:"Ein schneller Reife-Check, bevor ein Projekt startet."},
+ adkar:{name:"ADKAR",sub:"Prosci",lvl:"Mensch",kind:"people",
+  text:"Von innen nach außen: Was fehlt jeder einzelnen Person gerade? Du findest den Punkt, an dem sie hängt.",
+  use:"Wenige Betroffene, die einzeln mitgehen müssen."},
+ bridges:{name:"Bridges",sub:"Übergang",lvl:"Mensch",kind:"steps",steps:BRIDGES,
+  text:"Nicht die Veränderung ist schwer, sondern der innere Übergang: Abschied, Durcheinander, Neuanfang.",
+  use:"Wenn Menschen Gewohntes, Status oder Sicherheit verlieren."},
+ kuebler:{name:"Veränderungskurve",sub:"Kübler-Ross",lvl:"Mensch",kind:"steps",steps:KUEBLER,
+  text:"Menschen reagieren auf Veränderung wie auf einen Verlust: Schock, Ärger, Tiefpunkt, Ausprobieren, Annehmen.",
+  use:"Widerstand als normale Reaktion verstehen und begleiten."},
+ satir:{name:"Satir",sub:"5 Phasen",lvl:"Mensch",kind:"steps",steps:SATIR,
+  text:"Nach dem Fremdkörper kommt das Chaos. Erst danach wird die Leistung besser als vorher.",
+  use:"Teams, die in der Veränderung kurz schlechter werden und das einordnen sollen."},
+ rogers:{name:"Rogers",sub:"Verbreitung",lvl:"Gruppe",kind:"steps",steps:ROGERS,
+  text:"Neues verbreitet sich in Wellen: Pioniere, frühe Anwender, Mehrheit, Nachzügler.",
+  use:"Rollout planen: Wer startet zuerst, wer folgt?"},
+ kraftfeld:{name:"Kraftfeld",sub:"Lewin",lvl:"Gruppe",kind:"forces",
+  text:"Sammle, was für die Veränderung drückt und was dagegen hält. Bewerte jede Kraft von 1 bis 5.",
+  use:"Schnell und ohne viel Theorie Hindernisse und Antreiber sichtbar machen."}
+};
+const GROUPS=[["Ganze Organisation",["kotter","lewin","mckinsey","agil","gleicher"]],["Einzelne Menschen",["adkar","bridges","kuebler","satir"]],["Verbreitung und Kräfte",["rogers","kraftfeld"]]];
+const STATUS=[["open","Offen"],["run","Läuft"],["crit","Kritisch"],["done","Fertig"]];
+const SLABEL=Object.fromEntries(STATUS);
+const SCALE="1 gar nicht · 2 kaum · 3 teils · 4 überwiegend · 5 voll";
+
+/* ============ Hilfen ============ */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const pad=n=>String(n).padStart(2,"0");
+const dstr=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>dstr(new Date());
+const inDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
+const fmtDate=s=>{if(!s)return"";const[y,m,d]=s.split("-");return d+"."+m+"."+y};
+const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const G=!!window.gsap&&!REDUCED;
+const KEY="showcase:changeKompass.v1";
+let S={projects:[],cur:null};
+let lastDeleted=null;
+
+function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&Array.isArray(d.projects)){S=d}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const curP=()=>S.projects.find(p=>p.id===S.cur)||null;
+
+function newProject(name,context,model){
+  return{id:uid(),name:name||"Neues Projekt",context:context||"",model:model||"kotter",steps:{},people:[],forces:[],sel:{}};
+}
+function sd(p,m,id){
+  p.steps[m]=p.steps[m]||{};
+  return p.steps[m][id]=p.steps[m][id]||{status:"open",checks:[0,0,0],owner:"",due:"",next:"",notes:""};
+}
+const prog=d=>d.status==="done"?1:d.checks.filter(Boolean).length/d.checks.length;
+function selId(p){
+  const m=p.model;
+  if(MODELS[m].kind==="forces")return null;
+  if(MODELS[m].kind==="steps"){
+    const L=MODELS[m].steps;
+    if(!L.some(s=>s.id===p.sel[m]))p.sel[m]=L[0].id;
+  }else{
+    if(!p.people.some(x=>x.id===p.sel.adkar))p.sel.adkar=p.people[0]?p.people[0].id:null;
+  }
+  return p.sel[m];
+}
+function person(p,id){return p.people.find(x=>x.id===id)}
+
+function statSteps(p,m){
+  const L=MODELS[m].steps;let sum=0,over=0;const c={open:0,run:0,crit:0,done:0};
+  L.forEach(s=>{const d=sd(p,m,s.id);sum+=prog(d);c[d.status]++;if(d.due&&d.status!=="done"&&d.due<today())over++});
+  const crit=L.find(s=>sd(p,m,s.id).status==="crit");
+  const next=L.find(s=>sd(p,m,s.id).status!=="done");
+  let focus;
+  if(crit)focus={h:"Kritisch",t:crit.t,s:crit.q,tone:"st-crit"};
+  else if(next)focus={h:"Als Nächstes",t:next.t,s:next.q,tone:"st-run"};
+  else focus={h:"Geschafft",t:"Alle Schritte sind fertig",s:"Plane eine Rückschau in sechs Monaten.",tone:"st-done"};
+  return{pct:Math.round(sum/L.length*100),c,over,focus,id:(crit||next||L[0]).id};
+}
+function statForces(p){
+  const F=p.forces||[];let up=0,down=0,nu=0,nd=0,top=null;
+  F.forEach(f=>{if(f.side==="for"){up+=f.w;nu++}else{down+=f.w;nd++;if(!top||f.w>top.w)top=f}});
+  const tot=up+down;let focus;
+  if(!F.length)focus={h:"Start",t:"Sammle erste Kräfte",s:"Frage dich: Was spricht dafür, was dagegen? Schreibe es auf und bewerte von 1 bis 5.",tone:"st-open"};
+  else if(down>up)focus={h:"Bremsen überwiegen",t:top?top.text||"Stärkste Bremse":"Bremsen",s:"Schwäche zuerst die stärkste Bremse. Das wirkt meist besser, als Antreiber zu verstärken.",tone:"st-crit"};
+  else focus={h:"Rückenwind",t:"Die Antreiber überwiegen",s:top?"Behalte die stärkste Bremse im Blick: "+(top.text||"ohne Titel"):"Es sind keine Bremsen erfasst. Prüfe, ob du etwas übersehen hast.",tone:"st-run"};
+  return{up,down,nu,nd,top,focus,pct:tot?Math.round(up/tot*100):0,tot};
+}
+function barrier(pe){
+  for(let i=0;i<5;i++){const v=pe.scores[i];if(!v)return{i,open:true};if(v<3)return{i,open:false}}
+  return null;
+}
+function statPeople(p){
+  const n=p.people.length;let sum=0,ok=0,hang=0,open=0;const cnt=[0,0,0,0,0],avg=[0,0,0,0,0],rated=[0,0,0,0,0];
+  p.people.forEach(pe=>{
+    pe.scores.forEach((v,i)=>{sum+=v;if(v){avg[i]+=v;rated[i]++}});
+    const b=barrier(pe);
+    if(!b)ok++;else if(b.open)open++;else{hang++;cnt[b.i]++}
+  });
+  for(let i=0;i<5;i++)avg[i]=rated[i]?avg[i]/rated[i]:0;
+  let focus;
+  if(!n)focus={h:"Start",t:"Füge Personen oder Gruppen hinzu",s:"Zum Beispiel jede Abteilung oder jede Rolle, die betroffen ist.",tone:"st-open"};
+  else if(hang){
+    let bi=0;cnt.forEach((c,i)=>{if(c>cnt[bi])bi=i});
+    focus={h:"Häufigste Barriere",t:ADK[bi].k,s:cnt[bi]+" von "+n+" hängen hier. "+ADK[bi].q,tone:"st-crit"};
+  }else if(open)focus={h:"Noch offen",t:open+(open===1?" Person ist":" Personen sind")+" nicht fertig bewertet",s:"Bewerte alle fünf Stufen, dann zeigt sich der Engpass.",tone:"st-run"};
+  else focus={h:"Auf Kurs",t:"Alle sind bereit",s:"Halte die Verankerung wach: Erfolge zeigen, Altes abschalten.",tone:"st-done"};
+  return{n,pct:n?Math.round(sum/(n*25)*100):0,ok,hang,open,avg,cnt,focus};
+}
+
+/* ============ Animation ============ */
+function enter(targets,o){
+  if(!G)return;
+  const els=typeof targets==="string"?$$(targets):targets;
+  if(!els.length)return;
+  gsap.from(els,Object.assign({y:22,autoAlpha:0,duration:.7,stagger:.08,ease:"power3.out",clearProps:"transform,opacity,visibility"},o||{}));
+}
+function toast(msg,actLabel,actFn){
+  const t=$("#toast");
+  t.innerHTML=esc(msg)+(actLabel?` <button type="button">${esc(actLabel)}</button>`:"");
+  if(actLabel)t.querySelector("button").onclick=()=>{actFn();hideToast()};
+  if(G){gsap.killTweensOf(t);gsap.fromTo(t,{y:20,autoAlpha:0},{y:0,autoAlpha:1,duration:.35,ease:"power3.out"})}
+  else t.style.visibility="visible";
+  clearTimeout(toast.h);toast.h=setTimeout(hideToast,actLabel?6000:2600);
+}
+function hideToast(){const t=$("#toast");if(G)gsap.to(t,{y:10,autoAlpha:0,duration:.25,ease:"power2.in"});else t.style.visibility="hidden"}
+function openDlg(d){
+  d.showModal();
+  if(G){gsap.from(d,{y:24,scale:.96,autoAlpha:0,duration:.45,ease:"power3.out",clearProps:"transform,opacity,visibility"})}
+}
+
+/* ============ Rendering ============ */
+const app=$("#app");
+let lastPct={};
+
+function focusKeeper(fn){
+  const a=document.activeElement,id=a&&a.dataset&&a.dataset.fid;
+  fn();
+  if(id){const n=app.querySelector(`[data-fid="${id}"]`);if(n)n.focus({preventScroll:true})}
+}
+
+function renderNav(){
+  const s=$("#projSel");
+  if(!S.projects.length){s.hidden=true;return}
+  s.hidden=false;
+  s.innerHTML=S.projects.map(p=>`<option value="${p.id}" ${p.id===S.cur?"selected":""}>${esc(p.name||"Ohne Titel")}</option>`).join("");
+}
+
+function render(animate=true){
+  renderNav();
+  const p=curP();
+  if(!p){renderStart();if(animate)enter("[data-in]");return}
+  const m=MODELS[p.model];
+  selId(p);
+  app.innerHTML=`
+  <section class="head" data-in>
+    <p class="eyebrow">Projekt</p>
+    <label class="sr" for="pname">Projektname</label>
+    <input class="h1in" id="pname" data-f="p.name" value="${esc(p.name)}" placeholder="Projektname" autocomplete="off">
+    <label class="sr" for="pctx">Worum geht es</label>
+    <input class="subin" id="pctx" data-f="p.context" value="${esc(p.context)}" placeholder="Worum geht es? Ein Satz genügt." autocomplete="off">
+    <div class="mgroups" role="group" aria-label="Methode wählen">
+      ${GROUPS.map(([g,ks])=>`<div class="mgroup"><span>${g}</span><div class="mchips">${ks.map(k=>`<button type="button" class="mchip" data-act="model" data-val="${k}" aria-pressed="${k===p.model}">${MODELS[k].name}</button>`).join("")}</div></div>`).join("")}
+    </div>
+    <p class="modeltext"><b>${esc(m.name)}</b> · ${esc(m.sub)}. ${esc(m.text)}<br><span class="use"><b>Wann einsetzen:</b> ${esc(m.use)}</span></p>
+  </section>
+  <section class="summary" id="summary" aria-label="Zusammenfassung"></section>
+  <section class="work">
+    <div class="card panel" id="list" data-in></div>
+    <div class="card panel detail" id="detail" data-in aria-live="polite"></div>
+  </section>`;
+  renderSummary(false);renderList();renderDetail(false);
+  if(animate){enter(".head");enter("#summary .card",{delay:.1});enter(".work .card",{delay:.2})}
+}
+
+function ringHTML(pct,key){
+  const C=326.73;
+  return`<div class="ringbox"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#564b6d"/><stop offset=".55" stop-color="#8972aa"/><stop offset="1" stop-color="#c9a227"/></linearGradient></defs><circle class="trk" cx="60" cy="60" r="52"/><circle class="val" cx="60" cy="60" r="52" stroke="url(#rg)" transform="rotate(-90 60 60)" style="stroke-dasharray:${C};stroke-dashoffset:${C}" data-pct="${pct}"/></svg><div class="rv" aria-label="${pct} Prozent"><div><b data-count="${pct}" data-key="${key}">${pct}</b><span>%</span></div></div></div>`;
+}
+function animateRing(root,key){
+  const v=$(".ring .val",root);if(!v)return;
+  const pct=+v.dataset.pct,C=326.73,off=C*(1-pct/100);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{v.style.strokeDashoffset=off}));
+  const b=$("[data-count]",root);
+  const from=lastPct[key]??0;lastPct[key]=pct;
+  if(G&&b&&from!==pct){const o={v:from};gsap.to(o,{v:pct,duration:.9,ease:"power2.out",onUpdate:()=>{b.textContent=Math.round(o.v)}})}
+}
+
+function renderSummary(animate=true){
+  const p=curP(),box=$("#summary");if(!p||!box)return;
+  const m=MODELS[p.model];let html,key=p.id+p.model;
+  if(m.kind==="steps"){
+    const s=statSteps(p,p.model);
+    html=`<div class="card sum">${ringHTML(s.pct,key)}<div><p class="eyebrow">Gesamtstand</p><p class="muted small">${s.c.done} von ${m.steps.length} Schritten fertig</p></div></div>
+    <div class="card sum"><div class="tallies">
+      <div class="tally"><b>${s.c.done}</b><span>Fertig</span></div>
+      <div class="tally"><b>${s.c.run}</b><span>Läuft</span></div>
+      <div class="tally"><b style="color:${s.c.crit?"var(--warn)":"inherit"}">${s.c.crit}</b><span>Kritisch</span></div>
+      <div class="tally"><b style="color:${s.over?"var(--bad)":"inherit"}">${s.over}</b><span>Überfällig</span></div>
+    </div></div>
+    <div class="card sum focus"><span class="pill ${s.focus.tone}">${s.focus.h}</span><p>${esc(s.focus.t)}</p><p class="muted small" style="font-weight:400">${esc(s.focus.s)}</p></div>`;
+  }else if(m.kind==="forces"){
+    const s=statForces(p);
+    html=`<div class="card sum">${ringHTML(s.pct,key)}<div><p class="eyebrow">Rückenwind</p><p class="muted small">${s.up} Punkte dafür, ${s.down} dagegen</p></div></div>
+    <div class="card sum"><div class="tallies">
+      <div class="tally"><b>${s.nu}</b><span>Treibende Kräfte</span></div>
+      <div class="tally"><b style="color:${s.nd?"var(--warn)":"inherit"}">${s.nd}</b><span>Bremsende Kräfte</span></div>
+      <div class="tally"><b>${s.up}</b><span>Punkte dafür</span></div>
+      <div class="tally"><b>${s.down}</b><span>Punkte dagegen</span></div>
+    </div></div>
+    <div class="card sum focus"><span class="pill ${s.focus.tone}">${s.focus.h}</span><p>${esc(s.focus.t)}</p><p class="muted small" style="font-weight:400">${esc(s.focus.s)}</p></div>`;
+  }else{
+    const s=statPeople(p);
+    html=`<div class="card sum">${ringHTML(s.pct,key)}<div><p class="eyebrow">Bereitschaft</p><p class="muted small">${s.ok} von ${s.n} Personen auf Kurs</p></div></div>
+    <div class="card sum"><div class="bars" role="img" aria-label="Durchschnitt je Stufe">
+      ${ADK.map((a,i)=>{const v=s.avg[i],low=v&&v<3;return`<div><b>${v?v.toFixed(1).replace(".",","):"–"}</b><i class="${low?"low":""}" style="transform:scaleY(${Math.max(v/5,.04)})"></i>${a.l}</div>`}).join("")}
+    </div></div>
+    <div class="card sum focus"><span class="pill ${s.focus.tone}">${s.focus.h}</span><p>${esc(s.focus.t)}</p><p class="muted small" style="font-weight:400">${esc(s.focus.s)}</p></div>`;
+  }
+  box.innerHTML=html;
+  animateRing(box,key);
+  if(G&&animate!==false&&m.kind==="people")gsap.from($$("#summary .bars i"),{scaleY:0,duration:.8,stagger:.06,ease:"power3.out"});
+}
+
+function renderList(){
+  const p=curP(),box=$("#list");if(!p||!box)return;
+  const m=MODELS[p.model],cur=selId(p);
+  if(m.kind==="steps"){
+    box.innerHTML=`<ol class="steps">${m.steps.map((s,i)=>{
+      const d=sd(p,p.model,s.id),late=d.due&&d.status!=="done"&&d.due<today();
+      return`<li><button type="button" class="row" data-act="sel" data-val="${s.id}" aria-current="${s.id===cur}">
+        <span class="num ${d.status==="done"?"done":""}">${d.status==="done"?"✓":i+1}</span>
+        <span class="rt"><b>${esc(s.t)}</b><small>${late?`<span class="late">Überfällig seit ${fmtDate(d.due)}</span>`:esc(s.q)}</small></span>
+        <span class="pill st-${d.status}">${SLABEL[d.status]}</span>
+        <span class="bar"><i style="transform:scaleX(${prog(d)})"></i></span>
+      </button></li>`}).join("")}</ol>`;
+  }else if(m.kind==="forces"){
+    const col=(side,title,hint)=>{
+      const L=(p.forces||[]).filter(f=>f.side===side);
+      return`<div class="fcol ${side}"><h3>${title}<small>${L.length}</small></h3><p class="muted small">${hint}</p>
+        ${L.map(f=>`<div class="fitem"><input class="in" data-f="f.text" data-force="${f.id}" value="${esc(f.text)}" placeholder="Beschreibe die Kraft" aria-label="${title}" autocomplete="off">
+          <select class="score" data-forcew="${f.id}" data-v="${f.w}" aria-label="Stärke">${[1,2,3,4,5].map(n=>`<option value="${n}" ${f.w===n?"selected":""}>${n}</option>`).join("")}</select>
+          <button type="button" class="x" data-act="delforce" data-force="${f.id}" aria-label="Kraft entfernen">✕</button></div>`).join("")}
+        <button type="button" class="btn soft" style="margin-top:.5rem" data-act="addforce" data-val="${side}">Hinzufügen</button></div>`;
+    };
+    box.innerHTML=`<div class="forces">${col("for","Treibende Kräfte","Was spricht dafür? Was hilft?")}${col("against","Bremsende Kräfte","Was hält uns zurück? Wovor haben Leute Angst?")}</div>
+      <p class="legend">Stärke: ${SCALE}</p>`;
+  }else{
+    box.innerHTML=`<div class="tablewrap"><table>
+      <caption class="sr">Personen und Gruppen, bewertet nach den fünf ADKAR-Stufen</caption>
+      <thead><tr><th scope="col" style="text-align:left;padding-left:.5rem">Person oder Gruppe</th>${ADK.map(a=>`<th scope="col"><i>${a.l}</i>${a.k}</th>`).join("")}</tr></thead>
+      <tbody>${p.people.map(pe=>peopleRow(pe,pe.id===cur)).join("")}</tbody></table></div>
+      ${p.people.length?"":`<p class="muted" style="padding:1rem .75rem">Noch niemand angelegt. Starte mit einer Person oder einer Gruppe.</p>`}
+      <p class="legend">Skala: ${SCALE}</p>
+      <div class="addrow"><button type="button" class="btn soft" data-act="addperson">Person oder Gruppe hinzufügen</button></div>`;
+  }
+}
+function chipFor(pe){
+  const b=barrier(pe);
+  if(!b)return`<span class="pill st-done">Auf Kurs</span>`;
+  if(b.open)return`<span class="pill st-open">Offen</span>`;
+  return`<span class="pill st-crit">Hängt: ${ADK[b.i].k}</span>`;
+}
+function peopleRow(pe,cur){
+  return`<tr class="prow ${cur?"cur":""}" data-pid="${pe.id}">
+    <td><input class="nameIn" data-f="a.name" data-pid="${pe.id}" value="${esc(pe.name)}" placeholder="Name" aria-label="Name"><div data-chip style="padding:0 .5rem .25rem">${chipFor(pe)}</div></td>
+    ${pe.scores.map((v,i)=>`<td style="text-align:center"><select class="score" data-score="${i}" data-pid="${pe.id}" data-v="${v}" aria-label="${ADK[i].k} von ${esc(pe.name||"Person")}">
+      <option value="0" ${v===0?"selected":""}>–</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${v===n?"selected":""}>${n}</option>`).join("")}</select></td>`).join("")}
+  </tr>`;
+}
+
+function renderDetail(animate=true){
+  const p=curP(),box=$("#detail");if(!p||!box)return;
+  const m=MODELS[p.model],id=selId(p);
+  if(m.kind==="steps"){
+    const L=m.steps,i=L.findIndex(s=>s.id===id),s=L[i],d=sd(p,p.model,id);
+    const all=d.checks.every(Boolean)&&d.status!=="done";
+    box.innerHTML=`
+      <p class="eyebrow">${["mckinsey","gleicher"].includes(p.model)?"Faktor":p.model==="kotter"?"Schritt":"Phase"} ${i+1} von ${L.length}</p>
+      <h2>${esc(s.t)}</h2>
+      <p class="q">${esc(s.q)}</p>
+      <div class="segs" role="group" aria-label="Status">
+        ${STATUS.map(([k,l])=>`<button type="button" data-act="status" data-val="${k}" data-fid="st-${k}" aria-pressed="${d.status===k}">${l}</button>`).join("")}
+      </div>
+      ${all?`<div class="hint"><span>Alle Prüfpunkte erledigt.</span><button class="btn" type="button" data-act="status" data-val="done" data-fid="st-hint">Als fertig markieren</button></div>`:""}
+      <fieldset><legend>Prüfpunkte</legend>
+        ${s.c.map((c,k)=>`<label class="chk"><input type="checkbox" data-act="check" data-i="${k}" data-fid="ck-${k}" ${d.checks[k]?"checked":""}><span class="box"></span><span>${esc(c)}</span></label>`).join("")}
+      </fieldset>
+      <div class="fields">
+        <label class="f">Verantwortlich<input class="in" data-f="s.owner" value="${esc(d.owner)}" placeholder="Name oder Rolle" autocomplete="off"></label>
+        <label class="f">Fällig am<input class="in" type="date" data-f="s.due" value="${esc(d.due)}"></label>
+      </div>
+      <label class="f" style="margin-bottom:.875rem">Nächste Maßnahme<input class="in" data-f="s.next" value="${esc(d.next)}" placeholder="Was passiert als Nächstes?" autocomplete="off"></label>
+      <label class="f">Notizen<textarea class="in" data-f="s.notes" placeholder="Beobachtungen, Entscheidungen, offene Fragen">${esc(d.notes)}</textarea></label>
+      <details class="tip"><summary>Typischer Fehler und Tipp</summary>
+        <p><b>Typischer Fehler</b>${esc(s.f)}</p><p><b>Tipp</b>${esc(s.tip)}</p></details>`;
+  }else if(m.kind==="forces"){
+    const s=statForces(p);
+    box.innerHTML=`
+      <p class="eyebrow">Auswertung</p>
+      <h2>${s.tot?(s.down>s.up?"Die Bremsen überwiegen":"Der Rückenwind überwiegt"):"Noch nichts bewertet"}</h2>
+      <div class="balance" role="img" aria-label="${s.up} Punkte dafür, ${s.down} dagegen"><i class="u" style="flex-grow:${s.up||(s.tot?0:1)}"></i><i class="d" style="flex-grow:${s.down||(s.tot?0:1)}"></i></div>
+      <div class="cap"><span class="u">Dafür: ${s.up}</span><span class="d">Dagegen: ${s.down}</span></div>
+      ${s.top?`<div class="barrier" style="margin-top:1.25rem"><b>Stärkste Bremse (${s.top.w} von 5)</b>${esc(s.top.text||"Ohne Beschreibung")}<ul><li>Frage nach: Woher kommt diese Sorge genau?</li><li>Biete eine konkrete Lösung an, zum Beispiel Schulung, Zeit oder eine Zusage.</li><li>Prüfe, ob sie sich mit einem kleinen Test entkräften lässt.</li></ul></div>`:""}
+      <p class="eyebrow" style="margin-top:1.25rem">So gehst du vor</p>
+      <ol class="steplist"><li>Sammle alle Kräfte, auch unangenehme.</li><li>Bewerte jede Kraft von 1 bis 5.</li><li>Schwäche zuerst die stärkste Bremse.</li><li>Verstärke danach die Antreiber, die am meisten bewirken.</li><li>Wiederhole die Bewertung nach vier Wochen.</li></ol>`;
+    return;
+  }else{
+    const pe=person(p,id);
+    if(!pe){box.innerHTML=`<p class="eyebrow">ADKAR</p><h2>Noch keine Person</h2><p class="q">Lege links eine Person oder Gruppe an. Danach siehst du hier, woran es bei ihr hängt und was helfen kann.</p>`;if(animate)enter(box,{y:12,duration:.35,stagger:0});return}
+    const b=barrier(pe);
+    let bar;
+    if(!b)bar=`<div class="barrier ok"><b>Auf Kurs</b>Alle fünf Stufen sind erreicht. Halte die Verankerung wach: Erfolge zeigen, Rückmeldung geben.</div>`;
+    else if(b.open)bar=`<div class="barrier" style="background:var(--idle-soft)"><b>Noch nicht ganz bewertet</b>Bewerte die Stufe „${ADK[b.i].k}“, dann zeigt sich der Barrierepunkt.</div>`;
+    else bar=`<div class="barrier"><b>Barrierepunkt: ${ADK[b.i].k}</b>${esc(ADK[b.i].q)}<ul>${ADK[b.i].m.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
+    box.innerHTML=`
+      <p class="eyebrow">Person oder Gruppe</p>
+      <h2>${esc(pe.name||"Ohne Namen")}</h2>
+      <p class="q"><label class="sr" for="prole">Rolle</label><input class="in" id="prole" data-f="a.role" data-pid="${pe.id}" value="${esc(pe.role)}" placeholder="Rolle, zum Beispiel Filialleitung"></p>
+      ${bar}
+      <div class="profile" role="img" aria-label="Profil über die fünf Stufen">
+        ${ADK.map((a,i)=>{const v=pe.scores[i];return`<div><span>${a.k}</span><span class="tr"><i class="${v&&v<3?"low":""}" style="transform:scaleX(${v/5})"></i></span><b>${v||"–"}</b></div>`}).join("")}
+      </div>
+      <div class="fields">
+        <label class="f">Verantwortlich<input class="in" data-f="a.owner" data-pid="${pe.id}" value="${esc(pe.owner)}" placeholder="Wer kümmert sich?" autocomplete="off"></label>
+        <label class="f">Nächste Maßnahme<input class="in" data-f="a.next" data-pid="${pe.id}" value="${esc(pe.next)}" placeholder="Was passiert als Nächstes?" autocomplete="off"></label>
+      </div>
+      <label class="f">Notizen<textarea class="in" data-f="a.note" data-pid="${pe.id}" placeholder="Was hast du im Gespräch erfahren?">${esc(pe.note)}</textarea></label>
+      <div style="margin-top:1rem"><button type="button" class="btn danger" data-act="delperson" data-pid="${pe.id}">Person entfernen</button></div>`;
+    if(G&&animate)gsap.from($$(".profile .tr i",box),{scaleX:0,duration:.7,stagger:.06,ease:"power3.out"});
+  }
+  if(animate)enter(box.children,{y:12,duration:.4,stagger:.03});
+}
+
+function renderStart(){
+  app.innerHTML=`
+  <section class="hero" data-in>
+    <div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p class="eyebrow">Change Kompass</p>
+    <h1>Veränderung.<br><span class="gt">Schritt für Schritt</span> geprüft.</h1>
+    <p class="lead">Lege ein Projekt an, prüfe jeden Schritt mit klaren Fragen und sieh auf einen Blick, wo es hängt. Elf Methoden in einem Werkzeug, ohne Fachsprache.</p>
+    <div class="actions">
+      <button class="btn primary big" type="button" data-act="new">Projekt anlegen</button>
+      <button class="btn ghost big" type="button" data-act="finder">Welches Modell passt?</button>
+    </div>
+  </section>
+  <section class="grid3" data-in aria-label="Vorlagen aus dem Kurs" style="margin-bottom:1rem">
+    <button class="card tile" type="button" data-act="demo" data-val="tannen"><span class="tag">Kursfall · leer</span><h3>Tannenhof Pflegeheim</h3><p class="muted small">Sprachgestützte Pflegedokumentation. Personengruppen sind angelegt, noch nicht bewertet. Das Modell wählst du selbst.</p></button>
+    <button class="card tile" type="button" data-act="demo" data-val="wagner"><span class="tag">Kursfall · leer</span><h3>Wagner Backstuben</h3><p class="muted small">Bedarfsprognose pro Filiale. Die acht Filialen sind angelegt, noch nicht bewertet. Das Modell wählst du selbst.</p></button>
+  </section>
+  <section class="grid3" data-in aria-label="Beispiele">
+    <button class="card tile" type="button" data-act="demo" data-val="moebel"><span class="tag">Kotter</span><h3>Möbelhaus, neues Warenwirtschaftssystem</h3><p class="muted small">Ein Projekt im Lauf: einige Schritte fertig, einer kritisch. Erfundenes Beispiel zum Ausprobieren.</p></button>
+    <button class="card tile" type="button" data-act="demo" data-val="buch"><span class="tag">ADKAR</span><h3>Buchhandlung, neues Kassensystem</h3><p class="muted small">Sechs Personen, jede hängt an einer anderen Stelle. Erfundenes Beispiel zum Ausprobieren.</p></button>
+    <button class="card tile" type="button" data-act="import"><span class="tag">Datei</span><h3>Gesicherte Projekte laden</h3><p class="muted small">Du hast Projekte als Datei gesichert? Lade sie hier wieder hinein.</p></button>
+  </section>
+  <section class="sechead" data-in><p class="eyebrow">Alle Wege im Überblick</p><h2>Wähle die Methode, die zu deiner Frage passt</h2></section>
+  ${GROUPS.map(([g,ks])=>`<section data-in aria-label="${g}"><p class="glabel">${g}</p><div class="gal">${ks.map(k=>`<button type="button" class="card tile" data-act="newm" data-val="${k}"><span class="tag">${MODELS[k].lvl}</span><h3>${esc(MODELS[k].name)}<small>${esc(MODELS[k].sub)}</small></h3><p class="muted small">${esc(MODELS[k].use)}</p></button>`).join("")}</div></section>`).join("")}
+  <section class="how" data-in aria-label="So funktioniert es">
+    <div><b>Projekt anlegen</b><span class="muted">Name, ein Satz zum Ziel, ein Modell. Du kannst das Modell später wechseln.</span></div>
+    <div><b>Schritte prüfen</b><span class="muted">Pro Schritt Prüfpunkte abhaken, Status setzen, Verantwortliche und Termin festhalten.</span></div>
+    <div><b>Ergebnis teilen</b><span class="muted">Zusammenfassung kopieren oder als PDF drucken, bereit für die Runde.</span></div>
+  </section>`;
+}
+
+/* ============ Beispiele ============ */
+function demoMoebel(){
+  const p=newProject("Beispiel: Möbelhaus Brandt, neues Warenwirtschaftssystem","40 Mitarbeitende, Start im Frühjahr. Erfundenes Beispiel zum Ausprobieren.","kotter");
+  const set=(id,o)=>Object.assign(sd(p,"kotter",id),o);
+  set("k1",{status:"done",checks:[1,1,1],owner:"Geschäftsführung",notes:"Lagerfehler im letzten Quartal mit Zahlen belegt."});
+  set("k2",{status:"done",checks:[1,1,1],owner:"Geschäftsführung"});
+  set("k3",{status:"run",checks:[1,1,0],owner:"Projektleitung",next:"Meilensteine mit der Koalition abstimmen",due:inDays(5)});
+  set("k4",{status:"crit",checks:[1,0,0],owner:"Projektleitung",next:"Kurzes Video im Lager zeigen, zweiter Termin in der Frühschicht",due:inDays(-3),notes:"Das Lager versteht den Nutzen noch nicht. Der Infoabend war schlecht besucht."});
+  seedForces(p);
+  return p;
+}
+function demoBuch(){
+  const p=newProject("Beispiel: Buchhandlung, neues Kassensystem","Sechs Buchhändlerinnen und Buchhändler stellen im März auf das neue Kassensystem um. Erfundenes Beispiel zum Ausprobieren.","adkar");
+  const mk=(name,role,scores,note,next)=>({id:uid(),name,role,scores,owner:"",next:next||"",note:note||""});
+  p.people=[
+    mk("Anna","Inhaberin",[5,5,4,4,3]),
+    mk("Ben","Buchhändler, seit 20 Jahren dabei",[4,2,2,1,1],"Sorgt sich, dass die Stammkundschaft länger warten muss.","Zehn Minuten am Kassenplatz, Vorteile an seinem Alltag zeigen"),
+    mk("Carla","Teilzeit",[5,4,2,2,1],"Will, weiß aber noch nicht, wie Rückgaben gehen.","Spickzettel für Rückgaben"),
+    mk("Deniz","Azubi",[4,5,4,3,2]),
+    mk("Emil","Lager und Kasse",[3,2,1,1,1]),
+    mk("Fiona","Aushilfe",[2,0,0,0,0])
+  ];
+  p.sel.adkar=p.people[1].id;
+  return p;
+}
+function seedForces(p){
+  const F=(side,text,w)=>({id:uid(),side,text,w});
+  p.forces=[F("for","Zahlen belegen die Lagerfehler",4),F("for","Geschäftsführung steht dahinter",5),F("for","Neues System spart Zeit bei der Inventur",3),
+    F("against","Angst, die alte Routine zu verlieren",4),F("against","Wenig Zeit zum Üben im Tagesgeschäft",5),F("against","Frühere Einführung lief schlecht",3)];
+}
+
+function vorlage(name,ctx,people){
+  const p=newProject(name,ctx,"kotter");
+  p.people=people.map(([n,r])=>({id:uid(),name:n,role:r,scores:[0,0,0,0,0],owner:"",next:"",note:""}));
+  p.sel.adkar=p.people[0].id;
+  return p;
+}
+function vorlageTannenhof(){
+  return vorlage("Tannenhof Pflegeheim: Sprachgestützte Pflegedokumentation",
+    "60 Pflegekräfte sollen ab September Pflegeeinträge per Spracherkennung statt per Tippen erstellen. Sorge: Stammkräfte könnten kündigen.",
+    [["Heimleitung","Petra Bauer"],["Pflegedienstleitung",""],["Stammkräfte Frühdienst","Mehrere Jahre im Haus"],["Stammkräfte Spätdienst","Mehrere Jahre im Haus"],["Nachtdienst",""],["Neue Pflegekräfte","Unter einem Jahr im Haus"],["Aushilfen und Auszubildende",""]]);
+}
+function vorlageWagner(){
+  const f=[];for(let i=1;i<=8;i++)f.push(["Filiale "+i,"Filialleitung"]);
+  return vorlage("Wagner Backstuben: Bedarfsprognose pro Filiale",
+    "8 Filialleitungen bekommen ab Oktober eine tägliche Mengenempfehlung statt der eigenen Bauchentscheidung. Sorge: Die Hälfte könnte die Empfehlung ignorieren.",
+    [["Stefan Wagner","Geschäftsführung"],...f]);
+}
+
+/* ============ Aktionen ============ */
+function addProject(p){S.projects.push(p);S.cur=p.id;save();render()}
+
+function openNew(model){
+  const d=$("#dlgNew"),mod=model||"kotter";
+  d.innerHTML=`<form method="dialog" class="dlg" id="newForm">
+    <h2 id="dnT">Neues Projekt</h2>
+    <p class="muted">Du kannst alles später ändern.</p>
+    <label class="f" style="margin-top:1rem">Name<input class="in" name="name" required placeholder="Zum Beispiel: Spracherfassung in der Pflege" autocomplete="off"></label>
+    <label class="f" style="margin-top:.875rem">Ziel in einem Satz<input class="in" name="ctx" placeholder="Was soll danach anders sein?" autocomplete="off"></label>
+    <label class="f" style="margin-top:.875rem">Methode
+      <select class="in" name="model" id="newModel">${GROUPS.map(([g,ks])=>`<optgroup label="${g}">${ks.map(k=>`<option value="${k}" ${k===mod?"selected":""}>${MODELS[k].name} · ${MODELS[k].sub}</option>`).join("")}</optgroup>`).join("")}</select>
+    </label>
+    <p class="muted small" id="newModelText" style="margin:.5rem 0 1rem"></p>
+    <p class="muted small">Oder starte mit einem Kursfall: <button type="button" class="btn ghost" data-act="demo" data-val="tannen">Tannenhof</button><button type="button" class="btn ghost" data-act="demo" data-val="wagner">Wagner</button></p>
+    <div class="acts"><button class="btn ghost" value="cancel" formnovalidate>Abbrechen</button><button class="btn primary" value="ok">Anlegen</button></div>
+  </form>`;
+  $("#newForm").addEventListener("submit",e=>{
+    if(e.submitter&&e.submitter.value==="ok"){
+      const f=new FormData(e.target);
+      addProject(newProject(f.get("name").trim(),f.get("ctx").trim(),f.get("model")));
+    }
+  });
+  const upd=()=>{const m=MODELS[$("#newModel").value];$("#newModelText").innerHTML="<b>Wann einsetzen:</b> "+esc(m.use)+"<br>"+esc(m.text)};
+  $("#newModel").addEventListener("change",upd);upd();
+  openDlg(d);
+  setTimeout(()=>{const n=$("input[name=name]",d);n&&n.focus()},30);
+}
+
+const FQ=[
+ {q:"Wie viele Personen sind direkt betroffen?",o:[["Bis etwa 15",{adkar:2}],["15 bis 100",{adkar:1,kotter:1}],["Mehr als 100",{kotter:2,rogers:1}]]},
+ {q:"Was bereitet dir mehr Sorgen?",o:[["Einzelne Personen ziehen nicht mit",{adkar:2}],["Das ganze Haus hat keine gemeinsame Richtung",{kotter:2,mckinsey:1}],["Das Alte wird nicht sauber losgelassen",{lewin:2}],["Menschen verlieren Gewohntes, Status oder Sicherheit",{bridges:2,kuebler:1,satir:1}]]},
+ {q:"Wie viel Aufwand ist realistisch?",o:[["Wenig, ich brauche ein einfaches Raster",{lewin:2}],["Mittel, mit regelmäßigen Gesprächen",{adkar:1,lewin:1,agil:1}],["Viel, mehrere Monate mit einem Führungsteam",{kotter:2}]]},
+ {q:"Welche Frage willst du als Nächstes klären?",o:[["Wer startet zuerst, wer folgt?",{rogers:2}],["Was treibt uns an, was bremst uns?",{kraftfeld:2}],["Passt unsere Firma als Ganzes zusammen?",{mckinsey:2}],["Können wir erst klein testen?",{agil:2}],["Ist der Zeitpunkt überhaupt reif?",{gleicher:2}],["Keine besondere Frage",{}]]}
+];
+const FWHY={
+ kotter:"Du musst vor allem das ganze Haus in eine Richtung bringen. Kotter gibt der Führung einen klaren Fahrplan.",
+ adkar:"Wenige Menschen müssen einzeln mitgehen. ADKAR zeigt dir pro Person, woran es hängt.",
+ lewin:"Du brauchst ein schlankes Raster ohne großen Apparat. Lewin reicht für kleine Vorhaben.",
+ mckinsey:"Du willst prüfen, ob die ganze Firma zusammenpasst. 7S zeigt, welcher Faktor schief steht.",
+ agil:"Das Ergebnis ist unklar. Ein kleiner Pilot bringt Antworten, bevor du dich festlegst.",
+ gleicher:"Du willst wissen, ob das Projekt reif für den Start ist. Die Formel zeigt, welcher Faktor fehlt.",
+ bridges:"Menschen müssen Gewohntes loslassen. Bridges begleitet Abschied, Durcheinander und Neuanfang.",
+ kuebler:"Du erwartest Widerstand und willst ihn als normale Reaktion einordnen und begleiten.",
+ satir:"Das Team wird in der Veränderung vorübergehend schlechter. Satir hilft, das einzuordnen und auszuhalten.",
+ rogers:"Du planst einen Rollout. Rogers zeigt, wer zuerst starten sollte und wie die Mehrheit folgt.",
+ kraftfeld:"Du willst schnell sehen, was treibt und was bremst. Das Kraftfeld braucht keine Vorarbeit."
+};
+function openFinder(){
+  const d=$("#dlgFinder");
+  d.innerHTML=`<form method="dialog" class="dlg" id="finForm">
+    <h2 id="dfT">Welches Modell passt?</h2>
+    <p class="muted">Drei Fragen, eine Empfehlung.</p>
+    ${FQ.map((x,qi)=>`<fieldset class="choices"><legend class="qtitle" style="text-transform:none;letter-spacing:0;color:var(--text)">${qi+1}. ${x.q}</legend>
+      ${x.o.map((o,oi)=>`<label class="choice"><input type="radio" name="q${qi}" value="${oi}"><span>${esc(o[0])}</span></label>`).join("")}</fieldset>`).join("")}
+    <div id="finRes" aria-live="polite"></div>
+    <div class="acts"><button class="btn ghost" value="cancel" formnovalidate>Schließen</button></div>
+  </form>`;
+  const f=$("#finForm");
+  f.addEventListener("change",()=>{
+    const sc=Object.fromEntries(Object.keys(MODELS).map(k=>[k,0]));let n=0;
+    FQ.forEach((x,qi)=>{const v=f.elements["q"+qi].value;if(v!==""){n++;const o=x.o[+v][1];for(const k in o)sc[k]+=o[k]}});
+    if(n<FQ.length){$("#finRes").innerHTML="";return}
+    const r=Object.entries(sc).sort((a,b)=>b[1]-a[1]||(a[0]==="adkar"?-1:1));
+    const best=r[0][0],second=r[1][1]>0?r[1][0]:null;
+    $("#finRes").innerHTML=`<div class="result"><p class="eyebrow">Empfehlung</p><h3>${MODELS[best].name}</h3><p>${esc(FWHY[best])}</p>
+      ${second?`<p class="muted small" style="margin-top:.5rem">Gut als Ergänzung: ${MODELS[second].name}. Viele Projekte nutzen Kotter für die Führung und ADKAR für die Menschen.</p>`:""}
+      <button type="button" class="btn primary" style="margin-top:1rem" data-act="usefinder" data-val="${best}">Projekt mit ${MODELS[best].name} anlegen</button></div>`;
+    if(G)gsap.from("#finRes .result",{y:16,autoAlpha:0,duration:.45,ease:"power3.out",clearProps:"transform,opacity,visibility"});
+  });
+  openDlg(d);
+}
+
+function mdSummary(p){
+  const m=MODELS[p.model];let o=`# ${p.name}\n`;
+  if(p.context)o+=`${p.context}\n`;
+  o+=`\nModell: ${m.name} (${m.sub})\nStand: ${fmtDate(today())}\n\n`;
+  if(m.kind==="steps"){
+    const s=statSteps(p,p.model);
+    o+=`Gesamtstand: ${s.pct} %  |  Fertig ${s.c.done}, Läuft ${s.c.run}, Kritisch ${s.c.crit}, Offen ${s.c.open}\nFokus: ${s.focus.h}: ${s.focus.t}\n\n`;
+    m.steps.forEach((st,i)=>{
+      const d=sd(p,p.model,st.id);
+      o+=`## ${i+1}. ${st.t} (${SLABEL[d.status]}, ${d.checks.filter(Boolean).length}/${d.checks.length} Prüfpunkte)\n`;
+      st.c.forEach((c,k)=>{o+=`- [${d.checks[k]?"x":" "}] ${c}\n`});
+      if(d.owner)o+=`Verantwortlich: ${d.owner}\n`;
+      if(d.due)o+=`Fällig: ${fmtDate(d.due)}\n`;
+      if(d.next)o+=`Nächste Maßnahme: ${d.next}\n`;
+      if(d.notes)o+=`Notizen: ${d.notes}\n`;
+      o+="\n";
+    });
+  }else if(m.kind==="forces"){
+    const s=statForces(p);
+    o+=`Rückenwind: ${s.pct} %  |  Dafür ${s.up} Punkte (${s.nu} Kräfte), dagegen ${s.down} Punkte (${s.nd} Kräfte)\nFokus: ${s.focus.h}: ${s.focus.t}\n\n`;
+    [["for","Treibende Kräfte"],["against","Bremsende Kräfte"]].forEach(([side,title])=>{
+      o+=`## ${title}\n`;
+      (p.forces||[]).filter(f=>f.side===side).sort((a,b)=>b.w-a.w).forEach(f=>{o+=`- (${f.w}/5) ${f.text||"ohne Beschreibung"}\n`});
+      o+="\n";
+    });
+  }else{
+    const s=statPeople(p);
+    o+=`Bereitschaft: ${s.pct} %  |  Auf Kurs ${s.ok}, Hängt ${s.hang}, Offen ${s.open}\nFokus: ${s.focus.h}: ${s.focus.t}\n\n`;
+    p.people.forEach(pe=>{
+      const b=barrier(pe);
+      o+=`## ${pe.name||"Ohne Namen"}${pe.role?" ("+pe.role+")":""}\n`;
+      o+=ADK.map((a,i)=>`${a.k} ${pe.scores[i]||"–"}`).join(" · ")+"\n";
+      o+=`Stand: ${!b?"Auf Kurs":b.open?"Offen":"Hängt bei "+ADK[b.i].k}\n`;
+      if(pe.owner)o+=`Verantwortlich: ${pe.owner}\n`;
+      if(pe.next)o+=`Nächste Maßnahme: ${pe.next}\n`;
+      if(pe.note)o+=`Notizen: ${pe.note}\n`;
+      o+="\n";
+    });
+  }
+  return o.trim()+"\n";
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();const ok=document.execCommand("copy");a.remove();return ok}catch(e){return false}
+}
+function download(name,text){
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+
+function act(el){
+  const a=el.dataset.act,v=el.dataset.val,p=curP();
+  switch(a){
+    case"new":openNew();break;
+    case"finder":openFinder();break;
+    case"usefinder":$("#dlgFinder").close();openNew(v);break;
+    case"demo":if($("#dlgNew").open)$("#dlgNew").close();addProject({buch:demoBuch,moebel:demoMoebel,tannen:vorlageTannenhof,wagner:vorlageWagner}[v]());break;
+    case"import":$("#fileIn").click();break;
+    case"model":if(p&&p.model!==v){p.model=v;save();render()}break;
+    case"sel":p.sel[p.model]=v;save();renderList();renderDetail();break;
+    case"status":{
+      const d=sd(p,p.model,selId(p));d.status=v;save();
+      focusKeeper(()=>renderDetail(false));renderList();renderSummary();
+      break;}
+    case"newm":openNew(v);break;
+    case"addforce":{
+      p.forces=p.forces||[];const f={id:uid(),side:v,text:"",w:3};p.forces.push(f);save();
+      renderList();renderSummary(false);renderDetail(false);
+      const n=$(`input[data-force="${f.id}"]`);if(n)n.focus();
+      break;}
+    case"delforce":{
+      const i=(p.forces||[]).findIndex(x=>x.id===el.dataset.force);if(i<0)break;
+      const gone=p.forces.splice(i,1)[0];save();renderList();renderSummary(false);renderDetail(false);
+      toast("Kraft entfernt","Rückgängig",()=>{p.forces.splice(i,0,gone);save();renderList();renderSummary(false);renderDetail(false)});
+      break;}
+    case"addperson":{
+      const pe={id:uid(),name:"",role:"",scores:[0,0,0,0,0],owner:"",next:"",note:""};
+      p.people.push(pe);p.sel.adkar=pe.id;save();renderList();renderSummary();renderDetail();
+      const n=$(`.nameIn[data-pid="${pe.id}"]`);if(n)n.focus();
+      break;}
+    case"delperson":{
+      const i=p.people.findIndex(x=>x.id===el.dataset.pid);if(i<0)break;
+      const gone=p.people.splice(i,1)[0];save();render(false);
+      toast("Person entfernt","Rückgängig",()=>{p.people.splice(i,0,gone);save();render(false)});
+      break;}
+    case"md":copyText(mdSummary(p)).then(ok=>toast(ok?"Zusammenfassung kopiert":"Kopieren nicht möglich"));$("#moreMenu").open=false;break;
+    case"print":$("#moreMenu").open=false;window.print();break;
+    case"json":$("#moreMenu").open=false;download("change-kompass-"+today()+".json",JSON.stringify(S,null,1));toast("Datei gesichert");break;
+    case"delete":{
+      $("#moreMenu").open=false;if(!p)break;
+      const i=S.projects.indexOf(p);S.projects.splice(i,1);
+      S.cur=S.projects[0]?S.projects[0].id:null;save();render();
+      toast("Projekt gelöscht","Rückgängig",()=>{S.projects.splice(i,0,p);S.cur=p.id;save();render()});
+      break;}
+  }
+}
+
+/* ============ Ereignisse ============ */
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-act]");
+  if(el&&el.tagName!=="INPUT"){e.preventDefault&&el.type==="button"&&0;act(el);return}
+  const tr=e.target.closest("tr[data-pid]");
+  if(tr&&!e.target.closest("select")&&!e.target.closest("input"))selectPerson(tr.dataset.pid);
+  const menu=$("#moreMenu");if(menu&&menu.open&&!menu.contains(e.target))menu.open=false;
+  const dlg=e.target;if(dlg.tagName==="DIALOG"){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){const m=$("#moreMenu");if(m&&m.open){m.open=false;m.querySelector("summary").focus()}}});
+
+function selectPerson(id){
+  const p=curP();if(!p||p.sel.adkar===id)return;
+  p.sel.adkar=id;save();
+  $$("tr.prow").forEach(r=>r.classList.toggle("cur",r.dataset.pid===id));
+  renderDetail();
+}
+app.addEventListener("focusin",e=>{const tr=e.target.closest("tr[data-pid]");if(tr)selectPerson(tr.dataset.pid)});
+
+app.addEventListener("input",e=>{
+  const t=e.target,f=t.dataset.f;if(!f)return;
+  const p=curP();if(!p)return;
+  if(f==="p.name"){p.name=t.value;const o=$("#projSel option:checked");if(o)o.textContent=t.value||"Ohne Titel"}
+  else if(f==="p.context")p.context=t.value;
+  else if(f.startsWith("s."))sd(p,p.model,selId(p))[f.slice(2)]=t.value;
+  else if(f.startsWith("a.")){const pe=person(p,t.dataset.pid||p.sel.adkar);if(pe)pe[f.slice(2)]=t.value}
+  else if(f==="f.text"){const fo=(p.forces||[]).find(x=>x.id===t.dataset.force);if(fo){fo.text=t.value}}
+  save();
+});
+app.addEventListener("change",e=>{
+  const t=e.target,p=curP();if(!p)return;
+  if(t.dataset.act==="check"){
+    const d=sd(p,p.model,selId(p));d.checks[+t.dataset.i]=t.checked?1:0;save();
+    focusKeeper(()=>renderDetail(false));renderList();renderSummary();
+  }else if(t.dataset.score!==undefined){
+    const pe=person(p,t.dataset.pid);pe.scores[+t.dataset.score]=+t.value;t.dataset.v=t.value;save();
+    const row=t.closest("tr");$("[data-chip]",row).innerHTML=chipFor(pe);
+    p.sel.adkar=pe.id;renderSummary(false);renderDetail(false);
+  }else if(t.dataset.forcew!==undefined){
+    const fo=(p.forces||[]).find(x=>x.id===t.dataset.forcew);if(fo){fo.w=+t.value;t.dataset.v=t.value;save();renderSummary(false);renderDetail(false)}
+  }else if(t.dataset.f==="f.text"){renderSummary(false);renderDetail(false)}
+  else if(t.dataset.f==="s.due"){renderList();renderSummary(false)}
+  else if(t.dataset.f==="a.name"){
+    const pe=person(p,t.dataset.pid);if(pe){renderDetail(false);$$(`select[data-pid="${pe.id}"]`).forEach((s,i)=>s.setAttribute("aria-label",ADK[i].k+" von "+(pe.name||"Person")))}
+  }
+});
+$("#projSel").addEventListener("change",e=>{S.cur=e.target.value;save();render()});
+$("#fileIn").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(!d||!Array.isArray(d.projects))throw 0;
+      const ids=new Set(S.projects.map(x=>x.id));let n=0;
+      d.projects.forEach(x=>{if(x&&x.id&&x.name!==undefined&&x.model&&MODELS[x.model]){if(ids.has(x.id))x.id=uid();
+        x.steps=x.steps||{};x.forces=Array.isArray(x.forces)?x.forces:[];x.people=Array.isArray(x.people)?x.people:[];x.sel=x.sel||{};S.projects.push(x);n++}});
+      if(!n)throw 0;
+      S.cur=S.projects[S.projects.length-1].id;save();render();toast(n+(n===1?" Projekt geladen":" Projekte geladen"));
+    }catch(err){toast("Diese Datei passt nicht zum Change Kompass")}
+    e.target.value="";
+  };
+  r.readAsText(f);
+});
+
+load();
+if(S.cur&&!curP())S.cur=S.projects[0]?S.projects[0].id:null;
+if(!S.cur&&S.projects[0])S.cur=S.projects[0].id;
+render();
+</script>
+</body>
+</html>

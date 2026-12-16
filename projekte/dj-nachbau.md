@@ -10,7 +10,9 @@
 
 Hardware liefert Rohwerte. Für ein nutzbares Interface müssen diese Werte nachvollziehbar skaliert und zugeordnet werden.
 
-## Vorführung
+## Öffentliche Funktionsprobe
+
+Die Originalfassung verwendet Hardwarebezug und Medien mit offener Freigabe. Die Vorführung demonstriert den Controller-Wert ohne diese Dateien.
 
 Simuliere ein Eingabeereignis eines Controllers. Ein echtes Gerät wird nicht angesprochen.
 
@@ -19,7 +21,7 @@ Simuliere ein Eingabeereignis eines Controllers. Ein echtes Gerät wird nicht an
 
 **Erwartung.** Die Ausgabe zeigt den normierten Bereich und die am gewählten Bedienelement sichtbare Änderung. Ein Controller wird nicht verbunden.
 
-[Direkt zur Vorführseite](https://callmeludii.github.io/automation-showcase/projekte/dj-nachbau.html#demo)
+[Funktionsprobe im Browser öffnen](https://callmeludii.github.io/automation-showcase/projekte/dj-nachbau.html#demo)
 
 ## Rahmen und Ausbau
 
